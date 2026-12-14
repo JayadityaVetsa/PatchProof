@@ -38,13 +38,18 @@ Reviews evaluate correctness, evidence, security, compatibility, clarity, and ma
 
 ## Development workflow
 
-Install Node.js 22 or 24, enable Corepack, and run:
+Use Git, Node.js 22.13+ or 24, and Corepack. The workspace pins pnpm 10.12.1. From the repository root run the following commands.
 
 ```console
-corepack pnpm install
+corepack pnpm install --frozen-lockfile
+corepack pnpm test
+corepack pnpm demo
 corepack pnpm check
-corepack pnpm pack:cli
 ```
+
+Vitest resolves workspace packages to source so a fresh checkout needs no preliminary build. Run `corepack pnpm exec vitest run packages/core/test/evidence.test.ts` for a fast edit loop. Open `artifacts/patchproof-demo.html` to inspect the viewer. For CLI work, run `corepack pnpm build` and `node packages/cli/dist/cli.cjs --help`. Rebuild the tracked Action with `corepack pnpm bundle:action` after source changes and include the regenerated bundle in your PR.
+
+Use `corepack pnpm test:coverage` to check thresholds, `corepack pnpm benchmark:local --runs 1` for an offline real Vitest smoke test, and `corepack pnpm acceptance:package` for a local installation and Action check. See [the benchmark protocol](benchmarks/local/README.md).
 
 The test suite creates temporary Git repositories and worktrees. Python adapter execution tests additionally require a supported Python interpreter.
 

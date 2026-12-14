@@ -84,7 +84,8 @@ describe("proof orchestration", () => {
       allowDirty: false,
     });
     expect(inspection.tests[0]).toMatchObject({
-      id: "tests/regression.test.js::fixed behavior",
+      id: "tests/regression.test.js",
+      granularity: "file",
       selectionReason: "The test was added in the head revision.",
     });
     expect(JSON.stringify(inspection)).not.toContain(root);

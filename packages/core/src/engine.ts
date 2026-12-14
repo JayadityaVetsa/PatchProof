@@ -7,6 +7,8 @@ import type {
   DiscoveredTest,
   ExpectedFailureRule,
   InspectionResult,
+  InspectionCommands,
+  RepositorySnapshot,
   NormalizedOutcome,
   PatchProofAdapter,
   PatchProofReport,
@@ -26,9 +28,11 @@ import {
   isDirty,
   mergeBase,
   resolveRevision,
+  snapshotAtRevision,
   transplantFiles,
 } from "@patchproof/git";
-import { runCommand } from "@patchproof/process";
+import { planTargets, verifyTargets } from "./outcome.js";
+import { runCommand, normalizeGeneric } from "@patchproof/process";
 import {
   aggregateStatus,
   classifyExpectedFailure,
@@ -36,7 +40,12 @@ import {
   compareSuites,
 } from "./classifier.js";
 import type { PatchProofConfig } from "./config.js";
-import { redactText, sanitizeReport, secretEnvironmentValues } from "./privacy.js";
+import {
+  redactText,
+  sanitizeReport,
+  sanitizeInspection,
+  secretEnvironmentValues,
+} from "./privacy.js";
 
 const adapters: readonly PatchProofAdapter[] = [new JavaScriptAdapter(), new PythonAdapter()];
 
@@ -67,10 +76,11 @@ async function chooseAdapter(
   root: string,
   configured: PatchProofConfig["adapter"],
   projectRoot: string,
+  snapshot: RepositorySnapshot,
 ): Promise<{ adapter: PatchProofAdapter; projectRoot: string }> {
   if (configured) {
     const adapter = adapters.find((candidate) => candidate.name === configured)!;
-    const detection = await adapter.detect(root);
+    const detection = await adapter.detect(root, snapshot);
     if (
       projectRoot === "." &&
       detection.projectRoots.length > 1 &&
@@ -91,7 +101,7 @@ async function chooseAdapter(
     };
   }
   const detections = await Promise.all(
-    adapters.map(async (adapter) => ({ adapter, result: await adapter.detect(root) })),
+    adapters.map(async (adapter) => ({ adapter, result: await adapter.detect(root, snapshot) })),
   );
   const candidates = detections.filter((item) => item.result.confidence === "high");
   if (candidates.length !== 1) {
@@ -200,76 +210,64 @@ async function execute(
   command: CommandSpec,
   context: WorktreeContext,
   timeoutMs: number,
-  signal?: AbortSignal,
+  signal: AbortSignal | undefined,
+  phase: "test" | "suite" | "setup",
+  test?: DiscoveredTest,
 ): Promise<ProcessEvidence> {
+  signal?.throwIfAborted();
   const startedAt = new Date().toISOString();
   const started = performance.now();
   const raw = await runCommand(command, {
     cwd: resolve(context.worktreeRoot, context.projectRoot),
     timeoutMs,
+    ...(phase === "suite" ? { maxOutputBytes: 4_000_000 } : {}),
     signal,
     redactions: [context.repositoryRoot, context.worktreeRoot, ...secretEnvironmentValues()],
   });
-  return evidence(command, context.role, startedAt, started, raw, adapter.normalize(raw, "test"));
+  signal?.throwIfAborted();
+  const outcome =
+    phase === "setup" ? normalizeGeneric(raw) : adapter.normalize(raw, phase, test, context);
+  return evidence(command, context.role, startedAt, started, raw, outcome);
 }
 
 export async function prepareRun(options: EngineOptions): Promise<PreparedRun> {
   const startedAt = new Date().toISOString();
   const started = performance.now();
-  const root = options.repositoryRoot;
-  const baseRef = options.config.base ?? (await mergeBase(root, options.config.head ?? "HEAD"));
-  const headRef = options.config.head ?? "HEAD";
-  const [baseSha, headSha, dirty] = await Promise.all([
-    resolveRevision(root, baseRef),
-    resolveRevision(root, headRef),
-    isDirty(root),
-  ]);
-  if (dirty && !options.allowDirty) {
-    throw new Error("The active worktree is dirty. Commit/stash changes or pass --allow-dirty.");
-  }
-  if (baseSha === headSha) {
-    throw new Error(
-      "Base and head resolve to the same commit, so there is no patch to prove. Check out a feature/demo branch or pass --base origin/main --head <branch-or-commit>.",
-    );
-  }
-  if (!(await isAncestor(root, baseSha, headSha))) {
-    throw new Error("Base is not an ancestor of head. Choose a valid comparison base.");
-  }
-  const selected = await chooseAdapter(root, options.config.adapter, options.config.projectRoot);
-  const context = adapterContext(root, selected.projectRoot, options.config);
-  const diagnostics = await selected.adapter.validate(context);
-  if (diagnostics.some((item) => item.severity === "error")) {
-    throw new Error(diagnostics.map((item) => item.summary).join(" "));
-  }
+  options.signal?.throwIfAborted();
+  const {
+    root,
+    baseSha,
+    headSha,
+    dirty,
+    selected,
+    context,
+    baseSnapshot,
+    diagnostics,
+    tests,
+    eligible,
+    support,
+    commands,
+  } = await analyze(options, true);
+  options.signal?.throwIfAborted();
   const preview: ExecutionPreview = {
     repositoryRoot: root,
     baseSha,
     headSha,
     adapter: selected.adapter.name,
     projectRoot: selected.projectRoot,
-    commands: [
-      options.config.execution.setup
-        ? String(options.config.execution.setup)
-        : "adapter-inferred setup",
-      options.config.execution.targetedTest
-        ? String(options.config.execution.targetedTest)
-        : "adapter-inferred targeted test",
-      options.config.execution.suite
-        ? String(options.config.execution.suite)
-        : "adapter-inferred suite",
-    ],
+    commands: [...displayPlan("base", commands.base), ...displayPlan("head", commands)].map(
+      (line) => redactText(line, { repositoryRoot: root }),
+    ),
   };
 
   return {
     preview,
     async execute() {
       const globalDiagnostics: Diagnostic[] = [...diagnostics];
+      let completed: PatchProofReport | undefined;
       let worktrees: Awaited<ReturnType<typeof createWorktrees>> | undefined;
       try {
-        options.onProgress?.("Computing changed tests");
-        const diff = await computeDiff(root, baseSha, headSha);
-        const tests = await selected.adapter.discoverTests(context, diff);
-        const eligible = tests.filter((test) => test.changeKind !== "deleted");
+        options.signal?.throwIfAborted();
         const expectedFailures = options.config.tests.expectedFailures ?? {};
         const expectedFailureIds = Object.keys(expectedFailures);
         const discoveredIds = new Set(eligible.map((test) => test.id));
@@ -292,7 +290,11 @@ export async function prepareRun(options: EngineOptions): Promise<PreparedRun> {
         }
         options.onProgress?.("Creating isolated Git worktrees");
         worktrees = await createWorktrees(root, baseSha, headSha);
-        const baseContext = worktreeContext(context, worktrees.base, "base");
+        const baseContext = worktreeContext(
+          { ...context, snapshot: baseSnapshot },
+          worktrees.base,
+          "base",
+        );
         const headContext = worktreeContext(context, worktrees.head, "head");
         const setupBase = await selected.adapter.setupPlan(baseContext);
         const setupHead = await selected.adapter.setupPlan(headContext);
@@ -304,6 +306,7 @@ export async function prepareRun(options: EngineOptions): Promise<PreparedRun> {
             baseContext,
             options.config.execution.suiteTimeoutSeconds * 1000,
             options.signal,
+            "setup",
           );
           if (setup.outcome !== "pass") {
             throw new Error(`Base setup failed (${setup.outcome}).\n${failureDetail(setup)}`);
@@ -317,6 +320,7 @@ export async function prepareRun(options: EngineOptions): Promise<PreparedRun> {
             headContext,
             options.config.execution.suiteTimeoutSeconds * 1000,
             options.signal,
+            "setup",
           );
           if (setup.outcome !== "pass") {
             throw new Error(`Head setup failed (${setup.outcome}).\n${failureDetail(setup)}`);
@@ -328,13 +332,14 @@ export async function prepareRun(options: EngineOptions): Promise<PreparedRun> {
           selected.adapter.suitePlan(baseContext),
           selected.adapter.suitePlan(headContext),
         ]);
-        const [baseSuite, headSuite] = await Promise.all([
+        const [baseSuite, headSuite] = await runPair([
           execute(
             selected.adapter,
             baseSuiteCommand,
             baseContext,
             options.config.execution.suiteTimeoutSeconds * 1000,
             options.signal,
+            "suite",
           ),
           execute(
             selected.adapter,
@@ -342,6 +347,7 @@ export async function prepareRun(options: EngineOptions): Promise<PreparedRun> {
             headContext,
             options.config.execution.suiteTimeoutSeconds * 1000,
             options.signal,
+            "suite",
           ),
         ]);
         const suiteStatus = compareSuites(baseSuite.outcome, headSuite.outcome);
@@ -363,14 +369,13 @@ export async function prepareRun(options: EngineOptions): Promise<PreparedRun> {
                     {
                       code: "PP_SUITE_PRE_EXISTING_FAILURE",
                       severity: "warning",
-                      summary:
-                        "The suite fails on both revisions; this is not attributed to the patch.",
+                      summary: "Both suites failed. The failures may differ, so review both logs.",
                     },
                   ]
                 : [],
         };
 
-        const support = await selected.adapter.supportFiles(context, diff);
+        options.signal?.throwIfAborted();
         const transplant = [...new Set([...eligible.map((test) => test.file), ...support])];
         const allowed = [
           ...options.config.tests.include.map((pattern) =>
@@ -386,11 +391,19 @@ export async function prepareRun(options: EngineOptions): Promise<PreparedRun> {
         ];
         if (transplant.length) {
           options.onProgress?.("Transplanting changed tests onto base");
-          await transplantFiles(root, headSha, worktrees.base, transplant, allowed);
+          await transplantFiles(
+            root,
+            headSha,
+            worktrees.base,
+            transplant,
+            allowed,
+            context.snapshot,
+          );
         }
 
         const testEvidence: TestEvidence[] = [];
         for (const test of eligible) {
+          options.signal?.throwIfAborted();
           options.onProgress?.(`Evaluating ${test.id}`);
           testEvidence.push(
             await evaluateTest(
@@ -405,6 +418,7 @@ export async function prepareRun(options: EngineOptions): Promise<PreparedRun> {
             ),
           );
         }
+        options.signal?.throwIfAborted();
         const aggregate = aggregateStatus(
           testEvidence.map((test) => test.status),
           suite.status,
@@ -438,18 +452,34 @@ export async function prepareRun(options: EngineOptions): Promise<PreparedRun> {
               : []),
           ],
         };
-        return sanitizeReport(report, {
+        completed = sanitizeReport(report, {
           repositoryRoot: root,
           worktreeRoot: worktrees.root,
         });
       } finally {
         if (worktrees && !options.config.execution.keepWorktrees) {
-          const failures = await worktrees.cleanup();
-          if (failures.length) options.onProgress?.(`Cleanup incomplete: ${failures.join("; ")}`);
+          const failures = await worktrees.cleanup().catch((error: unknown) => [String(error)]);
+          if (failures.length) {
+            if (completed)
+              completed = {
+                ...completed,
+                diagnostics: [
+                  ...completed.diagnostics,
+                  {
+                    code: "PP_CLEANUP_INCOMPLETE",
+                    severity: "warning",
+                    summary:
+                      "Temporary Git worktrees could not be removed. Review git worktree list.",
+                  },
+                ],
+              };
+            options.onProgress?.(`Cleanup incomplete: ${failures.join("; ")}`);
+          }
         } else if (worktrees) {
           options.onProgress?.(`Retained worktrees at ${worktrees.root}`);
         }
       }
+      return completed;
     },
   };
 }
@@ -469,13 +499,17 @@ async function evaluateTest(
       adapter.targetedTestPlan(test, baseContext),
       adapter.targetedTestPlan(test, headContext),
     ]);
-    const [base, head] = await Promise.all([
-      execute(adapter, baseCommand, baseContext, timeoutMs, signal),
-      execute(adapter, headCommand, headContext, timeoutMs, signal),
+    const [base, head] = await runPair([
+      execute(adapter, baseCommand, baseContext, timeoutMs, signal, "test", test),
+      execute(adapter, headCommand, headContext, timeoutMs, signal, "test", test),
     ]);
     let status = classifyTest(base.outcome, head.outcome);
     const reasonDiagnostics: Diagnostic[] = [];
-    if (expectedFailure && base.outcome === "assertion_failure" && head.outcome === "pass") {
+    const problem = verifyTargets(base, head, test, baseContext);
+    if (problem) {
+      status = "inconclusive";
+      reasonDiagnostics.push(problem);
+    } else if (expectedFailure && base.outcome === "assertion_failure" && head.outcome === "pass") {
       const observed = adapter.extractFailureReason?.(base, test) ?? { status: "unavailable" };
       const reason = classifyExpectedFailure(base.outcome, head.outcome, expectedFailure, observed);
       status = reason.status;
@@ -517,6 +551,7 @@ async function evaluateTest(
       diagnostics: [...test.diagnostics, ...reasonDiagnostics],
     };
   } catch (error) {
+    signal?.throwIfAborted();
     return {
       id: test.id,
       file: test.file,
@@ -548,7 +583,7 @@ export interface InspectOptions {
   readonly allowDirty: boolean;
 }
 
-export async function inspectRun(options: InspectOptions): Promise<InspectionResult> {
+async function analyze(options: InspectOptions, checking: boolean) {
   const root = options.repositoryRoot;
   const baseRef = options.config.base ?? (await mergeBase(root, options.config.head ?? "HEAD"));
   const headRef = options.config.head ?? "HEAD";
@@ -560,57 +595,109 @@ export async function inspectRun(options: InspectOptions): Promise<InspectionRes
   if (dirty && !options.allowDirty) {
     throw new Error("The active worktree is dirty. Commit/stash changes or pass --allow-dirty.");
   }
+  if (checking && baseSha === headSha) {
+    throw new Error(
+      "Base and head resolve to the same commit, so there is no patch to prove. Check out a feature/demo branch or pass --base origin/main --head <branch-or-commit>.",
+    );
+  }
   if (!(await isAncestor(root, baseSha, headSha))) {
     throw new Error("Base is not an ancestor of head. Choose a valid comparison base.");
   }
-  const selected = await chooseAdapter(root, options.config.adapter, options.config.projectRoot);
-  const context = adapterContext(root, selected.projectRoot, options.config);
+  const [snapshot, baseSnapshot, diff] = await Promise.all([
+    snapshotAtRevision(root, headSha),
+    snapshotAtRevision(root, baseSha),
+    computeDiff(root, baseSha, headSha),
+  ]);
+  const selected = await chooseAdapter(
+    root,
+    options.config.adapter,
+    options.config.projectRoot,
+    snapshot,
+  );
+  const context = { ...adapterContext(root, selected.projectRoot, options.config), snapshot };
   const diagnostics = await selected.adapter.validate(context);
   if (diagnostics.some((item) => item.severity === "error")) {
     throw new Error(diagnostics.map((item) => item.summary).join(" "));
   }
-  const diff = await computeDiff(root, baseSha, headSha);
-  const tests = await selected.adapter.discoverTests(context, diff);
-  const supportFiles = await selected.adapter.supportFiles(context, diff);
-  const previewContext = worktreeContext(context, root, "head");
-  const [setup, suite] = await Promise.all([
-    selected.adapter.setupPlan(previewContext),
-    selected.adapter.suitePlan(previewContext),
-  ]);
-  const targeted = await Promise.all(
-    tests
-      .filter((test) => test.changeKind !== "deleted")
-      .map(async (test) => ({
+  const tests = planTargets(await selected.adapter.discoverTests(context, diff), context);
+  const eligible = tests.filter((test) => test.changeKind !== "deleted");
+  const support = await selected.adapter.supportFiles(context, diff);
+  const previewCommands = async (role: "base" | "head"): Promise<InspectionCommands> => {
+    const preview = worktreeContext(
+      { ...context, snapshot: role === "base" ? baseSnapshot : snapshot },
+      root,
+      role,
+    );
+    const [setup, suite] = await Promise.all([
+      selected.adapter.setupPlan(preview),
+      selected.adapter.suitePlan(preview),
+    ]);
+    const targeted = await Promise.all(
+      eligible.map(async (test) => ({
         testId: test.id,
-        command: (await selected.adapter.targetedTestPlan(test, previewContext)).display,
+        command: (await selected.adapter.targetedTestPlan(test, preview)).display,
       })),
-  );
-  const privacy = { repositoryRoot: root };
-  return {
-    schemaVersion: 1,
-    tool: { name: TOOL_NAME, version: TOOL_VERSION },
-    repository: {
-      root: "<repository>",
-      projectRoot: selected.projectRoot,
-      baseSha,
-      headSha,
-      dirtyOverride: dirty && options.allowDirty,
-    },
-    adapter: selected.adapter.name,
-    tests,
-    supportFiles,
-    commands: {
-      setup: setup ? redactText(setup.display, privacy) : "none",
-      targeted: targeted.map((item) => ({
-        ...item,
-        command: redactText(item.command, privacy),
-      })),
-      suite: redactText(suite.display, privacy),
-    },
-    diagnostics,
-    limitations: [
-      "Inspection identifies changed tests; it does not infer the production bug or execute repository code.",
-      "Dynamic test definitions may require visible file-level fallback.",
-    ],
+    );
+    return { setup: setup?.display ?? "none", suite: suite.display, targeted };
   };
+  const [base, head] = await Promise.all([previewCommands("base"), previewCommands("head")]);
+  const commands = { ...head, base };
+  return {
+    root,
+    baseSha,
+    headSha,
+    dirty,
+    selected,
+    context,
+    baseSnapshot,
+    diagnostics,
+    tests,
+    eligible,
+    support,
+    commands,
+  };
+}
+
+function displayPlan(role: string, plan: InspectionCommands): string[] {
+  return [
+    role + " setup: " + plan.setup,
+    role + " suite: " + plan.suite,
+    ...plan.targeted.map((target) => role + " test: " + target.command),
+  ];
+}
+
+// Do not remove worktrees while the other process is still running.
+async function runPair(pair: [Promise<ProcessEvidence>, Promise<ProcessEvidence>]) {
+  const [base, head] = await Promise.allSettled(pair);
+  if (base.status === "rejected") throw base.reason;
+  if (head.status === "rejected") throw head.reason;
+  return [base.value, head.value] as const;
+}
+
+export async function inspectRun(options: InspectOptions): Promise<InspectionResult> {
+  const { root, baseSha, headSha, dirty, selected, diagnostics, tests, support, commands } =
+    await analyze(options, false);
+  return sanitizeInspection(
+    {
+      schemaVersion: 1,
+      tool: { name: TOOL_NAME, version: TOOL_VERSION },
+      repository: {
+        root: "<repository>",
+        projectRoot: selected.projectRoot,
+        baseSha,
+        headSha,
+        dirtyOverride: dirty && options.allowDirty,
+      },
+      adapter: selected.adapter.name,
+      tests,
+      supportFiles: support,
+      commands,
+      diagnostics,
+      limitations: [
+        "Inspection identifies changed tests; it does not infer the production bug or execute repository code.",
+        "Dynamic test definitions may require visible file-level fallback.",
+      ],
+    },
+    { repositoryRoot: root },
+  );
 }

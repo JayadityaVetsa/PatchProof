@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased
+
+- Select tests and plan both runner commands from immutable commits. Resolve a unique merge base by default for PRs.
+- Require runner evidence for default case targeting. File-only commands and parameterized JavaScript declarations now produce file-level IDs. Review `expectedFailures` keys with `inspect`. Selectorless commands cannot prove targets.
+- Add `demo` and `report` for standalone HTML, plus a local Vitest benchmark.
+- Improve cancellation, report redaction, temporary package handling and CLI error codes. Use argument arrays when placeholders contain shell-sensitive characters.
+
 ## [0.1.0-alpha.2] - 2026-06-20
 
 - Added the searchable GitHub Pages documentation site, public schema, `llms.txt`, citation metadata, and AI-agent guidance.

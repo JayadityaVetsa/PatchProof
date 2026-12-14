@@ -21,6 +21,18 @@ describe("configuration", () => {
     expect(config.execution.timeoutSeconds).toBe(45);
   });
 
+  it.each(["C:other", "folder/..", "./../nested", "\\\\host\\dir"])(
+    "rejects invalid project root %s",
+    async (projectRoot) => {
+      await expect(loadConfig(process.cwd(), undefined, { projectRoot })).rejects.toThrow(
+        /projectRoot/,
+      );
+    },
+  );
+  it("normalizes project-relative prefixes and trailing separators", async () => {
+    const { config } = await loadConfig(process.cwd(), undefined, { projectRoot: "./app//src/" });
+    expect(config.projectRoot).toBe("app/src");
+  });
   it("rejects unknown keys", async () => {
     const root = await mkdtemp(join(tmpdir(), "patchproof-config-"));
     await writeFile(join(root, ".patchproof.yml"), "version: 1\nsurprise: true\n");

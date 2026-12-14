@@ -133,7 +133,7 @@ export async function findConfig(start: string): Promise<string | null> {
     const candidate = resolve(current, ".patchproof.yml");
     if (await existing(candidate)) return candidate;
     const parent = dirname(current);
-    if (parent === current) return null;
+    if (parent === current || (await existing(resolve(current, ".git")))) return null;
     current = parent;
   }
 }
@@ -142,13 +142,19 @@ function safeProjectRoot(value: string): string {
   const normalized = value.replaceAll("\\", "/").replace(/^\.\//, "") || ".";
   if (
     isAbsolute(value) ||
-    normalized === ".." ||
-    normalized.startsWith("../") ||
-    normalized.includes("/../")
+    /^[a-z]:/i.test(normalized) ||
+    normalized.startsWith("/") ||
+    normalized.split("/").includes("..") ||
+    normalized.includes("\0")
   ) {
     throw new Error("projectRoot must remain inside the repository.");
   }
-  return normalized;
+  return (
+    normalized
+      .split("/")
+      .filter((part) => part && part !== ".")
+      .join("/") || "."
+  );
 }
 
 export async function loadConfig(

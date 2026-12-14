@@ -135,3 +135,12 @@ A release candidate is acceptable only when:
 - JSON compatibility tests pass.
 - Action security review passes.
 - Historical-repository trial results and limitations are documented.
+
+## Local verification on this branch
+
+Run `corepack pnpm test:coverage` to include all package sources and enforce the line, statement, function and branch floors in `vitest.config.ts`. Workspace aliases use live source. Package acceptance builds the actual CLI and Action bundles.
+
+- `corepack pnpm acceptance:package` installs a local tarball with a temporary npm prefix, verifies the two HTML commands, checks Python environment isolation and executes the bundled Action on a synthetic divergent pull request.
+- `corepack pnpm build` followed by `node scripts/pytest-evidence.mjs` checks six cases using an installed pytest. CI pins pytest 9.0.2. Set `PATCHPROOF_PYTHON` to choose an interpreter.
+- `corepack pnpm benchmark:local --runs 1` exercises the bundled CLI on [nine Git and Vitest fixtures](benchmarks/local/README.md).
+- `corepack pnpm release:verify` runs the workspace checks, verifies the package contents and writes local release artifacts. It does not publish.

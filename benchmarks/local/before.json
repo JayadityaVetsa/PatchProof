@@ -1,0 +1,274 @@
+{
+  "schemaVersion": 1,
+  "recordedAt": "2026-12-14T00:31:52.694Z",
+  "environment": {
+    "platform": "win32",
+    "architecture": "x64",
+    "parallelism": 16,
+    "node": "v22.14.0",
+    "git": "git version 2.44.0.windows.1",
+    "vitest": "4.1.10"
+  },
+  "cliSha256": "a2c1a60b7855a0f54efa57c2a9b9150f417d3d83cb2a34c5ca44e64ef7a2e9e3",
+  "harnessSha256": "9da810fddf088432792ef9b75edb2f522de9470e9d7982368ae2c9407d38de64",
+  "runs": 1,
+  "observe": true,
+  "scenarios": [
+    {
+      "id": "proof",
+      "base": "0e5d221ec9e830c068a0f61bbc84208ec69ab1de",
+      "head": "1f440636242c48881d895cd6d357760444d27d18",
+      "expected": {
+        "aggregate": "proven",
+        "suite": "healthy",
+        "exit": 0,
+        "tests": {
+          "refund": "proven"
+        }
+      },
+      "medianMs": 23516,
+      "samples": [
+        {
+          "wallMs": 23516,
+          "matched": true,
+          "actual": {
+            "aggregate": "proven",
+            "suite": "healthy",
+            "exit": 0,
+            "tests": {
+              "refund": "proven"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "weak",
+      "base": "0e5d221ec9e830c068a0f61bbc84208ec69ab1de",
+      "head": "da1fbb56a8c516256d1d9a5967e8a80ecc14fd14",
+      "expected": {
+        "aggregate": "not_proven",
+        "suite": "healthy",
+        "exit": 1,
+        "tests": {
+          "regular": "not_proven"
+        }
+      },
+      "medianMs": 23295,
+      "samples": [
+        {
+          "wallMs": 23295,
+          "matched": true,
+          "actual": {
+            "aggregate": "not_proven",
+            "suite": "healthy",
+            "exit": 1,
+            "tests": {
+              "regular": "not_proven"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "mixed",
+      "base": "0e5d221ec9e830c068a0f61bbc84208ec69ab1de",
+      "head": "aa18bf6b32c263af2d17589a9c6ceaabd7f167c7",
+      "expected": {
+        "aggregate": "not_proven",
+        "suite": "healthy",
+        "exit": 1,
+        "tests": {
+          "refund": "not_proven",
+          "refund edge": "proven"
+        }
+      },
+      "medianMs": 29138,
+      "samples": [
+        {
+          "wallMs": 29138,
+          "matched": false,
+          "actual": {
+            "aggregate": "proven",
+            "suite": "healthy",
+            "exit": 0,
+            "tests": {
+              "refund": "proven",
+              "refund edge": "proven"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "nested-literal",
+      "base": "0e5d221ec9e830c068a0f61bbc84208ec69ab1de",
+      "head": "7360a31fc9e655f3f72ddab1402067cba6e6dac6",
+      "expected": {
+        "aggregate": "proven",
+        "suite": "healthy",
+        "exit": 0,
+        "tests": {
+          "cart (USD) > refund [1] + tax?": "proven"
+        }
+      },
+      "medianMs": 25142,
+      "samples": [
+        {
+          "wallMs": 25142,
+          "matched": false,
+          "actual": {
+            "aggregate": "not_proven",
+            "suite": "healthy",
+            "exit": 1,
+            "tests": {
+              "cart (USD) > refund [1] + tax?": "not_proven"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "runtime-error",
+      "base": "0e5d221ec9e830c068a0f61bbc84208ec69ab1de",
+      "head": "4df59e59b15d894d2425648db536973bc0ed6276",
+      "expected": {
+        "aggregate": "inconclusive",
+        "suite": "healthy",
+        "exit": 3,
+        "tests": {
+          "unusable": "inconclusive"
+        }
+      },
+      "medianMs": 20973,
+      "samples": [
+        {
+          "wallMs": 20973,
+          "matched": false,
+          "actual": {
+            "aggregate": "proven",
+            "suite": "healthy",
+            "exit": 0,
+            "tests": {
+              "unusable": "proven"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "skipped-on-head",
+      "base": "0e5d221ec9e830c068a0f61bbc84208ec69ab1de",
+      "head": "494ae739bb47f560e2d6754701c83ea3a5c74661",
+      "expected": {
+        "aggregate": "inconclusive",
+        "suite": "healthy",
+        "exit": 3,
+        "tests": {
+          "skipped": "inconclusive"
+        }
+      },
+      "medianMs": 19023,
+      "samples": [
+        {
+          "wallMs": 19023,
+          "matched": false,
+          "actual": {
+            "aggregate": "proven",
+            "suite": "healthy",
+            "exit": 0,
+            "tests": {
+              "skipped": "proven"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "still-failing",
+      "base": "0e5d221ec9e830c068a0f61bbc84208ec69ab1de",
+      "head": "93db5931e9b32c78e209db671660d6e46d5480c8",
+      "expected": {
+        "aggregate": "regression",
+        "suite": "regression",
+        "exit": 1,
+        "tests": {
+          "refund": "still_failing"
+        }
+      },
+      "medianMs": 25263,
+      "samples": [
+        {
+          "wallMs": 25263,
+          "matched": true,
+          "actual": {
+            "aggregate": "regression",
+            "suite": "regression",
+            "exit": 1,
+            "tests": {
+              "refund": "still_failing"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "suite-regression",
+      "base": "0e5d221ec9e830c068a0f61bbc84208ec69ab1de",
+      "head": "0ce37b23de2d1b77b76463241f4bddb87fd1b529",
+      "expected": {
+        "aggregate": "regression",
+        "suite": "regression",
+        "exit": 1,
+        "tests": {
+          "refund": "proven"
+        }
+      },
+      "medianMs": 23323,
+      "samples": [
+        {
+          "wallMs": 23323,
+          "matched": true,
+          "actual": {
+            "aggregate": "regression",
+            "suite": "regression",
+            "exit": 1,
+            "tests": {
+              "refund": "proven"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "no-tests",
+      "base": "0e5d221ec9e830c068a0f61bbc84208ec69ab1de",
+      "head": "55ebbd35ea4f3779dfb363e6eebbe9859ade9b32",
+      "expected": {
+        "aggregate": "no_tests",
+        "suite": "healthy",
+        "exit": 1,
+        "tests": {}
+      },
+      "medianMs": 14591,
+      "samples": [
+        {
+          "wallMs": 14591,
+          "matched": true,
+          "actual": {
+            "aggregate": "no_tests",
+            "suite": "healthy",
+            "exit": 1,
+            "tests": {}
+          }
+        }
+      ]
+    }
+  ],
+  "summary": {
+    "matched": 5,
+    "total": 9,
+    "falseProofs": 3,
+    "medianWallMs": 23323
+  }
+}

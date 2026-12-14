@@ -33,3 +33,9 @@ The Action reads trusted base/head SHAs from the `pull_request` payload, writes 
 - Pin third-party Actions and PatchProof itself to full commit SHAs.
 
 PatchProof worktrees isolate Git state, not operating-system privileges.
+
+## When the base branch moves
+
+By default, the Action finds the unique common ancestor of the pull request base and head. This keeps later commits on the base branch out of the comparison. Explicit `base` inputs must be ancestors of head. Fetch full history and pin both inputs if Git cannot choose a unique ancestor.
+
+The Action rejects `pull_request_target` and validates adapter and failure-policy inputs before execution. The `report-path` output points to a unique temporary JSON file on the runner. Download an uploaded artifact to use the offline viewer.

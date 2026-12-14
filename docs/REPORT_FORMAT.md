@@ -1,102 +1,36 @@
-# Report Format
+# Check reports
 
-## Design
+`patchproof check --format json --output proof.json` writes the schema v1 automation contract for a completed comparison. `patchproof inspect` emits a different planning object. The offline viewer accepts check results only.
 
-All reporters consume a single result model. Text and Markdown optimize readability; JSON is the automation contract.
+## Data model
 
-## Canonical statuses
+| Field                           | What it records                                                                                                      |
+| ------------------------------- | -------------------------------------------------------------------------------------------------------------------- |
+| `schemaVersion` and `tool`      | Schema 1 and PatchProof version                                                                                      |
+| `repository`                    | Redacted root, project path, resolved commit IDs, dirty override                                                     |
+| `execution`                     | Adapter, consent mode, start time and elapsed milliseconds                                                           |
+| `tests[]`                       | Stable ID, display name, file, granularity, selection ranges, verdict, diagnostics and available base/head processes |
+| `suite`                         | Clean suite status, diagnostics and available processes                                                              |
+| `aggregate`                     | Overall status after suite precedence                                                                                |
+| `diagnostics` and `limitations` | Run-level warnings and scope                                                                                         |
 
-Per-test:
+A process records its command, role, start, duration, exit code, signal, normalized outcome, captured output and truncation flag. Review redacted output before sharing. A missing process means evidence was unavailable.
 
-- `proven`
-- `not_proven`
-- `still_failing`
-- `inconclusive`
+## Consume a report
 
-Aggregate-only:
-
-- `no_tests`
-- `regression`
-- `error`
-
-## JSON schema version 1
-
-```json
-{
-  "schemaVersion": 1,
-  "tool": { "name": "patchproof", "version": "0.1.0-alpha.3" },
-  "repository": {
-    "root": "<repository>",
-    "baseSha": "41e8c91...",
-    "headSha": "a02f7d4...",
-    "dirtyOverride": false
-  },
-  "execution": {
-    "adapter": "javascript",
-    "consent": "interactive",
-    "startedAt": "2026-06-18T20:00:00Z",
-    "durationMs": 4210
-  },
-  "tests": [
-    {
-      "id": "tests/divide.test.ts::accepts boundary",
-      "file": "tests/divide.test.ts",
-      "status": "proven",
-      "selection": {
-        "changedRanges": [{ "startLine": 12, "endLine": 14 }],
-        "sourceRange": { "startLine": 10, "endLine": 16 },
-        "reason": "Changed lines overlap the test's source span."
-      },
-      "base": { "outcome": "assertion_failure", "exitCode": 1, "durationMs": 900 },
-      "head": { "outcome": "pass", "exitCode": 0, "durationMs": 700 },
-      "diagnostics": []
-    }
-  ],
-  "suite": { "status": "pass" },
-  "aggregate": "proven",
-  "limitations": ["Proof applies only to the reported tests and revisions."]
-}
+```sh
+patchproof report proof.json --output proof.html
 ```
 
-## Evidence requirements
+The [runtime schema](https://github.com/JayadityaVetsa/PatchProof/blob/main/packages/reporters/src/schema.ts) validates required fields, enums and types. Readers ignore additional fields in v1. The viewer renders the recorded verdict, not an independent execution. An invalid or unsupported report exits 2.
 
-Each executed command records an executable/argument representation, working-directory role, duration, exit state, normalized outcome, and bounded/redacted output or artifact reference. Reports may omit noisy detail from default human output but not from JSON evidence.
+## Interpret the evidence
 
-## Diagnostics
+- `PP_UNVERIFIED_TARGET` points to missing or unreliable execution evidence.
+- `PP_TARGET_MISMATCH` means the executed identifiers differed across revisions.
+- `PP_TARGET_FILE` indicates a file-level fallback. `PP_CUSTOM_TARGET` flags a trusted command. `PP_TARGET_UNSCOPED` blocks commands that omit both target placeholders.
+- `PP_REASON_MATCH` means an expected type and message matched. Partial matches and mismatches give `not_proven`. Ambiguous, unavailable or truncated reasons give `inconclusive`.
+- `PP_HEAD_SUITE_REGRESSION` takes precedence over a proven target. `PP_SUITE_PRE_EXISTING_FAILURE` means both suites failed, possibly for different reasons.
+- `PP_CLEANUP_INCOMPLETE` requests manual review of temporary worktrees.
 
-Diagnostics have stable codes, severity, summary, detail, and remediation. Example codes:
-
-- `PP_CONFIG_INVALID`
-- `PP_GIT_SHALLOW`
-- `PP_TEST_TRANSPLANT_FAILED`
-- `PP_BASE_INFRASTRUCTURE_FAILURE`
-- `PP_HEAD_SUITE_REGRESSION`
-- `PP_CLEANUP_INCOMPLETE`
-- `PP_REASON_MATCH`
-- `PP_REASON_MISMATCH`
-- `PP_REASON_PARTIAL_MATCH`
-- `PP_REASON_AMBIGUOUS`
-- `PP_REASON_UNAVAILABLE`
-- `PP_REASON_TRUNCATED`
-- `PP_REASON_NOT_CHECKED`
-
-## Human output
-
-Every human report contains:
-
-- Resolved base/head.
-- Aggregate word, not only color/icon.
-- Counts by status.
-- Per-test status and reason.
-- Suite health.
-- Limitations.
-- Reproduction/debug hint.
-
-## Compatibility
-
-- `schemaVersion` changes only for incompatible JSON changes.
-- Fields may be added compatibly within a version.
-- Consumers must ignore unknown fields.
-- Canonical status strings do not change without a major-version decision.
-- Paths and logs that could reveal secrets are redacted according to policy.
-- Repository, worktree, temporary, and home paths use stable placeholders. Debug reports remain redacted.
+See [statuses](statuses/index.md) and [CLI exits](cli/index.md).

@@ -1,3 +1,5 @@
+import { pythonOutcome, probe } from "./results.js";
+export { pytestNames } from "./results.js";
 import { execFile } from "node:child_process";
 import { readFile, readdir } from "node:fs/promises";
 import process from "node:process";
@@ -15,9 +17,10 @@ import type {
   ProcessEvidence,
   RawProcessResult,
   RepositoryDiff,
+  RepositorySnapshot,
   WorktreeContext,
 } from "@patchproof/adapter-api";
-import { commandFromTemplate } from "@patchproof/adapter-api";
+import { commandFromTemplate, pathInProject, projectRootsIn } from "@patchproof/adapter-api";
 import { minimatch } from "minimatch";
 
 const execFileAsync = promisify(execFile);
@@ -48,8 +51,10 @@ function matchesTest(path: string, context: AdapterContext): boolean {
     ? context.configuration.include
     : TEST_DEFAULTS;
   return (
-    includes.some((pattern) => minimatch(path, pattern, { dot: true })) &&
-    !context.configuration.exclude.some((pattern) => minimatch(path, pattern, { dot: true }))
+    includes.some((pattern) => minimatch(path, pattern, { dot: true, nonegate: true })) &&
+    !context.configuration.exclude.some((pattern) =>
+      minimatch(path, pattern, { dot: true, nonegate: true }),
+    )
   );
 }
 
@@ -76,7 +81,7 @@ async function probePython(candidate: PythonInvocation): Promise<PythonInvocatio
   try {
     const { stdout } = await execFileAsync(
       candidate.executable,
-      [...candidate.argsPrefix, "-c", PYTHON_PROBE],
+      [...candidate.argsPrefix, "-I", "-c", PYTHON_PROBE],
       {
         encoding: "utf8",
         windowsHide: true,
@@ -195,14 +200,14 @@ export async function pythonExecutable(): Promise<PythonInvocation> {
 }
 
 async function parseTests(
-  file: string,
+  source: string,
   selectedPython: Promise<PythonInvocation>,
 ): Promise<Array<{ name: string; line: number; endLine: number }>> {
   try {
     const executable = await selectedPython;
     const script = [
       "import ast,json,sys",
-      "tree=ast.parse(open(sys.argv[1],encoding='utf-8').read())",
+      "tree=ast.parse(sys.stdin.buffer.read())",
       "out=[]",
       "def walk(body,prefix=[]):",
       "  for n in body:",
@@ -211,17 +216,15 @@ async function parseTests(
       "walk(tree.body)",
       "print(json.dumps(out))",
     ].join("\n");
-    const { stdout } = await execFileAsync(
+    const parsing = execFileAsync(
       executable.executable,
-      [...executable.argsPrefix, "-c", script, file],
-      {
-        encoding: "utf8",
-        windowsHide: true,
-      },
+      [...executable.argsPrefix, "-I", "-c", script],
+      { encoding: "utf8", windowsHide: true, timeout: 10000 },
     );
-    return JSON.parse(stdout);
+    // A failed parser can close its pipe before consuming the entire source.
+    parsing.child.stdin?.on("error", () => {}).end(source);
+    return JSON.parse((await parsing).stdout);
   } catch {
-    const source = await readFile(file, "utf8");
     const found: Array<{ name: string; line: number; endLine: number }> = [];
     let currentClass: { name: string; indent: number } | null = null;
     const lines = source.split(/\r?\n/);
@@ -255,22 +258,6 @@ async function parseTests(
     });
     return found;
   }
-}
-
-function normalizePytest(result: RawProcessResult): NormalizedOutcome {
-  if (result.interrupted) return "interrupted";
-  if (result.timedOut) return "timeout";
-  if (result.exitCode === 0) return "pass";
-  const output = `${result.stdout}\n${result.stderr}`;
-  if (
-    result.exitCode === 1 &&
-    (/^=+ FAILURES =+$/m.test(output) ||
-      /\bAssertionError\b/.test(output) ||
-      /\bassert .+/.test(output))
-  ) {
-    return "assertion_failure";
-  }
-  return "infrastructure_failure";
 }
 
 function pytestFailureReason(result: ProcessEvidence): FailureReasonExtraction {
@@ -383,14 +370,15 @@ export class PythonAdapter implements PatchProofAdapter {
     return this.bootstrapPython ? Promise.resolve(this.bootstrapPython) : pythonExecutable();
   }
 
-  async detect(repositoryRoot: string): Promise<DetectionResult> {
-    const roots = await findProjects(repositoryRoot);
-    const normalized = roots.map(
-      (root) => relative(repositoryRoot, root).replaceAll("\\", "/") || ".",
-    );
+  async detect(repositoryRoot: string, snapshot?: RepositorySnapshot): Promise<DetectionResult> {
+    const normalized = snapshot
+      ? projectRootsIn(snapshot, MARKERS, SKIP_DIRECTORIES)
+      : (await findProjects(repositoryRoot)).map(
+          (root) => relative(repositoryRoot, root).replaceAll("\\", "/") || ".",
+        );
     return {
       adapter: this.name,
-      confidence: roots.length ? "high" : "none",
+      confidence: normalized.length ? "high" : "none",
       projectRoots: normalized,
       evidence: normalized.map((root) => `${root} (Python project marker)`),
     };
@@ -398,8 +386,11 @@ export class PythonAdapter implements PatchProofAdapter {
 
   async validate(context: AdapterContext): Promise<readonly Diagnostic[]> {
     const root = resolve(context.repositoryRoot, context.projectRoot);
-    const files = await readdir(root);
-    return files.some((file) => MARKERS.includes(file)) || context.configuration.targetedTest
+    const prefix = context.projectRoot === "." ? "" : context.projectRoot + "/";
+    const supported = context.snapshot
+      ? MARKERS.some((marker) => context.snapshot!.files.has(prefix + marker))
+      : (await readdir(root)).some((file) => MARKERS.includes(file));
+    return supported || context.configuration.targetedTest
       ? []
       : [
           {
@@ -416,12 +407,7 @@ export class PythonAdapter implements PatchProofAdapter {
   ): Promise<readonly DiscoveredTest[]> {
     const tests: DiscoveredTest[] = [];
     for (const entry of diff.entries) {
-      const projectPath =
-        context.projectRoot === "."
-          ? entry.path
-          : entry.path.startsWith(`${context.projectRoot}/`)
-            ? entry.path.slice(context.projectRoot.length + 1)
-            : "";
+      const projectPath = pathInProject(context.projectRoot, entry.path);
       if (!projectPath || !matchesTest(projectPath, context)) continue;
       if (entry.status === "deleted") {
         tests.push({
@@ -438,7 +424,12 @@ export class PythonAdapter implements PatchProofAdapter {
       }
       try {
         const cases = (
-          await parseTests(resolve(context.repositoryRoot, entry.path), this.systemPython())
+          await parseTests(
+            context.snapshot
+              ? await context.snapshot.readFile(entry.path)
+              : await readFile(resolve(context.repositoryRoot, entry.path), "utf8"),
+            this.systemPython(),
+          )
         ).filter(
           (item) =>
             entry.status === "added" ||
@@ -491,8 +482,15 @@ export class PythonAdapter implements PatchProofAdapter {
       .filter(
         (entry) =>
           entry.status !== "deleted" &&
-          context.configuration.support.some((pattern) =>
-            minimatch(entry.path, pattern, { dot: true }),
+          Boolean(pathInProject(context.projectRoot, entry.path)) &&
+          context.configuration.support.some(
+            (pattern) =>
+              minimatch(pathInProject(context.projectRoot, entry.path), pattern, {
+                dot: true,
+                nonegate: true,
+              }) ||
+              (pattern.startsWith(`${context.projectRoot}/`) &&
+                minimatch(entry.path, pattern, { dot: true, nonegate: true })),
           ),
       )
       .map((entry) => entry.path);
@@ -504,13 +502,18 @@ export class PythonAdapter implements PatchProofAdapter {
     const venv = resolve(project, ".patchproof-venv");
     let editableTarget = ".";
     try {
-      const pyproject = await readFile(resolve(project, "pyproject.toml"), "utf8");
-      if (
-        /\[project\.optional-dependencies\][\s\S]*?(?:^|\n)test\s*=/m.test(pyproject) ||
-        /\[project\.optional-dependencies\][\s\S]*?(?:^|\n)tests\s*=/m.test(pyproject)
-      ) {
-        editableTarget = ".[test]";
-      }
+      const pyproject = context.snapshot
+        ? await context.snapshot.readFile(
+            context.projectRoot === "."
+              ? "pyproject.toml"
+              : context.projectRoot + "/pyproject.toml",
+          )
+        : await readFile(resolve(project, "pyproject.toml"), "utf8");
+      const extras = pyproject
+        .split(/^\s*\[project\.optional-dependencies\]/m)[1]
+        ?.split(/^\s*\[/m)[0];
+      const group = extras?.match(/^\s*["']?(tests?)["']?\s*=/m)?.[1];
+      if (group) editableTarget = ".[" + group + "]";
     } catch {
       // setup.py/setup.cfg projects use a plain editable install.
     }
@@ -524,6 +527,7 @@ export class PythonAdapter implements PatchProofAdapter {
             "install",
             "-e",
             editableTarget,
+            "pytest",
           ],
           {},
         );
@@ -561,10 +565,11 @@ export class PythonAdapter implements PatchProofAdapter {
         ? `${projectFile}::${test.displayName.replaceAll(" > ", "::")}`
         : projectFile;
     return withVenv(
-      commandFromTemplate(
-        [pythonInVenv(context.worktreeRoot, context.projectRoot), "-m", "pytest", "-q", nodeId],
-        {},
-      ),
+      {
+        executable: pythonInVenv(context.worktreeRoot, context.projectRoot),
+        args: ["-c", probe, "-q", nodeId],
+        display: "python -m pytest -q " + nodeId + " (with PatchProof evidence plugin)",
+      },
       context,
     );
   }
@@ -585,8 +590,13 @@ export class PythonAdapter implements PatchProofAdapter {
     );
   }
 
-  normalize(result: RawProcessResult): NormalizedOutcome {
-    return normalizePytest(result);
+  normalize(
+    result: RawProcessResult,
+    phase: "test" | "suite" = "test",
+    test?: DiscoveredTest,
+    context?: WorktreeContext,
+  ): NormalizedOutcome {
+    return pythonOutcome(result, phase, test, context);
   }
 
   extractFailureReason(result: ProcessEvidence): FailureReasonExtraction {

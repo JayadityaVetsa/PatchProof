@@ -1,98 +1,109 @@
 # PatchProof
 
-> Prove that a changed regression test fails before the fix and passes after it.
+**Would this regression test have caught the bug?** PatchProof runs a changed test against two real Git commits. It shows what failed before the fix, what passed after it, and whether the full suite got worse.
 
-[Documentation](https://jayadityavetsa.github.io/PatchProof/) ·
-[npm](https://www.npmjs.com/package/@jayadityavetsa/patchproof) ·
-[GitHub Action](https://github.com/JayadityaVetsa/PatchProof) ·
-[Benchmarks](https://jayadityavetsa.github.io/PatchProof/benchmarks/)
+[Try the demo](docs/DEMO.md) · [Install](#quickstart) · [Read the evidence](#how-to-read-a-result) · [Benchmark cases](benchmarks/local/README.md) · [Contribute](CONTRIBUTING.md)
 
-PatchProof is a deterministic CLI and GitHub Action for pytest, Jest, and Vitest:
+## One fix, two passing tests
 
-```text
-base implementation + changed test  -> expected assertion failure
-head implementation + changed test  -> pass
-                                      = proven regression test
+Suppose a checkout bug lets a discount push a balance below zero. The fix is `Math.max(0, subtotal - discount)`. Both new tests pass in CI.
+
+```ts
+test("caps discounts", () => expect(balance(10, 15)).toBe(0));
+test("preserves a positive balance", () => expect(balance(10, 4)).toBe(6));
 ```
 
-It does not guess the bug, generate a score, or claim the whole patch is correct. It proves one narrower and useful fact: the selected changed test distinguishes the submitted patch from its base revision.
+| Changed test                 | Before the fix     | After the fix | Verdict      |
+| ---------------------------- | ------------------ | ------------- | ------------ |
+| caps discounts               | Expected 0, got −5 | Passed        | `proven`     |
+| preserves a positive balance | Passed             | Passed        | `not_proven` |
 
-Python projects receive separate base/head virtual environments and private temporary directories.
-PatchProof does not reuse whichever virtual environment happens to be active in your terminal.
+The second test still protects useful behavior. Only the first demonstrates the bug. In the [sample report](docs/DEMO.md), choose **Not proven** to see the difference, then expand **Full suite** to investigate a separate shipping failure.
 
-## Five-minute local check
+![Offline report with test filters, selection details and paired runner evidence](docs/public/report-preview.png)
 
-Requires Git and Node.js 22 or 24.
+## Quickstart
 
-```console
-npm install --global @jayadityavetsa/patchproof@alpha
-cd your-repository
-git fetch origin
-patchproof inspect --base origin/main --head HEAD
-patchproof check --base origin/main --head HEAD
+Use Git and a current Node.js 22 (22.13+) or 24 installation. The CLI supports Jest, Vitest and pytest. Python projects need Python 3.10–3.14 with `venv` and pip.
+
+**Try this checkout locally.** The HTML commands in this branch have not been published. From the PatchProof repository root, run the following commands.
+
+```sh
+corepack pnpm install --frozen-lockfile
+corepack pnpm demo
 ```
 
-`inspect` analyzes Git and source files without executing repository code. `check` displays the commands it will run and asks for consent.
+Open `artifacts/patchproof-demo.html` in a browser. It contains sample data and works offline. To install this exact CLI build, run the following commands.
 
-## GitHub Action
-
-```yaml
-name: PatchProof
-on:
-  pull_request:
-
-permissions:
-  contents: read
-
-jobs:
-  patchproof:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@93cb6efe18208431cddfb8368fd83d5badbf9bfd
-        with:
-          fetch-depth: 0
-      - uses: JayadityaVetsa/PatchProof@<full-immutable-commit-sha>
-        with:
-          config: .patchproof.yml
-          upload-report: "true"
+```sh
+corepack pnpm build
+corepack pnpm pack:cli
+npm install --global ./artifacts/jayadityavetsa-patchproof-0.1.0-alpha.3.tgz
+patchproof --version
 ```
 
-Use a full commit SHA in real workflows. See the [complete Action guide](https://jayadityavetsa.github.io/PatchProof/github-action/).
+The [published alpha](https://www.npmjs.com/package/@jayadityavetsa/patchproof) is also available via `npm install --global @jayadityavetsa/patchproof@alpha`. Check `patchproof --help` for commands included in your installed version.
 
-## Results
+**Check a trusted project.** Start on a clean feature branch with a committed fix and changed tests. With a local `main` or `origin/main`, the default comparison uses the common ancestor.
 
-| Status          | Base with changed test | Head with changed test | Meaning                                                                               |
-| --------------- | ---------------------- | ---------------------- | ------------------------------------------------------------------------------------- |
-| `proven`        | Assertion failure      | Pass                   | The test distinguishes the patch from its base.                                       |
-| `not_proven`    | Pass                   | Pass                   | The test already passed before the patch.                                             |
-| `still_failing` | Assertion failure      | Assertion failure      | The proposed implementation does not satisfy the test.                                |
-| `inconclusive`  | Unreliable             | Any                    | Setup, collection, timeout, crash, or another infrastructure problem prevented proof. |
-| `no_tests`      | —                      | —                      | No eligible changed tests were selected.                                              |
-| `regression`    | Full suite passes      | Full suite fails       | The head introduces a newly failing suite.                                            |
+```sh
+patchproof inspect --head HEAD
+patchproof check --head HEAD --format json --output proof.json
+patchproof report proof.json --output proof.html
+```
 
-Only an expected assertion failure on base plus a pass on head can become `proven`. Unknown failures remain `inconclusive`.
+`inspect` reads Git objects and prints both command plans. Review those commands and the listed support files before approving `check`. To pin a comparison, add `--base <ancestor-sha> --head <commit-sha>`. A nonzero check can still produce useful JSON. Run `report` separately if your shell stops on errors. Keep output files outside the repository or ignore them before the next check.
 
-## Safety and scope
+> **Host execution** · Worktrees isolate Git state. Setup and test commands retain your account's permissions. Use disposable runners without credentials for untrusted code. Inspect reports before sharing because logs can include private data. [Security model](SECURITY.md)
 
-PatchProof uses isolated Git worktrees and privacy-redacted reports, but it executes project setup and test commands with the current user’s permissions. Git worktrees are not a sandbox. Use ephemeral, secret-free runners for untrusted pull requests.
+## How it works
 
-Supported in this alpha:
+```mermaid
+flowchart LR
+  Input[CLI or Action] --> Plan[Resolve commits and select changed tests]
+  Plan --> Base[Base worktree]
+  Plan --> Head[Head worktree]
+  Base --> B[Run base suite]
+  Head --> H[Run head suite]
+  B --> Copy[Copy selected tests and support from head]
+  Copy --> BT[Run target on base]
+  H --> HT[Run target on head]
+  BT --> Proof[Compare target evidence]
+  HT --> Proof
+  B --> Suites[Compare suite outcomes]
+  H --> Suites
+  Proof --> Result[Aggregate and report]
+  Suites --> Result
+```
 
-- pytest, Jest, and Vitest.
-- Node.js 22 and 24.
-- Python 3.10–3.14.
-- Linux, Windows, and macOS.
-- One configured project per invocation.
+Discovery reads the requested head commit, including when the active checkout differs. The configuration file still comes from the invoking checkout. Projects can choose one nested root per invocation. See [architecture](ARCHITECTURE.md) and [configuration](docs/configuration/index.md).
 
-Read the [security model](https://jayadityavetsa.github.io/PatchProof/security/), [limitations](https://jayadityavetsa.github.io/PatchProof/limitations/), and [full documentation](https://jayadityavetsa.github.io/PatchProof/).
+## How to read a result
 
-## Development
+| Result          | What to check next                                                   |
+| --------------- | -------------------------------------------------------------------- |
+| `proven`        | Review the base assertion. Does it describe the intended bug?        |
+| `not_proven`    | Look for a pass on both revisions or a mismatched expected failure.  |
+| `still_failing` | Compare assertion failures on both sides.                            |
+| `inconclusive`  | Check skipped cases, imports, selection, timeouts and runner output. |
+| `no_tests`      | Review the diff and configured include patterns.                     |
+| `regression`    | Investigate the newly failing suite even if a target was proven.     |
 
-```console
-corepack pnpm install
+Built-in runners verify execution before awarding proof. File-level results cover a whole file. Custom commands are trusted and can weaken attribution. A proof covers only the named targets and revisions. [Evidence rules](docs/selection/index.md) · [CLI reference](docs/cli/index.md)
+
+## GitHub Actions
+
+Use a `pull_request` workflow with `contents: read` and full checkout history. The Action compares the PR head with its unique merge base, writes a job summary and exposes `report-path`. Pin the Action to a reviewed commit. The [workflow example](.github/workflows/example-patchproof.yml) uses this repository's local Action. See [instructions for another repository](docs/github-action/index.md).
+
+## Verify the project
+
+```sh
 corepack pnpm check
+corepack pnpm test:coverage
+corepack pnpm benchmark:local --runs 1
 corepack pnpm acceptance:package
-corepack pnpm release:verify
 ```
 
-Apache-2.0 licensed. Contributions and reproducible benchmark cases are welcome.
+The [controlled benchmark](benchmarks/local/README.md) runs nine two-commit Git fixtures with real Vitest. The [historical archive](benchmarks/RESULTS.md) documents a separate experiment on upstream repositories, including inconclusive results.
+
+[Apache 2.0](LICENSE) · [Contributing](CONTRIBUTING.md) · [Report an issue](SUPPORT.md)

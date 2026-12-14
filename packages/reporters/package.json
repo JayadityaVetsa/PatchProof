@@ -10,6 +10,7 @@
     "clean": "node -e \"require('fs').rmSync('dist',{recursive:true,force:true})\""
   },
   "dependencies": {
-    "@patchproof/adapter-api": "workspace:*"
+    "@patchproof/adapter-api": "workspace:*",
+    "zod": "^3.25.76"
   }
 }

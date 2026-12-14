@@ -57,6 +57,7 @@ export default defineConfig({
   themeConfig: {
     search: { provider: "local" },
     nav: [
+      { text: "Demo", link: "/patchproof-demo.html", target: "_blank" },
       { text: "Guide", link: "/getting-started/" },
       { text: "Reference", link: "/cli/" },
       { text: "Benchmarks", link: "/benchmarks/" },

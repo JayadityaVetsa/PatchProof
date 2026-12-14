@@ -34,6 +34,7 @@ async function scenario(
     join(root, "target.mjs"),
     [
       "import{readFileSync}from'node:fs';",
+      "readFileSync(process.argv[2]);",
       "const mode=readFileSync('mode.txt','utf8').trim();",
       "if(mode==='assertion'){console.error('AssertionError: expected pass');process.exit(1)}",
       "if(mode==='infrastructure'){console.error('Cannot find module missing');process.exit(2)}",
@@ -66,7 +67,7 @@ async function scenario(
     execution: {
       approved: true,
       setup: [process.execPath, "-e", ""],
-      targetedTest: [process.execPath, "target.mjs"],
+      targetedTest: [process.execPath, "target.mjs", "{test_file}"],
       suite: [process.execPath, "suite.mjs"],
       timeoutSeconds: 10,
       suiteTimeoutSeconds: 10,
