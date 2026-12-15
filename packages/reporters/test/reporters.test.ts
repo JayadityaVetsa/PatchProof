@@ -31,7 +31,7 @@ it("keeps data inert across HTML and Markdown contexts", () => {
   const html = renderHtml(edited);
   expect(html).not.toContain(marker);
   expect(html).toContain("&lt;img");
-  expect(html.match(/<script>/g)).toHaveLength(1);
+  expect(html.split("<script>")).toHaveLength(2);
   expect(html).not.toContain("Sample data");
   expect(renderDemo()).toContain("Sample data");
   expect(renderReport(edited, "markdown")).toContain("&#124;");

@@ -56,7 +56,7 @@ const schema = z
         keepWorktrees: z.boolean().default(false),
       })
       .strict()
-      .default({}),
+      .prefault({}),
     tests: z
       .object({
         include: z.array(z.string()).default([]),
@@ -65,14 +65,14 @@ const schema = z
         expectedFailures: z.record(z.string().min(1), expectedFailureSchema).default({}),
       })
       .strict()
-      .default({}),
+      .prefault({}),
     report: z
       .object({
         format: z.enum(["text", "markdown", "json"]).default("text"),
         output: z.string().nullable().default(null),
       })
       .strict()
-      .default({}),
+      .prefault({}),
   })
   .strict();
 
