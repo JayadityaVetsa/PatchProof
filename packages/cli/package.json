@@ -1,7 +1,7 @@
 {
   "name": "@jayadityavetsa/patchproof",
-  "version": "0.1.0-alpha.3",
-  "description": "Prove that changed regression tests distinguish a patch from its base revision.",
+  "version": "0.1.0-alpha.4",
+  "description": "Run changed regression tests before and after a fix in Git worktrees. Works with Jest, Vitest, and pytest.",
   "keywords": [
     "testing",
     "regression-test",
@@ -15,7 +15,12 @@
     "github-actions",
     "pytest",
     "jest",
-    "vitest"
+    "vitest",
+    "git",
+    "git-worktree",
+    "test-verification",
+    "ci",
+    "test-evidence"
   ],
   "repository": {
     "type": "git",

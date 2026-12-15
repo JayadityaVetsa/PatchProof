@@ -48,6 +48,7 @@ export async function runCommand(
   command: CommandSpec,
   options: RunCommandOptions,
 ): Promise<RawProcessResult & { readonly truncated: boolean }> {
+  options.signal?.throwIfAborted();
   const max = options.maxOutputBytes ?? 256_000;
   const shell = command.shell !== undefined;
   const executable = shell
@@ -63,8 +64,8 @@ export async function runCommand(
   if (!executable) throw new Error("Command has no executable.");
 
   return await new Promise((resolve, reject) => {
-    let stdout: Buffer<ArrayBufferLike> = Buffer.alloc(0);
-    let stderr: Buffer<ArrayBufferLike> = Buffer.alloc(0);
+    const stdout: Buffer[] = [];
+    const stderr: Buffer[] = [];
     let truncated = false;
     let timedOut = false;
     let interrupted = false;
@@ -76,30 +77,27 @@ export async function runCommand(
       detached: process.platform !== "win32",
       stdio: ["ignore", "pipe", "pipe"],
     });
-    const append = (
-      current: Buffer<ArrayBufferLike>,
-      chunk: Buffer<ArrayBufferLike>,
-    ): Buffer<ArrayBufferLike> => {
-      if (current.length >= max) {
-        truncated = true;
-        return current;
-      }
-      const remaining = max - current.length;
-      if (chunk.length > remaining) truncated = true;
-      return Buffer.concat([current, chunk.subarray(0, remaining)]);
+    const capture = (chunks: Buffer[]) => {
+      let remaining = max;
+      return (chunk: Buffer) => {
+        if (chunk.length > remaining) truncated = true;
+        if (!remaining) return;
+        const data = chunk.subarray(0, remaining);
+        chunks.push(data);
+        remaining -= data.length;
+      };
     };
-    child.stdout!.on("data", (chunk: Buffer) => {
-      stdout = append(stdout, chunk);
-    });
-    child.stderr!.on("data", (chunk: Buffer) => {
-      stderr = append(stderr, chunk);
-    });
+    child.stdout!.on("data", capture(stdout));
+    child.stderr!.on("data", capture(stderr));
 
     const stop = (reason: "timeout" | "interrupted") => {
+      if (timedOut || interrupted || settled) return;
       if (reason === "timeout") timedOut = true;
       else interrupted = true;
-      child.kill("SIGKILL");
-      if (child.pid) void terminateTree(child.pid);
+      if (child.pid)
+        void terminateTree(child.pid).finally(() => {
+          if (!settled) child.kill("SIGKILL");
+        });
     };
     const timer = setTimeout(() => stop("timeout"), options.timeoutMs);
     const abort = () => stop("interrupted");
@@ -122,8 +120,8 @@ export async function runCommand(
       resolve({
         exitCode,
         signal,
-        stdout: redact(stdout.toString("utf8"), redactions),
-        stderr: redact(stderr.toString("utf8"), redactions),
+        stdout: redact(Buffer.concat(stdout).toString("utf8"), redactions),
+        stderr: redact(Buffer.concat(stderr).toString("utf8"), redactions),
         timedOut,
         interrupted,
         truncated,

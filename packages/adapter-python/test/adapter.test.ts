@@ -126,7 +126,7 @@ describe("Python adapter", () => {
     ).toBe("infrastructure_failure");
   });
 
-  it("recognizes only complete pytest failure banner lines", () => {
+  it("requires assertion evidence beyond a pytest failure banner", () => {
     const adapter = new PythonAdapter({
       executable: process.execPath,
       argsPrefix: [],
@@ -145,7 +145,7 @@ describe("Python adapter", () => {
         "test",
       );
 
-    expect(result("===== FAILURES =====")).toBe("assertion_failure");
+    expect(result("===== FAILURES =====")).toBe("infrastructure_failure");
     expect(result(`${"=".repeat(200_000)} not a pytest failure banner`)).toBe(
       "infrastructure_failure",
     );

@@ -3,8 +3,6 @@ adapter: javascript
 projectRoot: .
 execution:
   setup: [corepack, pnpm, install, --frozen-lockfile]
-  targetedTest: [corepack, pnpm, vitest, run, "{test_file}"]
-  suite: [corepack, pnpm, test]
   timeoutSeconds: 120
   suiteTimeoutSeconds: 300
 tests:

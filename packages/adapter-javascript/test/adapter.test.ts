@@ -115,7 +115,13 @@ describe("JavaScript adapter", () => {
           stdout: JSON.stringify({
             success: false,
             numFailedTests: 1,
-            testResults: [{ assertionResults: [{ status: "failed" }] }],
+            testResults: [
+              {
+                assertionResults: [
+                  { status: "failed", failureMessages: ["AssertionError: wrong value"] },
+                ],
+              },
+            ],
           }),
           stderr: "",
           timedOut: false,

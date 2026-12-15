@@ -44,9 +44,10 @@ jobs:
           python-version: "3.12"
       - run: pnpm install --frozen-lockfile
       - run: pnpm build
-      - run: node scripts/run-benchmark.mjs --case "${{ matrix.case }}" --mode "${{ inputs.mode }}"
+      - run: node scripts/run-benchmark.mjs --case "${{ matrix.case }}" --mode "${{ inputs.mode }}" --output-dir artifacts/benchmark
       - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         if: always()
         with:
           name: benchmark-${{ matrix.case }}-${{ inputs.mode }}
-          path: benchmarks/results/*.json
+          path: artifacts/benchmark/${{ matrix.case }}.${{ inputs.mode }}.json
+          if-no-files-found: error

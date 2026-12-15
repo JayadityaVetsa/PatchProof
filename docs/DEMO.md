@@ -1,25 +1,30 @@
-# Reproducible Demo
+# Explore a PatchProof report
 
-After installing dependencies:
+Use a source checkout for the preview commands. Install the locked dependencies once.
 
-```console
-corepack pnpm check
-corepack pnpm pack:cli
-npm install --global "artifacts/jayadityavetsa-patchproof-0.1.0-alpha.3.tgz"
-patchproof --help
-patchproof inspect --base origin/main
+```sh
+corepack pnpm install --frozen-lockfile
+corepack pnpm demo
 ```
 
-The orchestration integration test builds a real two-commit repository, adds a regression test with the fix, and verifies:
+Open `artifacts/patchproof-demo.html` directly. The checkout example uses fictional commits and abbreviated output. No network access or test repository is needed to use the viewer.
 
-```text
-base implementation + transplanted test -> assertion failure
-head implementation + changed test     -> pass
-aggregate                              -> proven
+1. **Open Runner output** for “Caps discounts at the subtotal”. The old checkout returned −5. The new one passed.
+2. **Select Not proven.** The positive balance case already passed on base.
+3. **Select Inconclusive.** A missing dependency blocked the coupon test. A runner error tells you nothing about the intended assertion.
+4. **Expand Full suite.** A shipping assertion failed on head. The overall result remains `regression` even though two changed tests are proven.
+5. **Reset** and search for `cart` to compare the two tests in one file.
+
+## Use your own evidence
+
+With a locally built and installed CLI, run these commands on a trusted feature branch.
+
+```sh
+patchproof inspect --head HEAD
+patchproof check --head HEAD --format json --output proof.json
+patchproof report proof.json --output proof.html
 ```
 
-Run only that scenario with:
+A nonzero check can still produce a report. Use `report` with a completed check JSON file. An inspection or setup error does not provide comparable execution evidence. Choose a new HTML filename for each export. Review captured logs before sharing.
 
-```console
-corepack pnpm vitest run packages/core/test/engine.test.ts
-```
+For real Git fixtures, run `corepack pnpm build` and `corepack pnpm benchmark:local --runs 1`.

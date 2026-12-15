@@ -5,6 +5,9 @@ on:
     branches: [main]
     paths:
       - "docs/**"
+      - "scripts/demo.mjs"
+      - "packages/reporters/**"
+      - "packages/adapter-api/**"
       - "benchmarks/**"
       - "README.md"
       - "package.json"

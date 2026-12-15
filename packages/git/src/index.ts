@@ -1,20 +1,25 @@
 import { execFile } from "node:child_process";
-import { mkdtemp, mkdir, rm, writeFile } from "node:fs/promises";
+import { lstat, mkdtemp, mkdir, realpath, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
-import { dirname, isAbsolute, join, relative, resolve, sep } from "node:path";
+import { isAbsolute, join, resolve } from "node:path";
 import { promisify } from "node:util";
-import type { RepositoryDiff, RepositoryDiffEntry } from "@patchproof/adapter-api";
+import type {
+  RepositoryDiff,
+  RepositoryDiffEntry,
+  RepositorySnapshot,
+  SourceRange,
+} from "@patchproof/adapter-api";
 import { minimatch } from "minimatch";
 
 const execFileAsync = promisify(execFile);
 
-async function git(root: string, args: readonly string[]): Promise<string> {
-  const { stdout } = await execFileAsync("git", ["-C", root, ...args], {
+async function git(root: string, args: readonly string[], raw = false): Promise<string> {
+  const { stdout } = await execFileAsync("git", ["--no-optional-locks", "-C", root, ...args], {
     encoding: "utf8",
     windowsHide: true,
-    maxBuffer: 10 * 1024 * 1024,
+    maxBuffer: 64 * 1024 * 1024,
   });
-  return stdout.trim();
+  return raw ? stdout : stdout.replace(/\r?\n$/, "");
 }
 
 export async function findRepositoryRoot(cwd: string): Promise<string> {
@@ -23,17 +28,36 @@ export async function findRepositoryRoot(cwd: string): Promise<string> {
 
 export async function resolveRevision(root: string, ref: string): Promise<string> {
   try {
-    return await git(root, ["rev-parse", "--verify", `${ref}^{commit}`]);
+    return await git(root, ["rev-parse", "--verify", "--end-of-options", `${ref}^{commit}`]);
   } catch {
     throw new Error(`Git revision '${ref}' is unavailable. Fetch full history and retry.`);
   }
+}
+
+export async function mergeBaseForPair(root: string, base: string, head: string): Promise<string> {
+  const [baseSha, headSha] = await Promise.all([
+    resolveRevision(root, base),
+    resolveRevision(root, head),
+  ]);
+  let common: string;
+  try {
+    common = await git(root, ["merge-base", "--all", baseSha, headSha]);
+  } catch {
+    throw new Error("No common ancestor found for base and head. Fetch full history and retry.");
+  }
+  if (!common || common.includes("\n")) {
+    throw new Error(
+      "Base and head have no unique merge base. Fetch full history or pass an explicit ancestor commit.",
+    );
+  }
+  return common;
 }
 
 export async function mergeBase(root: string, head = "HEAD"): Promise<string> {
   const candidates = ["origin/main", "main", "origin/master", "master"];
   for (const candidate of candidates) {
     try {
-      return await git(root, ["merge-base", candidate, head]);
+      return await mergeBaseForPair(root, candidate, head);
     } catch {
       // Try the next conventional default branch.
     }
@@ -51,39 +75,15 @@ export async function isAncestor(root: string, base: string, head: string): Prom
 }
 
 export async function isDirty(root: string): Promise<boolean> {
-  return (await git(root, ["status", "--porcelain=v1", "--untracked-files=normal"])) !== "";
-}
-
-function parseAddedLines(patch: string): Map<string, number[]> {
-  const result = new Map<string, number[]>();
-  let file = "";
-  let nextLine = 0;
-  for (const line of patch.split(/\r?\n/)) {
-    if (line.startsWith("+++ b/")) {
-      file = line.slice(6);
-      if (!result.has(file)) result.set(file, []);
-    } else if (line.startsWith("@@")) {
-      const match = /\+(\d+)(?:,(\d+))?/.exec(line);
-      nextLine = match ? Number(match[1]) : 0;
-    } else if (file && line.startsWith("+") && !line.startsWith("+++")) {
-      result.get(file)?.push(nextLine);
-      nextLine += 1;
-    } else if (file && !line.startsWith("-")) {
-      nextLine += 1;
-    }
-  }
-  return result;
-}
-
-function toRanges(lines: readonly number[]): Array<{ startLine: number; endLine: number }> {
-  const sorted = [...new Set(lines)].sort((a, b) => a - b);
-  const ranges: Array<{ startLine: number; endLine: number }> = [];
-  for (const line of sorted) {
-    const previous = ranges.at(-1);
-    if (previous && line <= previous.endLine + 1) previous.endLine = line;
-    else ranges.push({ startLine: line, endLine: line });
-  }
-  return ranges;
+  return (
+    (await git(root, [
+      "-c",
+      "core.fsmonitor=false",
+      "status",
+      "--porcelain=v1",
+      "--untracked-files=normal",
+    ])) !== ""
+  );
 }
 
 export async function computeDiff(
@@ -91,53 +91,81 @@ export async function computeDiff(
   baseSha: string,
   headSha: string,
 ): Promise<RepositoryDiff> {
-  const names = await git(root, [
+  // The raw NUL-delimited records preserve filenames verbatim. Pair them with Git's
+  // ordered patch sections, whose zero-context hunk headers give exact head ranges.
+  const output = await git(root, [
     "diff",
     "--find-renames",
-    "--name-status",
+    "--raw",
+    "-z",
+    "--unified=0",
+    "--inter-hunk-context=0",
+    "--no-color",
     "--no-ext-diff",
+    "--no-textconv",
+    "--submodule=short",
     baseSha,
     headSha,
     "--",
   ]);
-  const patch = await git(root, ["diff", "--unified=0", "--no-ext-diff", baseSha, headSha, "--"]);
-  const lines = parseAddedLines(patch);
   const entries: RepositoryDiffEntry[] = [];
-  for (const row of names.split(/\r?\n/).filter(Boolean)) {
-    const [rawStatus, first, second] = row.split("\t");
-    if (!rawStatus || !first) continue;
-    const kind = rawStatus[0];
-    if (kind === "R" && second) {
-      entries.push({
-        status: "renamed",
-        oldPath: first,
-        path: second,
-        addedLines: lines.get(second) ?? [],
-        changedRanges: toRanges(lines.get(second) ?? []),
-      });
-    } else {
-      entries.push({
-        status: kind === "A" ? "added" : kind === "D" ? "deleted" : "modified",
-        path: first,
-        addedLines: lines.get(first) ?? [],
-        changedRanges: toRanges(lines.get(first) ?? []),
-      });
+  if (!output) return { baseSha, headSha, entries };
+  const delimiter = output.indexOf("\0\0");
+  if (delimiter < 0) throw new Error("Git did not return a complete diff.");
+  const records = output.slice(0, delimiter).split("\0");
+  const patches = output.slice(delimiter + 2).split(/^diff --git /m);
+  let patchIndex = 1;
+  for (let index = 0; index < records.length;) {
+    const kind = records[index++]?.split(" ").at(-1)?.[0];
+    const oldPath = kind === "R" ? records[index++] : undefined;
+    const path = records[index++];
+    // Git renders a file-type change as a deletion followed by an addition.
+    if (kind === "T") patchIndex++;
+    const patch = patches[patchIndex++];
+    if (!kind || !path || patch === undefined) {
+      throw new Error("Git diff entries and patches do not correspond.");
     }
+    const addedLines: number[] = [];
+    const changedRanges: SourceRange[] = [];
+    for (const hunk of patch.matchAll(/^@@ -\d+(?:,\d+)? \+(\d+)(?:,(\d+))? @@/gm)) {
+      const startLine = Number(hunk[1]);
+      const count = Number(hunk[2] ?? 1);
+      if (!count) continue;
+      changedRanges.push({ startLine, endLine: startLine + count - 1 });
+      for (let i = 0; i < count; i++) addedLines.push(startLine + i);
+    }
+    entries.push({
+      status:
+        kind === "R" ? "renamed" : kind === "A" ? "added" : kind === "D" ? "deleted" : "modified",
+      ...(oldPath ? { oldPath } : {}),
+      path,
+      addedLines,
+      changedRanges,
+    });
   }
+  if (patchIndex !== patches.length) throw new Error("Unexpected extra Git patch sections.");
   return { baseSha, headSha, entries };
 }
 
 function safeRepositoryPath(path: string): string {
-  const normalized = path.replaceAll("\\", "/");
   if (
     isAbsolute(path) ||
-    normalized === ".." ||
-    normalized.startsWith("../") ||
-    normalized.includes("/../")
+    path.includes("\\") ||
+    path.includes("\0") ||
+    path
+      .split("/")
+      .some(
+        (part) =>
+          !part ||
+          part === "." ||
+          part === ".." ||
+          part.toLowerCase() === ".git" ||
+          /^[a-z]:/i.test(part),
+      )
   ) {
     throw new Error(`Unsafe repository path: ${path}`);
   }
-  return normalized;
+  return path;
 }
 
 export interface ManagedWorktrees {
@@ -199,17 +227,27 @@ export async function transplantFiles(
   baseWorktree: string,
   paths: readonly string[],
   allowedPatterns: readonly string[],
+  snapshot?: RepositorySnapshot,
 ): Promise<void> {
+  const source = snapshot ?? (await snapshotAtRevision(repositoryRoot, headSha));
   for (const input of paths) {
     const path = safeRepositoryPath(input);
-    if (!allowedPatterns.some((pattern) => minimatch(path, pattern, { dot: true }))) {
+    if (
+      !allowedPatterns.some((pattern) => minimatch(path, pattern, { dot: true, nonegate: true }))
+    ) {
       throw new Error(`Refusing to transplant non-test path '${path}'.`);
     }
+    if (!source.files.has(path)) throw new Error(`Expected a regular file at '${path}' on head.`);
+  }
+  if ((await realpath(baseWorktree)) === (await realpath(repositoryRoot))) {
+    throw new Error("Refusing to transplant into the active checkout.");
+  }
+  for (const path of paths) {
     let content: Buffer;
     try {
       const { stdout } = await execFileAsync(
         "git",
-        ["-C", repositoryRoot, "show", `${headSha}:${path}`],
+        ["-C", repositoryRoot, "cat-file", "blob", `${headSha}:${path}`],
         {
           encoding: "buffer",
           windowsHide: true,
@@ -220,11 +258,31 @@ export async function transplantFiles(
     } catch {
       throw new Error(`Unable to read '${path}' from head revision.`);
     }
-    const target = resolve(baseWorktree, ...path.split("/"));
-    const rel = relative(resolve(baseWorktree), target);
-    if (rel.startsWith(`..${sep}`) || rel === "..")
-      throw new Error(`Path escapes worktree: ${path}`);
-    await mkdir(dirname(target), { recursive: true });
+    // Check each component before descending. A lexical prefix check alone cannot
+    // prevent a path in the base revision from following a link outside its tree.
+    const parts = path.split("/");
+    const filename = parts.pop()!;
+    let directory = baseWorktree;
+    for (const part of parts) {
+      directory = join(directory, part);
+      try {
+        await mkdir(directory);
+      } catch (error) {
+        if ((error as NodeJS.ErrnoException).code !== "EEXIST") throw error;
+        if (!(await lstat(directory)).isDirectory()) {
+          throw new Error(`Unsafe transplant directory for '${path}'.`);
+        }
+      }
+    }
+    const target = join(directory, filename);
+    try {
+      const existing = await lstat(target);
+      if (!existing.isFile() || existing.nlink !== 1) {
+        throw new Error(`Unsafe transplant target '${path}'.`);
+      }
+    } catch (error) {
+      if ((error as NodeJS.ErrnoException).code !== "ENOENT") throw error;
+    }
     await writeFile(target, content);
   }
 }
@@ -234,5 +292,28 @@ export async function readAtRevision(
   revision: string,
   path: string,
 ): Promise<string> {
-  return await git(root, ["show", `${revision}:${safeRepositoryPath(path)}`]);
+  // Leading whitespace and blank lines are significant for source spans, especially in Python.
+  return await git(root, ["cat-file", "blob", `${revision}:${safeRepositoryPath(path)}`], true);
+}
+
+export async function snapshotAtRevision(root: string, sha: string): Promise<RepositorySnapshot> {
+  const listing = await git(root, ["ls-tree", "-r", "-z", "--full-tree", sha], true);
+  const files = new Set<string>();
+  for (const record of listing.split("\0")) {
+    // Exclude symlinks and submodules, which Git also represents as tree entries.
+    if (record.startsWith("100")) files.add(record.slice(record.indexOf("\t") + 1));
+  }
+  const contents = new Map<string, Promise<string>>();
+  return {
+    files,
+    async readFile(path: string) {
+      if (!files.has(path)) throw new Error(`No regular file '${path}' at ${sha}.`);
+      let value = contents.get(path);
+      if (!value) {
+        value = readAtRevision(root, sha, path);
+        contents.set(path, value);
+      }
+      return await value;
+    },
+  };
 }

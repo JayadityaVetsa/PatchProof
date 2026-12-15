@@ -9,8 +9,6 @@ projectRoot: .
 
 execution:
   setup: [python, -m, pip, install, -e, ".[dev]"]
-  targetedTest: [python, -m, pytest, -q, "{test_id}"]
-  suite: [python, -m, pytest, -q]
   timeoutSeconds: 120
   suiteTimeoutSeconds: 900
 
@@ -41,6 +39,8 @@ Unknown keys are errors. Paths cannot escape the repository. Use the published [
 
 ## Reason-sensitive proof
 
+The comparison uses the reason extracted by the adapter. For JavaScript, `message` is the first nonempty line of the selected runner diagnostic, with a recognized error-type prefix removed. For pytest, it is the message on an `AssertionError:` diagnostic line. Multi-line stack traces are outside this comparison.
+
 `tests.expectedFailures` is optional and keyed by the exact discovered test ID shown by `patchproof inspect`. When configured, `proven` requires an exactly attributed base assertion with the configured case-sensitive `type` and `message`, followed by a passing head run.
 
-`contains` is diagnostic-only: a substring match produces `not_proven`, never `proven`. Missing, ambiguous, or truncated reason evidence is `inconclusive`. Expected or observed reason text is never copied into reports; reports contain bounded diagnostic codes only. Rules for undiscovered tests fail before commands execute. Tests without rules keep the category-only behavior.
+`contains` is diagnostic-only: a substring match produces `not_proven`, never `proven`. Missing, ambiguous, or truncated reason evidence is `inconclusive`. Reason diagnostics contain codes. Captured process output can still contain the assertion text. Rules for undiscovered tests fail before commands execute. Tests without rules keep the category-only behavior.

@@ -11,6 +11,7 @@ const { values } = parseArgs({
     case: { type: "string" },
     mode: { type: "string", default: "inspect" },
     cli: { type: "string", default: join(root, "packages", "cli", "dist", "cli.cjs") },
+    "output-dir": { type: "string", default: join(root, "benchmarks", "results") },
   },
 });
 if (!["inspect", "check"].includes(values.mode)) {
@@ -41,7 +42,8 @@ function run(executable, args, options = {}) {
   });
 }
 
-await mkdir(join(root, "benchmarks", "results"), { recursive: true });
+const results = resolve(values["output-dir"]);
+await mkdir(results, { recursive: true });
 for (const item of cases) {
   const started = Date.now();
   const temporary = await mkdtemp(join(tmpdir(), `patchproof-benchmark-${item.id}-`));
@@ -87,7 +89,7 @@ for (const item of cases) {
       "utf8",
     );
     const args = [
-      values.cli,
+      resolve(values.cli),
       values.mode,
       "--config",
       configPath,
@@ -105,7 +107,18 @@ for (const item of cases) {
     });
     let parsed = null;
     try {
-      parsed = JSON.parse(execution.stdout);
+      const report = JSON.parse(execution.stdout);
+      if (
+        report.schemaVersion === 1 &&
+        report.tool?.name === "patchproof" &&
+        report.repository?.baseSha === item.base &&
+        report.repository?.headSha === item.head &&
+        Array.isArray(report.tests) &&
+        (values.mode === "inspect"
+          ? report.adapter === item.adapter && execution.code === 0
+          : report.execution?.adapter === item.adapter && typeof report.aggregate === "string")
+      )
+        parsed = report;
     } catch {
       // The raw, bounded failure is retained below.
     }
@@ -118,6 +131,8 @@ for (const item of cases) {
       title: item.title,
       mode: values.mode,
       expectedStatus: item.expectedStatus,
+      matchesExpectation:
+        parsed && values.mode === "check" ? parsed.aggregate === item.expectedStatus : null,
       actualStatus:
         values.mode === "inspect"
           ? parsed
@@ -158,11 +173,7 @@ for (const item of cases) {
     await rm(temporary, { recursive: true, force: true });
   }
   const filename = `${item.id}.${values.mode}.json`;
-  await writeFile(
-    join(root, "benchmarks", "results", filename),
-    `${JSON.stringify(result, null, 2)}\n`,
-    "utf8",
-  );
+  await writeFile(join(results, filename), `${JSON.stringify(result, null, 2)}\n`, "utf8");
   console.log(
     `${basename(filename)}: ${result.supported ? (result.actualStatus ?? "recorded") : "unsupported"}`,
   );

@@ -17,3 +17,5 @@ __pycache__/
 .pytest_cache/
 packages/cli/LICENSE
 benchmarks/results/*.check.json
+
+docs/public/patchproof-demo.html

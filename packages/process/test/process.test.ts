@@ -3,6 +3,14 @@ import { describe, expect, it } from "vitest";
 import { runCommand } from "../src/index.js";
 
 describe("process runner", () => {
+  it("does not spawn an already cancelled command", async () => {
+    await expect(
+      runCommand(
+        { display: "invalid", executable: "patchproof-no-such-command" },
+        { signal: AbortSignal.abort(), cwd: process.cwd(), timeoutMs: 50 },
+      ),
+    ).rejects.toMatchObject({ name: "AbortError" });
+  });
   it("captures and redacts bounded output", async () => {
     const result = await runCommand(
       {

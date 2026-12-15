@@ -1,15 +1,27 @@
 import { execFile } from "node:child_process";
-import { mkdtemp, writeFile } from "node:fs/promises";
+import { mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { promisify } from "node:util";
-import { describe, expect, it } from "vitest";
-import { computeDiff, createWorktrees, resolveRevision, transplantFiles } from "../src/index.js";
+import { afterEach, describe, expect, it } from "vitest";
+import {
+  computeDiff,
+  createWorktrees,
+  mergeBaseForPair,
+  snapshotAtRevision,
+  resolveRevision,
+  transplantFiles,
+} from "../src/index.js";
 
 const exec = promisify(execFile);
+const repositories: string[] = [];
+afterEach(async () => {
+  for (const root of repositories.splice(0)) await rm(root, { recursive: true, force: true });
+});
 
 async function fixtureRepository(): Promise<string> {
   const root = await mkdtemp(join(tmpdir(), "patchproof-git-"));
+  repositories.push(root);
   await exec("git", ["init", "-b", "main"], { cwd: root });
   await exec("git", ["config", "user.email", "fixture@example.com"], { cwd: root });
   await exec("git", ["config", "user.name", "Fixture"], { cwd: root });
@@ -20,6 +32,33 @@ async function fixtureRepository(): Promise<string> {
 }
 
 describe("Git isolation", () => {
+  it("preserves non-ASCII paths, ++ edits and immutable source spans", async () => {
+    const root = await fixtureRepository();
+    const git = async (...args: string[]) => exec("git", args, { cwd: root });
+    const base = await resolveRevision(root, "HEAD");
+    const name = "café value.test.ts";
+    await writeFile(join(root, name), "\n++value;\n");
+    await git("mv", "test_sample.py", "test_renamed.py");
+    await git("add", ".");
+    await git("commit", "-m", "feature");
+    const head = await resolveRevision(root, "HEAD");
+    await git("checkout", "--detach", base);
+    await git("commit", "--allow-empty", "-m", "advance main");
+    expect(await mergeBaseForPair(root, "HEAD", head)).toBe(base);
+    await expect(mergeBaseForPair(root, "missing", head)).rejects.toThrow(/unavailable/);
+    const diff = await computeDiff(root, base, head);
+    expect(diff.entries).toMatchObject([
+      { path: name, status: "added", addedLines: [1, 2] },
+      { path: "test_renamed.py", oldPath: "test_sample.py", status: "renamed", addedLines: [] },
+    ]);
+    const snapshot = await snapshotAtRevision(root, head);
+    expect(await snapshot.readFile(name)).toBe("\n++value;\n");
+    await expect(snapshot.readFile("test_sample.py")).rejects.toThrow(/regular file/);
+    await expect(
+      transplantFiles(root, head, root, [name], ["*.test.ts"], snapshot),
+    ).rejects.toThrow(/active checkout/);
+  });
+
   it("computes changed lines and cleans worktrees", async () => {
     const root = await fixtureRepository();
     const base = await resolveRevision(root, "HEAD");

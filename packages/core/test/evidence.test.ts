@@ -1,0 +1,149 @@
+import { describe, expect, it } from "vitest";
+import {
+  commandFromTemplate,
+  type DiscoveredTest,
+  type WorktreeContext,
+  type ProcessEvidence,
+} from "@patchproof/adapter-api";
+import { JavaScriptAdapter } from "@patchproof/adapter-javascript";
+import { PythonAdapter } from "@patchproof/adapter-python";
+import { planTargets, verifyTargets } from "../src/outcome.js";
+import { redactText } from "../src/privacy.js";
+const context: WorktreeContext = {
+  worktreeRoot: "/run",
+  repositoryRoot: "/repo",
+  projectRoot: ".",
+  role: "base",
+  configuration: { include: [], exclude: [], support: [] },
+};
+const test: DiscoveredTest = {
+  id: "price.test.js::price",
+  file: "price.test.js",
+  displayName: "price",
+  granularity: "case",
+  changeKind: "added",
+  changedRanges: [],
+  diagnostics: [],
+  selectionReason: "added",
+};
+const ok = { fullName: "price", status: "passed" };
+const fail = { ...ok, status: "failed", failureMessages: ["AssertionError: wrong"] };
+const raw = (stdout: string, exitCode = 0) => ({
+  stdout,
+  exitCode,
+  signal: null,
+  stderr: "",
+  timedOut: false,
+  interrupted: false,
+});
+const js = (cases: unknown[], exit = 0, name = "/run/price.test.js", success = exit === 0) =>
+  new JavaScriptAdapter().normalize(
+    raw(JSON.stringify({ success, testResults: [{ name, assertionResults: cases }] }), exit),
+    "test",
+    test,
+    context,
+  );
+describe("framework evidence", () => {
+  it.each([
+    ["empty", []],
+    ["skipped", [{ ...ok, status: "skipped" }]],
+    ["sibling", [{ ...ok, fullName: "price plus" }]],
+    ["duplicate", [ok, ok]],
+    ["extra", [ok, { ...ok, fullName: "extra" }]],
+  ] as const)("rejects %s results", (_, cases) =>
+    expect(js([...cases])).toBe("infrastructure_failure"),
+  );
+  it("requires the correct file, even when a suffix matches", () => {
+    expect(js([ok], 0, "/run/sub/price.test.js")).toBe("infrastructure_failure");
+    expect(js([ok], 0, "[REDACTED]/price.test.js")).toBe("pass");
+  });
+  it("rejects inconsistent exit codes and runtime errors", () => {
+    expect(js([ok], 1, undefined, true)).toBe("infrastructure_failure");
+    expect(js([fail], 0, undefined, false)).toBe("infrastructure_failure");
+    expect(js([{ ...fail, failureMessages: ["TypeError: wrong"] }], 1)).toBe(
+      "infrastructure_failure",
+    );
+    expect(js([fail], 1)).toBe("assertion_failure");
+    expect(js([{ ...fail, failureDetails: [{ matcherResult: { pass: false } }] }], 1)).toBe(
+      "assertion_failure",
+    );
+  });
+  it("requires complete runner data", () => {
+    const adapter = new JavaScriptAdapter();
+    for (const r of [raw("0 passed"), raw('{"success":true}'), { ...raw(""), truncated: true }]) {
+      expect(adapter.normalize(r, "test", test, context)).toBe("infrastructure_failure");
+    }
+  });
+  it("promotes dynamic and file-only targets to a single file", () => {
+    const other = { ...test, id: "price.test.js::other" };
+    expect(planTargets([test, { ...other, parameterized: true }], context)).toMatchObject([
+      { granularity: "file" },
+    ]);
+    expect(
+      planTargets([test, other], {
+        ...context,
+        configuration: { ...context.configuration, targetedTest: ["node", "run", "{test_file}"] },
+      }),
+    ).toHaveLength(1);
+    expect(planTargets([test, other], context)).toHaveLength(2);
+  });
+  it("refuses unsafe substitution but preserves exact array arguments", () => {
+    expect(() => commandFromTemplate("node run {test_id}", { test_id: "price (v2)" })).toThrow(
+      /argument array/,
+    );
+    expect(
+      commandFromTemplate(["node", "run", "{test_id}"], { test_id: "price (v2)" }).args,
+    ).toEqual(["run", "price (v2)"]);
+  });
+  it("redacts escaped Windows paths in JSON", () => {
+    const root = "C:\\Users\\private-user\\project";
+    expect(
+      redactText(JSON.stringify({ path: root + "\\test" }), { repositoryRoot: root }),
+    ).not.toContain("private-user");
+  });
+  it("accepts suites with executed and skipped pytest cases", () => {
+    const py = new PythonAdapter();
+    expect(py.normalize(raw("12 passed, 1 skipped"), "suite", undefined, context)).toBe("pass");
+    expect(py.normalize(raw("1 skipped"), "suite", undefined, context)).toBe(
+      "infrastructure_failure",
+    );
+  });
+  const node = "test_price.py::test_negative";
+  const target = { ...test, id: node, file: "test_price.py" };
+  const output = (calls: string[][], errors: string[] = []) =>
+    "PATCHPROOF_PYTEST " + JSON.stringify({ calls, errors });
+  it("distinguishes pytest call assertions from runtime and fixture failures", () => {
+    const verdict = (calls: string[][], errors: string[] = [], exit = 1) =>
+      new PythonAdapter().normalize(raw(output(calls, errors), exit), "test", target, context);
+    expect(verdict([[node, "assertion"]])).toBe("assertion_failure");
+    expect(verdict([[node, "other"]])).toBe("infrastructure_failure");
+    expect(verdict([[node, "pass"]], [node])).toBe("infrastructure_failure");
+    expect(verdict([[node + "[one]", "pass"]], [], 0)).toBe("pass");
+    expect(verdict([[node + "2", "pass"]], [], 0)).toBe("infrastructure_failure");
+    expect(verdict([], [], 0)).toBe("infrastructure_failure");
+  });
+  it("requires the same runtime parameters on head", () => {
+    const run = (id: string): ProcessEvidence => ({
+      command: { display: "pytest" },
+      cwdRole: "base",
+      startedAt: "",
+      durationMs: 1,
+      exitCode: 0,
+      signal: null,
+      outcome: "pass",
+      stdout: output([[id, "pass"]]),
+      stderr: "",
+      truncated: false,
+    });
+    expect(verifyTargets(run(node + "[a]"), run(node + "[b]"), target, context)?.code).toBe(
+      "PP_TARGET_MISMATCH",
+    );
+    expect(verifyTargets(run(node), run(node), target, context)).toBeUndefined();
+    expect(
+      verifyTargets(run(node), run(node), target, {
+        ...context,
+        configuration: { ...context.configuration, targetedTest: "run" },
+      })?.code,
+    ).toBe("PP_TARGET_UNSCOPED");
+  });
+});

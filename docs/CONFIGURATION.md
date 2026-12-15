@@ -13,8 +13,6 @@ adapter: javascript
 execution:
   approved: false
   setup: pnpm install --frozen-lockfile
-  targetedTest: pnpm vitest run "{test_file}"
-  suite: pnpm test
   timeoutSeconds: 120
   suiteTimeoutSeconds: 900
   keepWorktrees: false
@@ -44,8 +42,6 @@ version: 1
 adapter: python
 execution:
   setup: python -m pip install -e ".[test]"
-  targetedTest: python -m pytest "{test_id}"
-  suite: python -m pytest
 ```
 
 ## Precedence
@@ -73,7 +69,9 @@ Security-sensitive defaults are not weakened by ambiguous detection.
 
 ## Expected failure reasons
 
-Reason rules are optional. A configured test becomes `proven` only when its base-side assertion type and message match exactly and the head passes. A `contains` hit is diagnostic-only and returns `not_proven`; unavailable, ambiguous, or truncated evidence is `inconclusive`. Reason text is used only in memory for comparison and is not serialized into reports.
+The comparison uses the reason extracted by the adapter. For JavaScript, `message` is the first nonempty line of the selected runner diagnostic, with a recognized error-type prefix removed. For pytest, it is the message on an `AssertionError:` diagnostic line. Multi-line stack traces are outside this comparison.
+
+Reason rules are optional. A configured test becomes `proven` only when its base-side assertion type and message match exactly and the head passes. A `contains` hit is diagnostic-only and returns `not_proven`; unavailable, ambiguous, or truncated evidence is `inconclusive`. Captured runner output can include assertion text. Review the report before sharing.
 
 ## Command placeholders
 

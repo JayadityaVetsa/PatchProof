@@ -7,7 +7,11 @@
 - A repository using pytest, Jest, or Vitest.
 - Two different Git revisions: a base and a head.
 
-## Install
+## Open the interactive demo
+
+Explore sample evidence in the [online demo](/patchproof-demo.html). To generate the same report locally from a source checkout, run `corepack pnpm install --frozen-lockfile` followed by `corepack pnpm demo`. Open `artifacts/patchproof-demo.html`. The [demo guide](../DEMO.md) walks through the sample.
+
+## Install the CLI
 
 ::: code-group
 

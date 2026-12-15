@@ -5,22 +5,23 @@ titleTemplate: Prove regression tests against the real base revision
 description: Prove that a changed pytest, Jest, or Vitest regression test fails before a fix and passes after it.
 hero:
   name: PatchProof
-  text: Prove the test. Not just the patch.
+  text: Would this test catch the bug?
   tagline: Deterministic counterfactual testing for pull requests—run the changed regression test against the real code before and after the fix.
   actions:
     - theme: brand
       text: Run a proof in 5 minutes
       link: /getting-started/
     - theme: alt
-      text: View on GitHub
-      link: https://github.com/JayadityaVetsa/PatchProof
+      text: Explore the interactive report
+      link: /patchproof-demo.html
+      target: _blank
 features:
   - title: Real before-and-after evidence
     details: Transplants the changed test onto the actual base revision, then compares it with head.
-  - title: Safe by construction
+  - title: Review before running
     details: Read-only GitHub permissions, temporary worktrees, bounded output, and no required secrets.
   - title: Deterministic verdicts
-    details: No model decides the result. Infrastructure uncertainty can never become proof.
+    details: No model decides the result. See the failure and pass behind each verdict.
 ---
 
 <section class="pp-section">
@@ -37,12 +38,12 @@ features:
 
 <section class="pp-section">
 <p class="pp-kicker">Evidence you can inspect</p>
-<h2>One command. A review artifact with receipts.</h2>
+<h2>Read the result for each test.</h2>
 
 <div class="pp-terminal">
   <div class="pp-terminal-bar"><i></i><i></i><i></i></div>
   <pre><span class="muted">$</span> patchproof check --base origin/main --head HEAD
-PatchProof 0.1.0-alpha.3
+PatchProof 0.1.0-alpha.4
 Base: 41e8c91b0f21
 Head: a02f7d43c8aa
 <span class="ok">PROVEN</span> tests/orders.test.ts::rejects negative quantity
@@ -55,17 +56,17 @@ Aggregate: <span class="ok">PROVEN</span></pre>
 
 <section class="pp-section">
 <p class="pp-kicker">Designed for trust</p>
-<h2>Useful in a portfolio. Serious enough for a pipeline.</h2>
+<h2>Review evidence where your tests run.</h2>
 <div class="pp-trust-grid">
   <article class="pp-trust-card"><b>3 frameworks</b><p>pytest, Jest, and Vitest with case-aware selection and conservative fallback.</p></article>
   <article class="pp-trust-card"><b>3 operating systems</b><p>Continuously exercised on Linux, macOS, and Windows with Node.js 22 and 24.</p></article>
-  <article class="pp-trust-card"><b>0 hosted dependency</b><p>No telemetry, API key, required AI model, or external proof service.</p></article>
+  <article class="pp-trust-card"><b>Runs locally</b><p>No telemetry, API key, required AI model, or external proof service.</p></article>
 </div>
 </section>
 
 <section class="pp-section">
 <p class="pp-kicker">Built for honest automation</p>
-<h2>Proof stays narrow—and that is the point.</h2>
+<h2>What a proven test tells you</h2>
 <p class="pp-lede">PatchProof does not claim the whole patch is correct. It verifies one valuable fact with reproducible evidence: the submitted test distinguishes the fixed implementation from its base. Opt-in reason checks can also require the base failure to match the intended assertion exactly.</p>
 
 Explore the [public historical benchmarks](/benchmarks/), read the [security model](/security/), or see [how PatchProof compares](/comparisons/) with mutation testing and coverage.

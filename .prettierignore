@@ -3,3 +3,5 @@ coverage
 artifacts
 pnpm-lock.yaml
 fixtures/generated
+
+docs/public/patchproof-demo.html

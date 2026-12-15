@@ -1,5 +1,19 @@
 import type { InspectionResult, PatchProofReport, TestStatus } from "@patchproof/adapter-api";
 
+export { renderDemo, renderHtml } from "./html.js";
+export { parseReport } from "./schema.js";
+
+function markdownText(value: string): string {
+  return value
+    .replace(/[\r\n]+/g, " ")
+    .replaceAll("&", "&amp;")
+    .replaceAll("<", "&lt;")
+    .replaceAll(">", "&gt;")
+    .replaceAll("|", "&#124;")
+    .replaceAll("`", "&#96;")
+    .replace(/([\\[\]*])/g, "\\$1");
+}
+
 function counts(report: PatchProofReport): Record<TestStatus, number> {
   return {
     proven: report.tests.filter((test) => test.status === "proven").length,
@@ -30,6 +44,7 @@ export function renderText(report: PatchProofReport, debug = false): string {
     if (test.selection.fallbackReason) lines.push(`  fallback: ${test.selection.fallbackReason}`);
     for (const diagnostic of test.diagnostics) {
       lines.push(`  ${diagnostic.code}: ${diagnostic.summary}`);
+      if (diagnostic.remediation) lines.push("  " + diagnostic.remediation);
     }
     if (debug) {
       if (test.base) lines.push(`  base: ${test.base.command.display} (${test.base.outcome})`);
@@ -66,12 +81,18 @@ export function renderMarkdown(report: PatchProofReport): string {
   ];
   for (const test of report.tests) {
     lines.push(
-      `| ${test.status} | \`${test.id}\` | ${test.selection.reason} | ${test.base?.outcome ?? "not run"} | ${test.head?.outcome ?? "not run"} |`,
+      `| ${test.status} | ${markdownText(test.id)} | ${markdownText(test.selection.reason)} | ${test.base?.outcome ?? "not run"} | ${test.head?.outcome ?? "not run"} |`,
     );
   }
   lines.push(
     "",
     `${total.proven} proven · ${total.not_proven} not proven · ${total.still_failing} still failing · ${total.inconclusive} inconclusive`,
+    "",
+    ...[
+      ...report.diagnostics,
+      ...report.suite.diagnostics,
+      ...report.tests.flatMap((t) => t.diagnostics),
+    ].map((d) => "- " + markdownText(d.code + " · " + d.summary + " " + (d.remediation ?? ""))),
     "",
     "## Limitations",
     "",
@@ -122,34 +143,43 @@ export function renderInspection(
       : "";
     lines.push(
       markdown
-        ? `- \`${test.id}\` (${test.granularity}${span})`
+        ? `- ${markdownText(test.id)} (${test.granularity}${span})`
         : `  ${test.id} (${test.granularity}${span})`,
     );
-    lines.push(markdown ? `  - ${test.selectionReason}` : `    ${test.selectionReason}`);
+    lines.push(
+      markdown ? `  - ${markdownText(test.selectionReason)}` : `    ${test.selectionReason}`,
+    );
     if (test.fallbackReason) {
       lines.push(
-        markdown ? `  - Fallback: ${test.fallbackReason}` : `    Fallback: ${test.fallbackReason}`,
+        markdown
+          ? `  - Fallback: ${markdownText(test.fallbackReason)}`
+          : `    Fallback: ${test.fallbackReason}`,
       );
     }
   }
-  lines.push("", markdown ? "## Commands" : "Commands:");
+
+  const value = (s: string) => (markdown ? markdownText(s) : s);
   lines.push(
-    markdown
-      ? `- Setup: \`${inspection.commands.setup}\``
-      : `  Setup: ${inspection.commands.setup}`,
+    "",
+    markdown ? "## Support files" : "Support files:",
+    ...(inspection.supportFiles.length
+      ? inspection.supportFiles.map((path) => "- " + value(path))
+      : ["None"]),
   );
-  for (const target of inspection.commands.targeted) {
+  for (const [revision, plan] of [
+    ["Base", inspection.commands.base],
+    ["Head", inspection.commands],
+  ] as const) {
+    if (!plan) continue;
     lines.push(
-      markdown
-        ? `- \`${target.testId}\`: \`${target.command}\``
-        : `  ${target.testId}: ${target.command}`,
+      "",
+      (markdown ? "## " : "") + revision + " commands",
+      "- Setup · " + value(plan.setup),
+      "- Suite · " + value(plan.suite),
     );
+    for (const target of plan.targeted)
+      lines.push("- " + value(target.testId) + " · " + value(target.command));
   }
-  lines.push(
-    markdown
-      ? `- Suite: \`${inspection.commands.suite}\``
-      : `  Suite: ${inspection.commands.suite}`,
-  );
   lines.push(
     "",
     ...inspection.limitations.map((item) => (markdown ? `- ${item}` : `Limitation: ${item}`)),

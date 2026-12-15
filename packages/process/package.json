@@ -1,6 +1,6 @@
 {
   "name": "@patchproof/process",
-  "version": "0.1.0-alpha.3",
+  "version": "0.1.0-alpha.4",
   "private": true,
   "type": "module",
   "exports": "./dist/index.js",
@@ -14,6 +14,6 @@
   },
   "dependencies": {
     "@patchproof/adapter-api": "workspace:*",
-    "cross-spawn": "^7.0.6"
+    "cross-spawn": "^7.1.1"
   }
 }
