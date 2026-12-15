@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## [0.1.0-alpha.4] - 2026-12-15
 
 - Select tests and plan both runner commands from immutable commits. Resolve a unique merge base by default for PRs.
 - Require runner evidence for default case targeting. File-only commands and parameterized JavaScript declarations now produce file-level IDs. Review `expectedFailures` keys with `inspect`. Selectorless commands cannot prove targets.

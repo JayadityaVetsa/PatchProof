@@ -2,7 +2,9 @@
 
 **Would this regression test have caught the bug?** PatchProof runs a changed test against two real Git commits. It shows what failed before the fix, what passed after it, and whether the full suite got worse.
 
-[Try the demo](docs/DEMO.md) · [Install](#quickstart) · [Read the evidence](#how-to-read-a-result) · [Benchmark cases](benchmarks/local/README.md) · [Contribute](CONTRIBUTING.md)
+[![npm alpha](https://img.shields.io/npm/v/%40jayadityavetsa%2Fpatchproof/alpha)](https://www.npmjs.com/package/@jayadityavetsa/patchproof) [![CI](https://github.com/JayadityaVetsa/PatchProof/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/JayadityaVetsa/PatchProof/actions/workflows/ci.yml)
+
+[Interactive demo](https://jayadityavetsa.github.io/PatchProof/patchproof-demo.html) · [Install](#quickstart) · [Docs](https://jayadityavetsa.github.io/PatchProof/) · [Benchmarks](benchmarks/local/README.md) · [Contribute](CONTRIBUTING.md)
 
 ## One fix, two passing tests
 
@@ -26,23 +28,18 @@ The second test still protects useful behavior. Only the first demonstrates the 
 
 Use Git and a current Node.js 22 (22.13+) or 24 installation. The CLI supports Jest, Vitest and pytest. Python projects need Python 3.10–3.14 with `venv` and pip.
 
-**Try this checkout locally.** The HTML commands in this branch have not been published. From the PatchProof repository root, run the following commands.
+Install the CLI alpha from npm.
 
 ```sh
-corepack pnpm install --frozen-lockfile
-corepack pnpm demo
-```
-
-Open `artifacts/patchproof-demo.html` in a browser. It contains sample data and works offline. To install this exact CLI build, run the following commands.
-
-```sh
-corepack pnpm build
-corepack pnpm pack:cli
-npm install --global ./artifacts/jayadityavetsa-patchproof-0.1.0-alpha.3.tgz
+npm install --global @jayadityavetsa/patchproof@alpha
 patchproof --version
 ```
 
-The [published alpha](https://www.npmjs.com/package/@jayadityavetsa/patchproof) is also available via `npm install --global @jayadityavetsa/patchproof@alpha`. Check `patchproof --help` for commands included in your installed version.
+Open the [interactive demo](https://jayadityavetsa.github.io/PatchProof/patchproof-demo.html) to explore sample evidence in your browser, or generate the same report offline from any directory.
+
+```sh
+patchproof demo --output example.html
+```
 
 **Check a trusted project.** Start on a clean feature branch with a committed fix and changed tests. With a local `main` or `origin/main`, the default comparison uses the common ancestor.
 

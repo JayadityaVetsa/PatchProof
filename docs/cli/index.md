@@ -42,7 +42,7 @@ patchproof check --head HEAD --format json --output proof.json
 patchproof report proof.json --output proof.html
 ```
 
-`demo` uses sample evidence. `report` reads a schema v1 check result, validates the shape and renders it without running repository code. Both commands require a new output path or `--output -` for standard output. They are available in this source build. See [demo walkthrough](../DEMO.md).
+`demo` uses sample evidence. `report` reads a schema v1 check result, validates the shape and renders it without running repository code. Both commands require a new output path or `--output -` for standard output. See [demo walkthrough](../DEMO.md).
 
 ## Exit codes
 
