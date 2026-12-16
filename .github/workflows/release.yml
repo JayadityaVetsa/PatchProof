@@ -45,16 +45,38 @@ jobs:
         run: npm publish --provenance --access public --tag alpha
       - name: Verify public package
         if: ${{ github.event_name == 'push' || inputs.publish }}
+        timeout-minutes: 10
         shell: bash
         run: |
           version="$(node -p "require('./version.json').version")"
-          for attempt in 1 2 3 4 5; do
-            published="$(npm view @jayadityavetsa/patchproof@alpha version 2>/dev/null || true)"
-            test "${published}" = "${version}" && break
-            sleep 10
+          package="@jayadityavetsa/patchproof"
+          scratch="$(mktemp -d)"
+          trap 'rm -rf -- "$scratch"' EXIT
+          npm_options=(--registry=https://registry.npmjs.org --prefer-online --cache "$scratch/cache"
+            --fetch-retries=0 --fetch-timeout=10000)
+          attempts=24
+
+          # The dist-tag can be visible before the registry serves the tarball.
+          for ((attempt=1; attempt<=attempts; attempt++)); do
+            prefix="$scratch/attempt-$attempt"
+            if published="$(npm view "$package@alpha" version "${npm_options[@]}")" &&
+               [[ "$published" == "$version" ]] &&
+               npm install --prefix "$prefix" --ignore-scripts --no-audit --no-fund \
+                 "$package@alpha" "${npm_options[@]}" &&
+               installed="$("$prefix/node_modules/.bin/patchproof" --version)" &&
+               [[ "$installed" == "$version" ]]; then
+              echo "Verified ${package}@${version} from the public npm registry."
+              exit 0
+            fi
+
+            echo "Attempt $attempt/$attempts: expected $version, alpha=${published:-unavailable}, installed=${installed:-unavailable}."
+            unset installed
+            if ((attempt < attempts)); then
+              sleep 15
+            fi
           done
-          test "${published}" = "${version}"
-          test "$(npx --yes @jayadityavetsa/patchproof@${version} --version)" = "${version}"
+          echo "::error::Could not install and run ${package}@${version} from the public npm alpha tag."
+          exit 1
       - name: Upload release artifacts
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         with:
