@@ -1,0 +1,35 @@
+{
+  "workflowRun": "https://github.com/JayadityaVetsa/PatchProof/actions/runs/51686425178",
+  "results": [
+    {
+      "id": "platformdirs-0b4de5f",
+      "repo": "tox-dev/platformdirs",
+      "base": "47422a946bd8ac67c1bd3a63794dcbecf594b92a",
+      "head": "0b4de5f51b8ca3c8b33264eb650aed0254fd21e5",
+      "version": "0.1.1",
+      "recordedAt": "2026-12-24T23:30:14.780Z",
+      "durationMs": 26946,
+      "aggregate": "not_proven",
+      "suite": {
+        "base": { "outcome": "pass", "exitCode": 0 },
+        "head": { "outcome": "pass", "exitCode": 0 }
+      },
+      "tests": [
+        {
+          "id": "tests/test_api.py::test_find_does_not_match_file_with_directory_suffix",
+          "scope": "case",
+          "status": "proven",
+          "base": { "outcome": "assertion_failure", "exitCode": 1 },
+          "head": { "outcome": "pass", "exitCode": 0 }
+        },
+        {
+          "id": "tests/test_api.py::test_find_rejects_name_escaping_the_directory",
+          "scope": "case",
+          "status": "not_proven",
+          "base": { "outcome": "pass", "exitCode": 0 },
+          "head": { "outcome": "pass", "exitCode": 0 }
+        }
+      ]
+    }
+  ]
+}

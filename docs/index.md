@@ -5,8 +5,8 @@ titleTemplate: Prove regression tests against the real base revision
 description: Prove that a changed pytest, Jest, or Vitest regression test fails before a fix and passes after it.
 hero:
   name: PatchProof
-  text: Would this test catch the bug?
-  tagline: Deterministic counterfactual testing for pull requests—run the changed regression test against the real code before and after the fix.
+  text: Would your AI-written test catch the bug?
+  tagline: Run the same regression test before and after the fix. See the exact assertion that failed. Works with pytest, Jest and Vitest.
   actions:
     - theme: brand
       text: Run a proof in 5 minutes
@@ -15,6 +15,9 @@ hero:
       text: Explore the interactive report
       link: /patchproof-demo.html
       target: _blank
+    - theme: alt
+      text: Contribute a fix
+      link: https://github.com/JayadityaVetsa/PatchProof/labels/good%20first%20issue
 features:
   - title: Real before-and-after evidence
     details: Transplants the changed test onto the actual base revision, then compares it with head.
@@ -25,20 +28,22 @@ features:
 ---
 
 <section class="pp-section">
-<p class="pp-kicker">The missing CI check</p>
-<h2>A passing regression test is not enough.</h2>
-<p class="pp-lede">Ordinary CI tells you the branch passes. PatchProof answers the harder review question: would this exact test have caught the bug before the fix existed?</p>
+<p class="pp-kicker">A real regression in IceCream</p>
+<h2>Both builds passed. One printed 1000.00ms.</h2>
+<p class="pp-lede">The new test expected 1.00s. PatchProof ran it on the old timer, captured the assertion failure and verified that the same test passed after the fix.</p>
+
+[Read the timer replay](/benchmarks/timer) · [Explore 30 upstream projects](/benchmarks/community) · [Review with your coding agent](/ai-agents/review)
 
 <div class="pp-proof-grid">
   <article class="pp-proof-card"><span>1</span><strong>Find the changed test</strong><p>Diff-aware adapters identify added and materially changed pytest, Jest, and Vitest cases.</p></article>
-  <article class="pp-proof-card"><span>2</span><strong>Run the counterfactual</strong><p>The test-side patch is transplanted onto an isolated worktree of the real base revision—never the production fix.</p></article>
-  <article class="pp-proof-card"><span>3</span><strong>Issue a conservative verdict</strong><p>Base assertion failure plus head pass can become <code>proven</code>; uncertainty stays <code>inconclusive</code>.</p></article>
+  <article class="pp-proof-card"><span>2</span><strong>Replay the test</strong><p>The test-side patch is transplanted onto an isolated worktree of the real base revision—never the production fix.</p></article>
+  <article class="pp-proof-card"><span>3</span><strong>Compare outcomes</strong><p>Base assertion failure plus head pass can become <code>proven</code>; uncertainty stays <code>inconclusive</code>.</p></article>
 </div>
 </section>
 
 <section class="pp-section">
 <p class="pp-kicker">Evidence you can inspect</p>
-<h2>Read the result for each test.</h2>
+<h2>Read the result for each test (sample).</h2>
 
 <div class="pp-terminal">
   <div class="pp-terminal-bar"><i></i><i></i><i></i></div>

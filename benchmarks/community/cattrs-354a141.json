@@ -1,0 +1,23 @@
+{
+  "id": "cattrs-354a141",
+  "repo": "python-attrs/cattrs",
+  "base": "8a23a3163061936caafbe9c8f564b5a49b664a71",
+  "head": "354a1419f116c8e001bb01d4823eba71b3732855",
+  "title": "Fix typed deque serialization in the msgspec converter",
+  "adapter": "python",
+  "dependencies": [
+    "hypothesis",
+    "msgspec",
+    "pytest-benchmark",
+    "orjson",
+    "ujson",
+    "pyyaml",
+    "cbor2",
+    "msgpack",
+    "tomlkit",
+    "immutables",
+    "pymongo",
+    "toml",
+    "isodate"
+  ]
+}

@@ -2,12 +2,20 @@
 
 PatchProof welcomes first-time open-source contributors.
 
-## Before contributing
+## Your first contribution
 
-1. Read [VISION.md](VISION.md), [PRODUCT_REQUIREMENTS.md](PRODUCT_REQUIREMENTS.md), and [ARCHITECTURE.md](ARCHITECTURE.md).
-2. Search existing issues and pull requests.
-3. For behavior changes, open an issue describing the user problem and evidence.
-4. For architecture changes, propose or update an ADR in `docs/decisions/`.
+| Time available  | Start here                                                                                                                                                          |
+| --------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| A few minutes   | [Suggest a public bug fix](https://github.com/JayadityaVetsa/PatchProof/issues/new?template=benchmark.yml) with a commit and a test name. No installation required. |
+| A short session | [Pick a first issue](https://github.com/JayadityaVetsa/PatchProof/labels/good%20first%20issue) or [submit one benchmark file](benchmarks/community/README.md).      |
+| A deeper change | [Browse help wanted](https://github.com/JayadityaVetsa/PatchProof/labels/help%20wanted) and read the relevant [architecture section](ARCHITECTURE.md).              |
+
+1. Check the issue for existing work. Comment with your plan or open a focused issue for a new behavior.
+2. Fork the repository, clone your fork and create a branch with `git switch -c my-change`.
+3. Install dependencies as shown below. Follow the issue's verification steps. For docs, run `corepack pnpm check:docs`. For benchmark data, run `node scripts/community-cases.mjs validate`.
+4. Open a PR against main with the issue number, what changed and what you verified. Screenshots and logs should use public or synthetic data.
+
+Discuss architecture changes before implementation. Design decisions live in `docs/decisions/`.
 
 ## Contribution standards
 

@@ -1,0 +1,9 @@
+{
+  "id": "referencing-1357a73",
+  "repo": "python-jsonschema/referencing",
+  "base": "a524132743a98fe28b654f98e8ecfaec52afcacc",
+  "head": "1357a73d481fdafaa35b4c62f344b56a9d6fa9e3",
+  "title": "Handle empty pointers (root pointers) in Resource.pointer.",
+  "adapter": "python",
+  "dependencies": ["hypothesis", "jsonschema-specifications"]
+}

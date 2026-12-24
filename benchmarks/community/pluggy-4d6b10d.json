@@ -1,0 +1,9 @@
+{
+  "id": "pluggy-4d6b10d",
+  "repo": "pytest-dev/pluggy",
+  "base": "0224f79fc75efadaafe24dbab9deee2ff616ecd7",
+  "head": "4d6b10d28b7af1b0a64e19cd2a709d519f2e06f4",
+  "title": "Fix declined entry point distribution tracking",
+  "adapter": "python",
+  "dependencies": []
+}

@@ -1,0 +1,9 @@
+{
+  "id": "flask-7203fea",
+  "repo": "pallets/flask",
+  "base": "de8429ffda8cfb54db175529e2bae72a24e1fa7e",
+  "head": "7203feabf723edae0286ae5dc64fec8ac4c91735",
+  "title": "Fix IPv6 server name parsing",
+  "adapter": "python",
+  "dependencies": ["asgiref", "python-dotenv", "blinker"]
+}

@@ -1,0 +1,21 @@
+{
+  "id": "httpcore-10a6582",
+  "repo": "encode/httpcore",
+  "base": "5974b03c7df89d3ee4e23779900d5349d550753c",
+  "head": "10a658221deb38a4c5b16db55ab554b0bf731707",
+  "title": "Fix max_keepalive_connections (#1000)",
+  "adapter": "python",
+  "dependencies": [
+    "trio",
+    "pytest-asyncio",
+    "anyio",
+    "h2",
+    "socksio",
+    "trustme",
+    "pytest-httpbin",
+    "pytest-trio==0.8.0",
+    "uvicorn==0.30.1",
+    "trio-typing==0.10.0"
+  ],
+  "pytest": "8.2.2"
+}

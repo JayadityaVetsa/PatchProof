@@ -1,0 +1,9 @@
+{
+  "id": "pyparsing-d979037",
+  "repo": "pyparsing/pyparsing",
+  "base": "733170c74c2ac83932b2fcbca53ac0620f94eebe",
+  "head": "d979037e1851d3535884989f00dd45f9ad6f28fd",
+  "title": "Handle single-use iterables in make_compressed_re (#710)",
+  "adapter": "python",
+  "dependencies": ["railroad-diagrams", "jinja2"]
+}

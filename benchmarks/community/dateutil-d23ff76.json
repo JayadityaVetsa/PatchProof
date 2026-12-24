@@ -1,0 +1,9 @@
+{
+  "id": "dateutil-d23ff76",
+  "repo": "dateutil/dateutil",
+  "base": "5391455e7c7839e300b63649041806fb5219432e",
+  "head": "d23ff760f8448b51579016d96f39590018445724",
+  "title": "Fix yearday=366 resolving to Dec 30 in leap years",
+  "adapter": "python",
+  "dependencies": ["freezegun", "hypothesis", "pytest-cov", "pytest-freezer", "attrs", "tzdata"]
+}

@@ -26,6 +26,10 @@ jobs:
 
 The Action reads trusted base/head SHAs from the `pull_request` payload, writes a Markdown summary, emits status/count outputs, and optionally uploads redacted JSON.
 
+## Try the upcoming pytest diagnostics
+
+The stable installer pins the released Action. To try isolated pytest temporary projects and more detailed inconclusive results, replace the PatchProof step's `uses` line with `uses: JayadityaVetsa/PatchProof@be0789b015a9e2995240876602d03d8a907f240c`. This [development snapshot](https://github.com/JayadityaVetsa/PatchProof/commit/be0789b015a9e2995240876602d03d8a907f240c) contains changes beyond npm 0.1.1. Keep the remaining workflow settings unchanged.
+
 ## Fork safety
 
 - Use `pull_request`, never `pull_request_target`, to execute contributor code.

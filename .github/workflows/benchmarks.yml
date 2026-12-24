@@ -6,8 +6,12 @@ on:
       cohort:
         description: Choose a historical dataset
         type: choice
-        options: [all, pytest-replay, original]
+        options: [all, community, pytest-replay, original]
         default: all
+      cases:
+        description: Optional comma-separated case IDs within the cohort
+        type: string
+        required: false
       mode:
         description: Inspect only or execute the complete proof
         type: choice
@@ -26,14 +30,17 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           persist-credentials: false
+      - uses: pnpm/action-setup@0977fd99725f1db4007ccb2928dbb4e90d06cc86 # v6.0.10
+      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile --ignore-scripts
       - id: select
         env:
+          SELECTED: ${{ inputs.cases }}
           COHORT: ${{ inputs.cohort }}
-        run: |
-          node -e 'const cases = require("./benchmarks/manifest.json").cases;
-            const ids = cases.filter(c => process.env.COHORT === "all" || (c.cohort ?? "original") === process.env.COHORT).map(c => c.id);
-            if (!ids.length || new Set(ids).size !== ids.length || ids.some(id => !/^[a-z0-9-]+$/.test(id))) process.exit(1);
-            console.log("ids=" + JSON.stringify(ids))' >> "$GITHUB_OUTPUT"
+        run: node scripts/community-cases.mjs matrix >> "$GITHUB_OUTPUT"
   benchmark:
     needs: cases
     runs-on: ubuntu-latest
@@ -41,7 +48,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        case: ${{ fromJSON(needs.cases.outputs.ids) }}
+        include: ${{ fromJSON(needs.cases.outputs.ids) }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -53,13 +60,16 @@ jobs:
           cache: pnpm
       - uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97 # v7.0.0
         with:
-          python-version: "3.12"
+          python-version: ${{ matrix.python }}
       - run: pnpm install --frozen-lockfile
       - run: pnpm build
-      - run: node scripts/run-benchmark.mjs --case "${{ matrix.case }}" --mode "${{ inputs.mode }}" --output-dir artifacts/benchmark
+      - name: Install PDF test dependency
+        if: matrix.id == 'pdfplumber-e15ed98' && inputs.mode == 'check'
+        run: sudo apt-get update && sudo apt-get install -y ghostscript
+      - run: node scripts/run-benchmark.mjs --case "${{ matrix.id }}" --mode "${{ inputs.mode }}" --output-dir artifacts/benchmark
       - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         if: always()
         with:
-          name: benchmark-${{ matrix.case }}-${{ inputs.mode }}
-          path: artifacts/benchmark/${{ matrix.case }}.${{ inputs.mode }}.json
+          name: benchmark-${{ matrix.id }}-${{ inputs.mode }}
+          path: artifacts/benchmark/${{ matrix.id }}.${{ inputs.mode }}.json
           if-no-files-found: error

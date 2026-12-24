@@ -15,4 +15,4 @@ This directory contains the detailed public specifications for PatchProof.
 - `RELEASE_CHECKLIST.md` — security and publication gates for the public release.
 - `decisions/` — accepted Architecture Decision Records.
 
-Root-level documents describe product direction, architecture, execution, testing, and governance.
+See [architecture](https://github.com/JayadityaVetsa/PatchProof/blob/main/ARCHITECTURE.md), [testing](https://github.com/JayadityaVetsa/PatchProof/blob/main/TESTING.md) and [governance](https://github.com/JayadityaVetsa/PatchProof/blob/main/GOVERNANCE.md). Historical product plans live under `planning/`.

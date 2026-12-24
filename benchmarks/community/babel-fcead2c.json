@@ -1,0 +1,9 @@
+{
+  "id": "babel-fcead2c",
+  "repo": "python-babel/babel",
+  "base": "b15eb7bd3af46d93d568d41cd46812eb7338c856",
+  "head": "fcead2cc43a5a07027259abedc469cdd94c651e8",
+  "title": "Fix compact decimal plural selection after rounding (#1430)",
+  "adapter": "python",
+  "dependencies": ["pytz", "freezegun"]
+}

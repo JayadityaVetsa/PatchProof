@@ -1,0 +1,9 @@
+{
+  "id": "jsonschema-8cff13d",
+  "repo": "python-jsonschema/jsonschema",
+  "base": "d9be1a49fa49dc5fdd3b20344ab57dad24c6e82d",
+  "head": "8cff13d0e8b7d92980bdab69e47805167c9aa305",
+  "title": "Fix items/prefixItems' message when used with heterogeneous arrays.",
+  "adapter": "python",
+  "dependencies": ["jsonschema-specifications", "referencing"]
+}

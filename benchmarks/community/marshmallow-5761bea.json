@@ -1,0 +1,9 @@
+{
+  "id": "marshmallow-5761bea",
+  "repo": "marshmallow-code/marshmallow",
+  "base": "d08471b17880c62b789971ada638707a11d3f8d4",
+  "head": "5761beab3985d654d712f9326e08bfb2e2ec9c4c",
+  "title": "Fix Pluck handling of empty data_key",
+  "adapter": "python",
+  "dependencies": ["simplejson"]
+}

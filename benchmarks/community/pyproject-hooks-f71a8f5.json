@@ -1,0 +1,9 @@
+{
+  "id": "pyproject-hooks-f71a8f5",
+  "repo": "pypa/pyproject-hooks",
+  "base": "60a72a084b1f6cf64aa4be49aa1e971511cc5659",
+  "head": "f71a8f5399859a9a989c51cd13a456f21f98d947",
+  "title": "Fix path pollution again",
+  "adapter": "python",
+  "dependencies": ["testpath", "setuptools==75.8.0", "wheel"]
+}

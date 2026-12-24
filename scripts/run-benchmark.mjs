@@ -1,5 +1,6 @@
+import { cases as loadCases } from "./community-cases.mjs";
 import { spawn } from "node:child_process";
-import { mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
+import { mkdir, mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { basename, join, resolve } from "node:path";
 import { parseArgs } from "node:util";
@@ -11,14 +12,14 @@ const { values } = parseArgs({
     case: { type: "string" },
     mode: { type: "string", default: "inspect" },
     cli: { type: "string", default: join(root, "packages", "cli", "dist", "cli.cjs") },
-    "output-dir": { type: "string", default: join(root, "benchmarks", "results") },
+    "output-dir": { type: "string", default: join(root, "artifacts", "benchmark") },
   },
 });
 if (!["inspect", "check"].includes(values.mode)) {
   throw new Error("--mode must be inspect or check.");
 }
 
-const manifest = JSON.parse(await readFile(join(root, "benchmarks", "manifest.json"), "utf8"));
+const manifest = { cases: await loadCases() };
 const cases = values.case
   ? manifest.cases.filter((item) => item.id === values.case)
   : manifest.cases;
@@ -60,6 +61,13 @@ for (const item of cases) {
       cwd: repository,
     });
     if (fetch.code !== 0) throw new Error(fetch.stderr || fetch.stdout);
+    if (item.cohort === "community") {
+      const parent = await run("git", ["show", "-s", "--format=%P", item.head], {
+        cwd: repository,
+      });
+      if (parent.code !== 0 || parent.stdout.trim() !== item.base)
+        throw Error("Expected a single-parent fix with the supplied base.");
+    }
     const checkout = await run("git", ["checkout", "--detach", item.head], {
       cwd: repository,
     });

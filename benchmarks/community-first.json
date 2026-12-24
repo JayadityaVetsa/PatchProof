@@ -1,0 +1,904 @@
+{
+  "workflowRun": "https://github.com/JayadityaVetsa/PatchProof/actions/runs/51682855106",
+  "results": [
+    {
+      "id": "anyio-ba743cf",
+      "repo": "agronholm/anyio",
+      "base": "f1a3414779fe762f05995071aa8d793d97a88eb1",
+      "head": "ba743cfc2eba8b5597bf58f6e7bc1fede69e19f4",
+      "version": "0.1.1",
+      "recordedAt": "2026-12-24T23:03:26.962Z",
+      "durationMs": 27044,
+      "aggregate": "inconclusive",
+      "suite": {
+        "base": { "outcome": "infrastructure_failure", "exitCode": 2 },
+        "head": { "outcome": "infrastructure_failure", "exitCode": 2 }
+      },
+      "tests": [
+        {
+          "id": "tests/test_functools.py::TestAsyncLRUCache::test_concurrent_access_entry_evicted",
+          "scope": "case",
+          "status": "inconclusive",
+          "base": { "outcome": "infrastructure_failure", "exitCode": 1 },
+          "head": { "outcome": "infrastructure_failure", "exitCode": 1 }
+        },
+        {
+          "id": "tests/test_functools.py::TestAsyncLRUCache::test_in_flight_entry_not_evicted",
+          "scope": "case",
+          "status": "inconclusive",
+          "base": { "outcome": "infrastructure_failure", "exitCode": 1 },
+          "head": { "outcome": "infrastructure_failure", "exitCode": 1 }
+        },
+        {
+          "id": "tests/test_functools.py::TestAsyncLRUCache::test_slow_call_stored_as_most_recently_used",
+          "scope": "case",
+          "status": "inconclusive",
+          "base": { "outcome": "infrastructure_failure", "exitCode": 1 },
+          "head": { "outcome": "infrastructure_failure", "exitCode": 1 }
+        },
+        {
+          "id": "tests/test_functools.py::TestAsyncLRUCache::test_failed_call_not_cached",
+          "scope": "case",
+          "status": "inconclusive",
+          "base": { "outcome": "infrastructure_failure", "exitCode": 1 },
+          "head": { "outcome": "infrastructure_failure", "exitCode": 1 }
+        },
+        {
+          "id": "tests/test_functools.py::TestAsyncLRUCache::test_cache_clear_during_call",
+          "scope": "case",
+          "status": "inconclusive",
+          "base": { "outcome": "infrastructure_failure", "exitCode": 1 },
+          "head": { "outcome": "infrastructure_failure", "exitCode": 1 }
+        },
+        {
+          "id": "tests/test_functools.py::TestAsyncLRUCache::test_currsize_per_event_loop",
+          "scope": "case",
+          "status": "proven",
+          "base": { "outcome": "assertion_failure", "exitCode": 1 },
+          "head": { "outcome": "pass", "exitCode": 0 }
+        }
+      ]
+    },
+    {
+      "id": "attrs-35eb9d1",
+      "repo": "python-attrs/attrs",
+      "base": "89350d09c3756e115917cf5c472cdb1313a239fd",
+      "head": "35eb9d15f8ed9523426c4179016e82fb40b29ea0",
+      "version": "0.1.1",
+      "recordedAt": "2026-12-24T23:05:14.317Z",
+      "durationMs": 130361,
+      "aggregate": "not_proven",
+      "suite": {
+        "base": { "outcome": "pass", "exitCode": 0 },
+        "head": { "outcome": "pass", "exitCode": 0 }
+      },
+      "tests": [
+        {
+          "id": "tests/test_funcs.py::TestAsDict::test_weakref_proxy",
+          "scope": "case",
+          "status": "proven",
+          "base": { "outcome": "assertion_failure", "exitCode": 1 },
+          "head": { "outcome": "pass", "exitCode": 0 }
+        },
+        {
+          "id": "tests/test_funcs.py::TestAsTuple::test_weakref_proxy_in_collections",
+          "scope": "case",
+          "status": "not_proven",
+          "base": { "outcome": "pass", "exitCode": 0 },
+          "head": { "outcome": "pass", "exitCode": 0 }
+        }
+      ]
+    },
+    {
+      "id": "babel-fcead2c",
+      "repo": "python-babel/babel",
+      "base": "b15eb7bd3af46d93d568d41cd46812eb7338c856",
+      "head": "fcead2cc43a5a07027259abedc469cdd94c651e8",
+      "version": "0.1.1",
+      "recordedAt": "2026-12-24T23:03:14.156Z",
+      "durationMs": 17252,
+      "aggregate": "inconclusive",
+      "suite": {
+        "base": { "outcome": "infrastructure_failure", "exitCode": 2 },
+        "head": { "outcome": "infrastructure_failure", "exitCode": 2 }
+      },
+      "tests": [
+        {
+          "id": "tests/test_numbers.py::test_compact_plural_uses_displayed_number",
+          "scope": "case",
+          "status": "inconclusive",
+          "base": { "outcome": "infrastructure_failure", "exitCode": 1 },
+          "head": { "outcome": "infrastructure_failure", "exitCode": 1 }
+        },
+        {
+          "id": "tests/test_numbers_format_decimal.py::test_compact",
+          "scope": "case",
+          "status": "inconclusive",
+          "base": { "outcome": "infrastructure_failure", "exitCode": 1 },
+          "head": { "outcome": "infrastructure_failure", "exitCode": 1 }
+        }
+      ]
+    },
+    {
+      "id": "boltons-2873144",
+      "repo": "mahmoud/boltons",
+      "base": "6270b5e35ed902859df6188970eec5bee5ab73d1",
+      "head": "2873144dc5646331e9466893424fd7b42334d25e",
+      "version": "0.1.1",
+      "recordedAt": "2026-12-24T23:03:14.122Z",
+      "durationMs": 17201,
+      "aggregate": "inconclusive",
+      "suite": {
+        "base": { "outcome": "pass", "exitCode": 0 },
+        "head": { "outcome": "pass", "exitCode": 0 }
+      },
+      "tests": [
+        {
+          "id": "tests/test_statsutils.py::test_sorted_measures_keep_data_order",
+          "scope": "case",
+          "status": "proven",
+          "base": { "outcome": "assertion_failure", "exitCode": 1 },
+          "head": { "outcome": "pass", "exitCode": 0 }
+        },
+        {
+          "id": "tests/test_statsutils.py::test_clear_cache_resets_is_sorted",
+          "scope": "case",
+          "status": "proven",
+          "base": { "outcome": "assertion_failure", "exitCode": 1 },
+          "head": { "outcome": "pass", "exitCode": 0 }
+        },
+        {
+          "id": "tests/test_statsutils.py::test_format_histogram_counts_all_zero",
+          "scope": "case",
+          "status": "inconclusive",
+          "base": { "outcome": "infrastructure_failure", "exitCode": 1 },
+          "head": { "outcome": "pass", "exitCode": 0 }
+        }
+      ]
+    },
+    {
+      "id": "build-3596ade",
+      "repo": "pypa/build",
+      "base": "c27fe68f3b65cc17c62abdf5bfc9565fa83c4690",
+      "head": "3596ade60c65576cdb102306f7b8f4cb516a7e59",
+      "version": "0.1.1",
+      "recordedAt": "2026-12-24T23:04:44.444Z",
+      "durationMs": 105997,
+      "aggregate": "proven",
+      "suite": {
+        "base": { "outcome": "pass", "exitCode": 0 },
+        "head": { "outcome": "pass", "exitCode": 0 }
+      },
+      "tests": [
+        {
+          "id": "tests/test_main.py::test_write_report_honors_umask",
+          "scope": "case",
+          "status": "proven",
+          "base": { "outcome": "assertion_failure", "exitCode": 1 },
+          "head": { "outcome": "pass", "exitCode": 0 }
+        }
+      ]
+    },
+    {
+      "id": "cattrs-354a141",
+      "repo": "python-attrs/cattrs",
+      "base": "8a23a3163061936caafbe9c8f564b5a49b664a71",
+      "head": "354a1419f116c8e001bb01d4823eba71b3732855",
+      "version": "0.1.1",
+      "recordedAt": "2026-12-24T23:03:24.183Z",
+      "durationMs": 24397,
+      "aggregate": "inconclusive",
+      "suite": {
+        "base": { "outcome": "infrastructure_failure", "exitCode": 2 },
+        "head": { "outcome": "infrastructure_failure", "exitCode": 2 }
+      },
+      "tests": [
+        {
+          "id": "tests/preconf/test_msgspec_cpython.py::test_deque_roundtrip",
+          "scope": "case",
+          "status": "inconclusive",
+          "base": { "outcome": "infrastructure_failure", "exitCode": 1 },
+          "head": { "outcome": "pass", "exitCode": 0 }
+        },
+        {
+          "id": "tests/preconf/test_msgspec_cpython.py::test_deque_field_roundtrip",
+          "scope": "case",
+          "status": "inconclusive",
+          "base": { "outcome": "infrastructure_failure", "exitCode": 1 },
+          "head": { "outcome": "pass", "exitCode": 0 }
+        },
+        {
+          "id": "tests/preconf/test_msgspec_cpython.py::test_deque_custom_hook",
+          "scope": "case",
+          "status": "not_proven",
+          "base": { "outcome": "pass", "exitCode": 0 },
+          "head": { "outcome": "pass", "exitCode": 0 }
+        }
+      ]
+    },
+    {
+      "id": "dateutil-d23ff76",
+      "repo": "dateutil/dateutil",
+      "base": "5391455e7c7839e300b63649041806fb5219432e",
+      "head": "d23ff760f8448b51579016d96f39590018445724",
+      "version": "0.1.1",
+      "recordedAt": "2026-12-24T23:03:33.419Z",
+      "durationMs": 20723,
+      "aggregate": "inconclusive",
+      "suite": {
+        "base": { "outcome": "infrastructure_failure", "exitCode": 3 },
+        "head": { "outcome": "infrastructure_failure", "exitCode": 3 }
+      },
+      "tests": [
+        {
+          "id": "tests/test_relativedelta.py::test_yearday_is_ordinal_day",
+          "scope": "case",
+          "status": "proven",
+          "base": { "outcome": "assertion_failure", "exitCode": 1 },
+          "head": { "outcome": "pass", "exitCode": 0 }
+        }
+      ]
+    },
+    {
+      "id": "filelock-5249496",
+      "repo": "tox-dev/filelock",
+      "base": "61f3ee3c000d0842ed86d4e8948ed880ea67c070",
+      "head": "5249496f29f849cf764e0c059da709ffb294a98c",
+      "version": "0.1.1",
+      "recordedAt": "2026-12-24T23:03:35.604Z",
+      "durationMs": 22785,
+      "aggregate": "inconclusive",
+      "suite": {
+        "base": { "outcome": "infrastructure_failure", "exitCode": 2 },
+        "head": { "outcome": "infrastructure_failure", "exitCode": 2 }
+      },
+      "tests": [
+        {
+          "id": "tests/soft/read_write/test_lock_singleton.py::test_singleton_rejects_different_intervals",
+          "scope": "case",
+          "status": "inconclusive",
+          "base": { "outcome": "infrastructure_failure", "exitCode": 1 },
+          "head": { "outcome": "pass", "exitCode": 0 }
+        },
+        {
+          "id": "tests/soft/read_write/test_lock_singleton.py::test_singleton_reuses_matching_or_omitted_intervals",
+          "scope": "case",
+          "status": "inconclusive",
+          "base": { "outcome": "infrastructure_failure", "exitCode": 1 },
+          "head": { "outcome": "pass", "exitCode": 0 }
+        },
+        {
+          "id": "tests/soft/read_write/test_lock_singleton.py::test_async_wrapper_reuses_singleton_intervals",
+          "scope": "case",
+          "status": "inconclusive",
+          "base": { "outcome": "infrastructure_failure", "exitCode": 1 },
+          "head": { "outcome": "pass", "exitCode": 0 }
+        }
+      ]
+    },
+    {
+      "id": "flask-7203fea",
+      "repo": "pallets/flask",
+      "base": "de8429ffda8cfb54db175529e2bae72a24e1fa7e",
+      "head": "7203feabf723edae0286ae5dc64fec8ac4c91735",
+      "version": "0.1.1",
+      "recordedAt": "2026-12-24T23:03:17.351Z",
+      "durationMs": 16821,
+      "aggregate": "inconclusive",
+      "suite": {
+        "base": { "outcome": "pass", "exitCode": 0 },
+        "head": { "outcome": "pass", "exitCode": 0 }
+      },
+      "tests": [
+        {
+          "id": "tests/test_basic.py::test_run_from_config",
+          "scope": "case",
+          "status": "inconclusive",
+          "base": { "outcome": "infrastructure_failure", "exitCode": 1 },
+          "head": { "outcome": "pass", "exitCode": 0 }
+        }
+      ]
+    },
+    {
+      "id": "httpcore-10a6582",
+      "repo": "encode/httpcore",
+      "base": "5974b03c7df89d3ee4e23779900d5349d550753c",
+      "head": "10a658221deb38a4c5b16db55ab554b0bf731707",
+      "version": "0.1.1",
+      "recordedAt": "2026-12-24T23:03:07.750Z",
+      "durationMs": 19430,
+      "aggregate": "inconclusive",
+      "suite": {
+        "base": { "outcome": "infrastructure_failure", "exitCode": 2 },
+        "head": { "outcome": "infrastructure_failure", "exitCode": 2 }
+      },
+      "tests": [
+        {
+          "id": "tests/_async/test_connection_pool.py::test_connection_pool_with_keepalive",
+          "scope": "case",
+          "status": "inconclusive",
+          "base": { "outcome": "infrastructure_failure", "exitCode": 4 },
+          "head": { "outcome": "infrastructure_failure", "exitCode": 4 }
+        },
+        {
+          "id": "tests/_sync/test_connection_pool.py::test_connection_pool_with_keepalive",
+          "scope": "case",
+          "status": "proven",
+          "base": { "outcome": "assertion_failure", "exitCode": 1 },
+          "head": { "outcome": "pass", "exitCode": 0 }
+        }
+      ]
+    },
+    {
+      "id": "icecream-0a50c21",
+      "repo": "gruns/icecream",
+      "base": "05af3e95b0080162813bb017de90966bc75f3b91",
+      "head": "0a50c2123d991da0076205beba014732f600fd12",
+      "version": "0.1.1",
+      "recordedAt": "2026-12-24T23:03:03.882Z",
+      "durationMs": 13805,
+      "aggregate": "proven",
+      "suite": {
+        "base": { "outcome": "pass", "exitCode": 0 },
+        "head": { "outcome": "pass", "exitCode": 0 }
+      },
+      "tests": [
+        {
+          "id": "tests/test_icecream.py::TestIceCream::test_timer_format_duration_rounds_up_into_next_unit",
+          "scope": "case",
+          "status": "proven",
+          "base": { "outcome": "assertion_failure", "exitCode": 1 },
+          "head": { "outcome": "pass", "exitCode": 0 }
+        }
+      ]
+    },
+    {
+      "id": "inflect-fe40350",
+      "repo": "jaraco/inflect",
+      "base": "af75127127f5f04a2fef9b227b549af50aa6e4fa",
+      "head": "fe40350e5a7d7f86a8e9077be5d86266ca3c9152",
+      "version": "0.1.1",
+      "recordedAt": "2026-12-24T23:03:34.656Z",
+      "durationMs": 34966,
+      "aggregate": "inconclusive",
+      "suite": {
+        "base": { "outcome": "pass", "exitCode": 0 },
+        "head": { "outcome": "pass", "exitCode": 0 }
+      },
+      "tests": [
+        {
+          "id": "tests/test_pwd.py::Test::test_postprocess",
+          "scope": "case",
+          "status": "not_proven",
+          "base": { "outcome": "pass", "exitCode": 0 },
+          "head": { "outcome": "pass", "exitCode": 0 }
+        },
+        {
+          "id": "tests/test_pwd.py::Test::test_plural_phrase_changing_word_count",
+          "scope": "case",
+          "status": "inconclusive",
+          "base": { "outcome": "infrastructure_failure", "exitCode": 1 },
+          "head": { "outcome": "pass", "exitCode": 0 }
+        }
+      ]
+    },
+    {
+      "id": "jinja-66587ce",
+      "repo": "pallets/jinja",
+      "base": "fbc3a696c729d177340cc089531de7e2e5b6f065",
+      "head": "66587ce989e5a478e0bb165371fa2b9d42b7040f",
+      "version": "0.1.1",
+      "recordedAt": "2026-12-24T23:03:26.316Z",
+      "durationMs": 16206,
+      "aggregate": "inconclusive",
+      "suite": {
+        "base": { "outcome": "infrastructure_failure", "exitCode": 2 },
+        "head": { "outcome": "infrastructure_failure", "exitCode": 2 }
+      },
+      "tests": [
+        {
+          "id": "tests/test_regression.py::test_load_parameter_when_set_in_all_if_branches",
+          "scope": "case",
+          "status": "inconclusive",
+          "base": { "outcome": "infrastructure_failure", "exitCode": 1 },
+          "head": { "outcome": "pass", "exitCode": 0 }
+        }
+      ]
+    },
+    {
+      "id": "jmespath-py-4a521f8",
+      "repo": "jmespath/jmespath.py",
+      "base": "577605065292796485610e22f767e63af7e33602",
+      "head": "4a521f877596fbd22abad0f9a021c879aa97f900",
+      "version": "0.1.1",
+      "recordedAt": "2026-12-24T23:03:08.270Z",
+      "durationMs": 17399,
+      "aggregate": "inconclusive",
+      "suite": {
+        "base": { "outcome": "infrastructure_failure", "exitCode": 2 },
+        "head": { "outcome": "infrastructure_failure", "exitCode": 2 }
+      },
+      "tests": [
+        {
+          "id": "tests/test_custom_functions.py::TestCustomFunctions::test_null_to_nonetype",
+          "scope": "case",
+          "status": "inconclusive",
+          "base": { "outcome": "infrastructure_failure", "exitCode": 1 },
+          "head": { "outcome": "pass", "exitCode": 0 }
+        }
+      ]
+    },
+    {
+      "id": "jsonschema-8cff13d",
+      "repo": "python-jsonschema/jsonschema",
+      "base": "d9be1a49fa49dc5fdd3b20344ab57dad24c6e82d",
+      "head": "8cff13d0e8b7d92980bdab69e47805167c9aa305",
+      "version": "0.1.1",
+      "recordedAt": "2026-12-24T23:03:14.484Z",
+      "durationMs": 23371,
+      "aggregate": "inconclusive",
+      "suite": {
+        "base": { "outcome": "infrastructure_failure", "exitCode": 1 },
+        "head": { "outcome": "pass", "exitCode": 0 }
+      },
+      "tests": [
+        {
+          "id": "jsonschema/tests/test_validators.py::TestValidationErrorMessages::test_prefixItems_with_items",
+          "scope": "case",
+          "status": "proven",
+          "base": { "outcome": "assertion_failure", "exitCode": 1 },
+          "head": { "outcome": "pass", "exitCode": 0 }
+        },
+        {
+          "id": "jsonschema/tests/test_validators.py::TestValidationErrorMessages::test_prefixItems_with_multiple_extra_items",
+          "scope": "case",
+          "status": "proven",
+          "base": { "outcome": "assertion_failure", "exitCode": 1 },
+          "head": { "outcome": "pass", "exitCode": 0 }
+        },
+        {
+          "id": "jsonschema/tests/test_validators.py::TestValidationErrorMessages::test_unevaluated_items",
+          "scope": "case",
+          "status": "proven",
+          "base": { "outcome": "assertion_failure", "exitCode": 1 },
+          "head": { "outcome": "pass", "exitCode": 0 }
+        },
+        {
+          "id": "jsonschema/tests/test_validators.py::TestValidationErrorMessages::test_single_item",
+          "scope": "case",
+          "status": "proven",
+          "base": { "outcome": "assertion_failure", "exitCode": 1 },
+          "head": { "outcome": "pass", "exitCode": 0 }
+        },
+        {
+          "id": "jsonschema/tests/test_validators.py::TestValidationErrorMessages::test_heterogeneous_additionalItems_with_Items",
+          "scope": "case",
+          "status": "inconclusive",
+          "base": { "outcome": "infrastructure_failure", "exitCode": 1 },
+          "head": { "outcome": "pass", "exitCode": 0 }
+        },
+        {
+          "id": "jsonschema/tests/test_validators.py::TestValidationErrorMessages::test_heterogeneous_items_prefixItems",
+          "scope": "case",
+          "status": "proven",
+          "base": { "outcome": "assertion_failure", "exitCode": 1 },
+          "head": { "outcome": "pass", "exitCode": 0 }
+        },
+        {
+          "id": "jsonschema/tests/test_validators.py::TestValidationErrorMessages::test_heterogeneous_unevaluatedItems_prefixItems",
+          "scope": "case",
+          "status": "inconclusive",
+          "base": { "outcome": "infrastructure_failure", "exitCode": 1 },
+          "head": { "outcome": "pass", "exitCode": 0 }
+        },
+        {
+          "id": "jsonschema/tests/test_validators.py::TestValidationErrorMessages::test_heterogeneous_properties_additionalProperties",
+          "scope": "case",
+          "status": "inconclusive",
+          "base": { "outcome": "infrastructure_failure", "exitCode": 1 },
+          "head": { "outcome": "pass", "exitCode": 0 }
+        },
+        {
+          "id": "jsonschema/tests/test_validators.py::TestValidationErrorMessages::test_heterogeneous_properties_unevaluatedProperties",
+          "scope": "case",
+          "status": "inconclusive",
+          "base": { "outcome": "infrastructure_failure", "exitCode": 1 },
+          "head": { "outcome": "pass", "exitCode": 0 }
+        }
+      ]
+    },
+    {
+      "id": "marshmallow-5761bea",
+      "repo": "marshmallow-code/marshmallow",
+      "base": "d08471b17880c62b789971ada638707a11d3f8d4",
+      "head": "5761beab3985d654d712f9326e08bfb2e2ec9c4c",
+      "version": "0.1.1",
+      "recordedAt": "2026-12-24T23:03:04.985Z",
+      "durationMs": 12965,
+      "aggregate": "inconclusive",
+      "suite": {
+        "base": { "outcome": "pass", "exitCode": 0 },
+        "head": { "outcome": "pass", "exitCode": 0 }
+      },
+      "tests": [
+        {
+          "id": "tests/test_fields.py::TestPluckFiekd::test_pluck_empty_data_key",
+          "scope": "case",
+          "status": "inconclusive",
+          "base": { "outcome": "infrastructure_failure", "exitCode": 1 },
+          "head": { "outcome": "pass", "exitCode": 0 }
+        }
+      ]
+    },
+    {
+      "id": "outcome-85502c5",
+      "repo": "python-trio/outcome",
+      "base": "0d0cfb04e28dbc01d63085e1ff6436bfa128f92a",
+      "head": "85502c58ef32ddec7c8bc237cafaaaf402dc71c9",
+      "version": "0.1.1",
+      "recordedAt": "2026-12-24T23:03:29.893Z",
+      "durationMs": 17367,
+      "aggregate": "proven",
+      "suite": {
+        "base": { "outcome": "pass", "exitCode": 0 },
+        "head": { "outcome": "pass", "exitCode": 0 }
+      },
+      "tests": [
+        {
+          "id": "tests/test_sync.py::test_Error_unwrap_does_not_create_reference_cycles",
+          "scope": "case",
+          "status": "proven",
+          "base": { "outcome": "assertion_failure", "exitCode": 1 },
+          "head": { "outcome": "pass", "exitCode": 0 }
+        }
+      ]
+    },
+    {
+      "id": "packaging-1751710",
+      "repo": "pypa/packaging",
+      "base": "1eb66ee0a5259a2f6ffb23735bf9a6757abc1e7b",
+      "head": "17517100c95af0ffb8ad304c1cca77258c35c29b",
+      "version": "0.1.1",
+      "recordedAt": "2026-12-24T23:03:19.216Z",
+      "durationMs": 20765,
+      "aggregate": "inconclusive",
+      "suite": {
+        "base": { "outcome": "infrastructure_failure", "exitCode": 2 },
+        "head": { "outcome": "infrastructure_failure", "exitCode": 2 }
+      },
+      "tests": [
+        {
+          "id": "tests/test_tags.py::test_platform_tags",
+          "scope": "case",
+          "status": "proven",
+          "base": { "outcome": "assertion_failure", "exitCode": 1 },
+          "head": { "outcome": "pass", "exitCode": 0 }
+        }
+      ]
+    },
+    {
+      "id": "pdfplumber-e15ed98",
+      "repo": "jsvine/pdfplumber",
+      "base": "f2ad9423faa11b85c0a039bcfc5f33d65919fcc7",
+      "head": "e15ed98a2677910c4704eacde21ee197a3422cf5",
+      "version": "0.1.1",
+      "recordedAt": "2026-12-24T23:03:20.283Z",
+      "durationMs": 18976,
+      "aggregate": "inconclusive",
+      "suite": {
+        "base": { "outcome": "infrastructure_failure", "exitCode": 4 },
+        "head": { "outcome": "infrastructure_failure", "exitCode": 4 }
+      },
+      "tests": [
+        {
+          "id": "tests/test_utils.py::Test::test_text_flow_words_mixed_lines",
+          "scope": "case",
+          "status": "inconclusive",
+          "base": { "outcome": "infrastructure_failure", "exitCode": 4 },
+          "head": { "outcome": "infrastructure_failure", "exitCode": 4 }
+        }
+      ]
+    },
+    {
+      "id": "platformdirs-0b4de5f",
+      "repo": "tox-dev/platformdirs",
+      "base": "47422a946bd8ac67c1bd3a63794dcbecf594b92a",
+      "head": "0b4de5f51b8ca3c8b33264eb650aed0254fd21e5",
+      "version": "0.1.1",
+      "recordedAt": "2026-12-24T23:03:14.896Z",
+      "durationMs": 20347,
+      "aggregate": "inconclusive",
+      "suite": {
+        "base": { "outcome": "infrastructure_failure", "exitCode": 2 },
+        "head": { "outcome": "infrastructure_failure", "exitCode": 2 }
+      },
+      "tests": [
+        {
+          "id": "tests/test_api.py::test_find_does_not_match_file_with_directory_suffix",
+          "scope": "case",
+          "status": "proven",
+          "base": { "outcome": "assertion_failure", "exitCode": 1 },
+          "head": { "outcome": "pass", "exitCode": 0 }
+        },
+        {
+          "id": "tests/test_api.py::test_find_rejects_name_escaping_the_directory",
+          "scope": "case",
+          "status": "not_proven",
+          "base": { "outcome": "pass", "exitCode": 0 },
+          "head": { "outcome": "pass", "exitCode": 0 }
+        }
+      ]
+    },
+    {
+      "id": "pluggy-4d6b10d",
+      "repo": "pytest-dev/pluggy",
+      "base": "0224f79fc75efadaafe24dbab9deee2ff616ecd7",
+      "head": "4d6b10d28b7af1b0a64e19cd2a709d519f2e06f4",
+      "version": "0.1.1",
+      "recordedAt": "2026-12-24T23:03:33.045Z",
+      "durationMs": 17927,
+      "aggregate": "proven",
+      "suite": {
+        "base": { "outcome": "pass", "exitCode": 0 },
+        "head": { "outcome": "pass", "exitCode": 0 }
+      },
+      "tests": [
+        {
+          "id": "testing/test_pluginmanager.py::test_load_setuptools_ignores_declined_plugins",
+          "scope": "case",
+          "status": "proven",
+          "base": { "outcome": "assertion_failure", "exitCode": 1 },
+          "head": { "outcome": "pass", "exitCode": 0 }
+        }
+      ]
+    },
+    {
+      "id": "pyflakes-d5e0b3d",
+      "repo": "PyCQA/pyflakes",
+      "base": "9c5e3325b4268ac435660a0487b8f3aea9c6f2c2",
+      "head": "d5e0b3de37e90ad3cd001bb894cda8fb7398233e",
+      "version": "0.1.1",
+      "recordedAt": "2026-12-24T23:03:09.943Z",
+      "durationMs": 15432,
+      "aggregate": "inconclusive",
+      "suite": {
+        "base": { "outcome": "pass", "exitCode": 0 },
+        "head": { "outcome": "pass", "exitCode": 0 }
+      },
+      "tests": [
+        {
+          "id": "pyflakes/test/test_lazy_imports.py::Test::test_literal_in_type_statements_is_deferred",
+          "scope": "case",
+          "status": "inconclusive",
+          "base": { "outcome": "infrastructure_failure", "exitCode": 0 },
+          "head": { "outcome": "infrastructure_failure", "exitCode": 0 }
+        }
+      ]
+    },
+    {
+      "id": "pyparsing-d979037",
+      "repo": "pyparsing/pyparsing",
+      "base": "733170c74c2ac83932b2fcbca53ac0620f94eebe",
+      "head": "d979037e1851d3535884989f00dd45f9ad6f28fd",
+      "version": "0.1.1",
+      "recordedAt": "2026-12-24T23:03:06.916Z",
+      "durationMs": 13838,
+      "aggregate": "inconclusive",
+      "suite": {
+        "base": { "outcome": "infrastructure_failure", "exitCode": 2 },
+        "head": { "outcome": "infrastructure_failure", "exitCode": 2 }
+      },
+      "tests": [
+        {
+          "id": "tests/test_util.py::test_make_compressed_re_iterables",
+          "scope": "case",
+          "status": "inconclusive",
+          "base": { "outcome": "infrastructure_failure", "exitCode": 1 },
+          "head": { "outcome": "pass", "exitCode": 0 }
+        },
+        {
+          "id": "tests/test_util.py::test_make_compressed_re_invalid_iterables",
+          "scope": "case",
+          "status": "inconclusive",
+          "base": { "outcome": "infrastructure_failure", "exitCode": 1 },
+          "head": { "outcome": "pass", "exitCode": 0 }
+        }
+      ]
+    },
+    {
+      "id": "pyproject-hooks-f71a8f5",
+      "repo": "pypa/pyproject-hooks",
+      "base": "60a72a084b1f6cf64aa4be49aa1e971511cc5659",
+      "head": "f71a8f5399859a9a989c51cd13a456f21f98d947",
+      "version": "0.1.1",
+      "recordedAt": "2026-12-24T23:02:58.090Z",
+      "durationMs": 10532,
+      "aggregate": "inconclusive",
+      "suite": {
+        "base": { "outcome": "infrastructure_failure", "exitCode": 1 },
+        "head": { "outcome": "infrastructure_failure", "exitCode": 1 }
+      },
+      "tests": [
+        {
+          "id": "tests/test_call_hooks.py::test_path_pollution",
+          "scope": "case",
+          "status": "inconclusive",
+          "base": { "outcome": "infrastructure_failure", "exitCode": 1 },
+          "head": { "outcome": "infrastructure_failure", "exitCode": 1 }
+        }
+      ]
+    },
+    {
+      "id": "pytest-xdist-826abc7",
+      "repo": "pytest-dev/pytest-xdist",
+      "base": "7da983469727477039fd8aa8f37eeeed85c04f76",
+      "head": "826abc766a86e7e3a4b9ebc39941a71a61d8c279",
+      "version": "0.1.1",
+      "recordedAt": "2026-12-24T23:04:07.341Z",
+      "durationMs": 77559,
+      "aggregate": "inconclusive",
+      "suite": {
+        "base": { "outcome": "infrastructure_failure", "exitCode": 1 },
+        "head": { "outcome": "infrastructure_failure", "exitCode": 1 }
+      },
+      "tests": [
+        {
+          "id": "testing/acceptance_test.py::TestGroupScope::test_group_names_with_nodeid_delimiters",
+          "scope": "case",
+          "status": "proven",
+          "base": { "outcome": "assertion_failure", "exitCode": 1 },
+          "head": { "outcome": "pass", "exitCode": 0 }
+        },
+        {
+          "id": "testing/test_dsession.py::TestLoadGroupScheduling::test_unmarked_nodeids_are_not_parsed",
+          "scope": "case",
+          "status": "proven",
+          "base": { "outcome": "assertion_failure", "exitCode": 1 },
+          "head": { "outcome": "pass", "exitCode": 0 }
+        },
+        {
+          "id": "testing/test_dsession.py::TestLoadGroupScheduling::test_group_mismatch",
+          "scope": "case",
+          "status": "proven",
+          "base": { "outcome": "assertion_failure", "exitCode": 1 },
+          "head": { "outcome": "pass", "exitCode": 0 }
+        },
+        {
+          "id": "testing/test_dsession.py::TestLoadGroupScheduling::test_replacement_preserves_nodeids",
+          "scope": "case",
+          "status": "proven",
+          "base": { "outcome": "assertion_failure", "exitCode": 1 },
+          "head": { "outcome": "pass", "exitCode": 0 }
+        }
+      ]
+    },
+    {
+      "id": "python-dotenv-bad5771",
+      "repo": "theskumar/python-dotenv",
+      "base": "0b2880591780a426b0551436f47a17e7a76d954f",
+      "head": "bad5771ce54fd643538f177aab1465e4375e2039",
+      "version": "0.1.1",
+      "recordedAt": "2026-12-24T23:03:04.723Z",
+      "durationMs": 14764,
+      "aggregate": "proven",
+      "suite": {
+        "base": { "outcome": "pass", "exitCode": 0 },
+        "head": { "outcome": "pass", "exitCode": 0 }
+      },
+      "tests": [
+        {
+          "id": "tests/test_parser.py::test_parse_stream",
+          "scope": "case",
+          "status": "proven",
+          "base": { "outcome": "assertion_failure", "exitCode": 1 },
+          "head": { "outcome": "pass", "exitCode": 0 }
+        }
+      ]
+    },
+    {
+      "id": "referencing-1357a73",
+      "repo": "python-jsonschema/referencing",
+      "base": "a524132743a98fe28b654f98e8ecfaec52afcacc",
+      "head": "1357a73d481fdafaa35b4c62f344b56a9d6fa9e3",
+      "version": "0.1.1",
+      "recordedAt": "2026-12-24T23:03:11.360Z",
+      "durationMs": 17416,
+      "aggregate": "inconclusive",
+      "suite": {
+        "base": { "outcome": "infrastructure_failure", "exitCode": 2 },
+        "head": { "outcome": "infrastructure_failure", "exitCode": 2 }
+      },
+      "tests": [
+        {
+          "id": "referencing/tests/test_core.py::TestResource::test_root_pointer",
+          "scope": "case",
+          "status": "inconclusive",
+          "base": { "outcome": "infrastructure_failure", "exitCode": 1 },
+          "head": { "outcome": "pass", "exitCode": 0 }
+        }
+      ]
+    },
+    {
+      "id": "starlette-bc83349",
+      "repo": "encode/starlette",
+      "base": "4ac5302dd465e8ca952b89daacf1bb8a5f571cf2",
+      "head": "bc833498bbcb1d0acc8dc328a037d28f08e0dc4b",
+      "version": "0.1.1",
+      "recordedAt": "2026-12-24T23:03:32.645Z",
+      "durationMs": 18787,
+      "aggregate": "inconclusive",
+      "suite": {
+        "base": { "outcome": "infrastructure_failure", "exitCode": 4 },
+        "head": { "outcome": "infrastructure_failure", "exitCode": 4 }
+      },
+      "tests": [
+        {
+          "id": "tests/test_staticfiles.py::test_staticfiles_304_with_if_none_match_wildcard",
+          "scope": "case",
+          "status": "inconclusive",
+          "base": { "outcome": "infrastructure_failure", "exitCode": 4 },
+          "head": { "outcome": "infrastructure_failure", "exitCode": 4 }
+        },
+        {
+          "id": "tests/test_staticfiles.py::test_staticfiles_200_with_etag_mismatch",
+          "scope": "case",
+          "status": "inconclusive",
+          "base": { "outcome": "infrastructure_failure", "exitCode": 4 },
+          "head": { "outcome": "infrastructure_failure", "exitCode": 4 }
+        }
+      ]
+    },
+    {
+      "id": "tomli-9e56735",
+      "repo": "hukkin/tomli",
+      "base": "486c156d96d6260ed68a378f6bfdbc489a84e717",
+      "head": "9e56735f2273c2341399932b76c0d717059db61b",
+      "version": "0.1.1",
+      "recordedAt": "2026-12-24T23:03:10.309Z",
+      "durationMs": 13046,
+      "aggregate": "inconclusive",
+      "suite": {
+        "base": { "outcome": "infrastructure_failure", "exitCode": 2 },
+        "head": { "outcome": "infrastructure_failure", "exitCode": 2 }
+      },
+      "tests": []
+    },
+    {
+      "id": "watchdog-ca5d24b",
+      "repo": "gorakhargosh/watchdog",
+      "base": "0ec7693888b5b1a7bc73dc8085787a04c0ecbec8",
+      "head": "ca5d24bec12be804d59b36c56429cb034efef7af",
+      "version": "0.1.1",
+      "recordedAt": "2026-12-24T23:05:04.859Z",
+      "durationMs": 130507,
+      "aggregate": "inconclusive",
+      "suite": {
+        "base": { "outcome": "infrastructure_failure", "exitCode": 1 },
+        "head": { "outcome": "infrastructure_failure", "exitCode": 1 }
+      },
+      "tests": [
+        {
+          "id": "tests/test_inotify_emitter.py::test_recursive_watch_of_current_directory",
+          "scope": "case",
+          "status": "inconclusive",
+          "base": { "outcome": "infrastructure_failure", "exitCode": 1 },
+          "head": { "outcome": "pass", "exitCode": 0 }
+        },
+        {
+          "id": "tests/test_watch_tree.py::test_curdir_root_accepts_nested_path",
+          "scope": "case",
+          "status": "proven",
+          "base": { "outcome": "assertion_failure", "exitCode": 1 },
+          "head": { "outcome": "pass", "exitCode": 0 }
+        },
+        {
+          "id": "tests/test_watch_tree.py::test_curdir_root_rejects_outside_path",
+          "scope": "case",
+          "status": "not_proven",
+          "base": { "outcome": "pass", "exitCode": 0 },
+          "head": { "outcome": "pass", "exitCode": 0 }
+        }
+      ]
+    }
+  ]
+}

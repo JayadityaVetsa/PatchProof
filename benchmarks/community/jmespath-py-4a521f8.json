@@ -1,0 +1,10 @@
+{
+  "id": "jmespath-py-4a521f8",
+  "repo": "jmespath/jmespath.py",
+  "base": "577605065292796485610e22f767e63af7e33602",
+  "head": "4a521f877596fbd22abad0f9a021c879aa97f900",
+  "title": "bugfix: reverse type of null should be NoneType, not None",
+  "adapter": "python",
+  "dependencies": ["nose", "hypothesis"],
+  "python": "3.11"
+}

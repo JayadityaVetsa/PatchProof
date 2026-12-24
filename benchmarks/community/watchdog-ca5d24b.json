@@ -1,0 +1,9 @@
+{
+  "id": "watchdog-ca5d24b",
+  "repo": "gorakhargosh/watchdog",
+  "base": "0ec7693888b5b1a7bc73dc8085787a04c0ecbec8",
+  "head": "ca5d24bec12be804d59b36c56429cb034efef7af",
+  "title": "fix(inotify): keep subdirectory watches when watching \".\" (#1516)",
+  "adapter": "python",
+  "dependencies": ["pytest-timeout", "flaky", "pyyaml"]
+}

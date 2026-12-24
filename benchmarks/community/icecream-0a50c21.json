@@ -1,0 +1,9 @@
+{
+  "id": "icecream-0a50c21",
+  "repo": "gruns/icecream",
+  "base": "05af3e95b0080162813bb017de90966bc75f3b91",
+  "head": "0a50c2123d991da0076205beba014732f600fd12",
+  "title": "Round before picking the unit in Timer.format_duration",
+  "adapter": "python",
+  "dependencies": ["pytest-mock"]
+}

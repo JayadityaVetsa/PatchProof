@@ -1,0 +1,9 @@
+{
+  "id": "jinja-66587ce",
+  "repo": "pallets/jinja",
+  "base": "fbc3a696c729d177340cc089531de7e2e5b6f065",
+  "head": "66587ce989e5a478e0bb165371fa2b9d42b7040f",
+  "title": "Fix bug where set would sometimes fail within if",
+  "adapter": "python",
+  "dependencies": ["Babel", "trio"]
+}

@@ -2,9 +2,9 @@
 
 ## December 2026 update
 
-The [direct comparison](docs/comparisons/index.md) supersedes the original gap analysis below. [delivery-verifier](https://github.com/clean99/delivery-verifier) already checks assertion failures and executed passes. [testdelta](https://github.com/mertdotdev/testdelta) documents that a base load error can count as failure. [ProofCheck](https://github.com/marketplace/actions/proofcheck-pr-evidence) connects regression evidence to PR claims.
+The [direct comparison](../docs/comparisons/index.md) supersedes the original gap analysis below. [delivery-verifier](https://github.com/clean99/delivery-verifier) already checks assertion failures and executed passes. [testdelta](https://github.com/mertdotdev/testdelta) documents that a base load error can count as failure. [ProofCheck](https://github.com/marketplace/actions/proofcheck-pr-evidence) connects regression evidence to PR claims.
 
-We chose three improvements. Resolve manifests and changed declarations from the requested commits so a merge checkout cannot silently choose different tests. Verify runner identity and assertion evidence to address false attribution. Make the result inspectable offline so a reviewer can distinguish a targeted proof from a new suite regression. The [controlled benchmark](benchmarks/local/README.md) tests those classification boundaries without making claims about competitor accuracy.
+We chose three improvements. Resolve manifests and changed declarations from the requested commits so a merge checkout cannot silently choose different tests. Verify runner identity and assertion evidence to address false attribution. Make the result inspectable offline so a reviewer can distinguish a targeted proof from a new suite regression. The [controlled benchmark](../benchmarks/local/README.md) tests those classification boundaries without making claims about competitor accuracy.
 
 ## Original landscape
 
