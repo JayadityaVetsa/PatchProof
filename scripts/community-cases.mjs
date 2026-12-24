@@ -16,6 +16,10 @@ const schema = z
     head: sha,
     title: z.string().trim().min(8).max(180),
     adapter: z.enum(["python", "javascript"]),
+    support: z
+      .array(z.string().regex(/^tests\/(?:[a-zA-Z0-9_-]+\/)*[a-zA-Z0-9_-]+\.(?:pdf|csv|json|txt)$/))
+      .max(12)
+      .optional(),
     python: z.enum(["3.10", "3.11", "3.12", "3.13", "3.14", "3.15"]).optional(),
     pytest: z
       .string()

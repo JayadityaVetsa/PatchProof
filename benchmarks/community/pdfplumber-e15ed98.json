@@ -5,5 +5,6 @@
   "head": "e15ed98a2677910c4704eacde21ee197a3422cf5",
   "title": "Fix bug w/ use_text_flow=True extractions (#1279)",
   "adapter": "python",
+  "support": ["tests/pdfs/issue-1279-example.pdf"],
   "dependencies": ["pytest-cov", "pandas", "numpy"]
 }

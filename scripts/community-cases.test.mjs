@@ -15,6 +15,8 @@ test("community cases reject commands, ambiguous revisions and path escapes", ()
     { repo: "owner/project/path" },
     { repo: "--upload-pack/x" },
     { head: "main" },
+    { support: ["tests/../implementation.py"] },
+    { support: ["tests/**"] },
     { pytest: "latest" },
     { python: "3.x" },
     { adapter: "javascript", python: "3.11" },

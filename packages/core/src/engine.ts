@@ -1,4 +1,6 @@
 import { performance } from "node:perf_hooks";
+import { mkdir } from "node:fs/promises";
+import { explainRun } from "./diagnose.js";
 import { resolve } from "node:path";
 import type {
   AdapterContext,
@@ -217,12 +219,24 @@ async function execute(
   signal?.throwIfAborted();
   const startedAt = new Date().toISOString();
   const started = performance.now();
+  // Nested pytest projects must not discover the checkout's pyproject.toml.
+  // Both directories live inside the managed worktree container for cleanup.
+  const pytestTemp =
+    adapter.name === "python" && phase !== "setup"
+      ? resolve(context.worktreeRoot, "..", context.role === "base" ? "b" : "h")
+      : undefined;
   const raw = await runCommand(command, {
     cwd: resolve(context.worktreeRoot, context.projectRoot),
     timeoutMs,
     ...(phase === "suite" ? { maxOutputBytes: 4_000_000 } : {}),
     signal,
-    redactions: [context.repositoryRoot, context.worktreeRoot, ...secretEnvironmentValues()],
+    ...(pytestTemp ? { env: { PYTEST_DEBUG_TEMPROOT: pytestTemp } } : {}),
+    redactions: [
+      context.repositoryRoot,
+      context.worktreeRoot,
+      ...(pytestTemp ? [pytestTemp] : []),
+      ...secretEnvironmentValues(),
+    ],
   });
   signal?.throwIfAborted();
   const outcome =
@@ -290,6 +304,10 @@ export async function prepareRun(options: EngineOptions): Promise<PreparedRun> {
         }
         options.onProgress?.("Creating isolated Git worktrees");
         worktrees = await createWorktrees(root, baseSha, headSha);
+        if (selected.adapter.name === "python") {
+          await mkdir(resolve(worktrees.root, "b"), { mode: 0o700 });
+          await mkdir(resolve(worktrees.root, "h"), { mode: 0o700 });
+        }
         const baseContext = worktreeContext(
           { ...context, snapshot: baseSnapshot },
           worktrees.base,
@@ -372,7 +390,9 @@ export async function prepareRun(options: EngineOptions): Promise<PreparedRun> {
                       summary: "Both suites failed. The failures may differ, so review both logs.",
                     },
                   ]
-                : [],
+                : suiteStatus === "inconclusive"
+                  ? explainRun("suite", baseSuite, headSuite)
+                  : [],
         };
 
         options.signal?.throwIfAborted();
@@ -548,7 +568,11 @@ async function evaluateTest(
       status,
       base,
       head,
-      diagnostics: [...test.diagnostics, ...reasonDiagnostics],
+      diagnostics: [
+        ...test.diagnostics,
+        ...reasonDiagnostics,
+        ...(status === "inconclusive" ? explainRun("target", base, head) : []),
+      ],
     };
   } catch (error) {
     signal?.throwIfAborted();

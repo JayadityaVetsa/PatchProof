@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- Explain common causes of inconclusive test and suite results without changing proof rules.
+- Accept one-file community benchmark submissions with optional Python and pytest versions.
+
 ## [0.1.1] - 2026-12-24
 
 - Generate a pinned pull request workflow with `patchproof init`. Review its failure policy before enabling required checks.
