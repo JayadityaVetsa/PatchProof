@@ -1,0 +1,40 @@
+name: Share a first PatchProof run
+description: Tried a real change? Tell us what helped or got in the way. No logs needed.
+title: "[First run] "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for trying PatchProof. This issue and your GitHub username will be public. Skip private project names, paths, source code, full reports, secrets and personal details. Report security issues privately.
+  - type: dropdown
+    id: runner
+    attributes:
+      label: Test runner
+      options: [pytest, Vitest, Jest, Other]
+    validations:
+      required: true
+  - type: dropdown
+    id: stage
+    attributes:
+      label: How far did you get on your own fix?
+      options:
+        - I ran check locally
+        - I ran the Action on a PR
+        - I only ran inspect
+        - I got stuck before inspection
+    validations:
+      required: true
+  - type: dropdown
+    id: result
+    attributes:
+      label: Aggregate result
+      options: [proven, not_proven, inconclusive, no_tests, still_failing, regression, No report]
+    validations:
+      required: true
+  - type: textarea
+    id: experience
+    attributes:
+      label: What did you learn or where did you get stuck?
+      description: One sentence is enough. Mention the PatchProof version if you know it.
+    validations:
+      required: true
