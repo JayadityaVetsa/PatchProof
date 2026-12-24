@@ -5,5 +5,5 @@
   "head": "ca5d24bec12be804d59b36c56429cb034efef7af",
   "title": "fix(inotify): keep subdirectory watches when watching \".\" (#1516)",
   "adapter": "python",
-  "dependencies": ["pytest-timeout", "flaky"]
+  "dependencies": ["pytest-timeout", "flaky", "pyyaml"]
 }

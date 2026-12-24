@@ -5,5 +5,5 @@
   "head": "f71a8f5399859a9a989c51cd13a456f21f98d947",
   "title": "Fix path pollution again",
   "adapter": "python",
-  "dependencies": ["testpath"]
+  "dependencies": ["testpath", "setuptools==75.8.0", "wheel"]
 }

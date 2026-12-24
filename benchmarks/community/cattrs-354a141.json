@@ -5,5 +5,17 @@
   "head": "354a1419f116c8e001bb01d4823eba71b3732855",
   "title": "Fix typed deque serialization in the msgspec converter",
   "adapter": "python",
-  "dependencies": ["hypothesis", "msgspec", "pytest-benchmark"]
+  "dependencies": [
+    "hypothesis",
+    "msgspec",
+    "pytest-benchmark",
+    "orjson",
+    "ujson",
+    "pyyaml",
+    "cbor2",
+    "msgpack",
+    "tomlkit",
+    "bson",
+    "immutables"
+  ]
 }

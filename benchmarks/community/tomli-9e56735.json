@@ -5,5 +5,5 @@
   "head": "9e56735f2273c2341399932b76c0d717059db61b",
   "title": "Error when dotted keys define values outside current table (#125)",
   "adapter": "python",
-  "dependencies": []
+  "dependencies": ["python-dateutil"]
 }

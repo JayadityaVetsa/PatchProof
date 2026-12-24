@@ -8,6 +8,10 @@ on:
         type: choice
         options: [all, community, pytest-replay, original]
         default: all
+      cases:
+        description: Optional comma-separated case IDs within the cohort
+        type: string
+        required: false
       mode:
         description: Inspect only or execute the complete proof
         type: choice
@@ -34,12 +38,13 @@ jobs:
       - run: pnpm install --frozen-lockfile --ignore-scripts
       - id: select
         env:
+          SELECTED: ${{ inputs.cases }}
           COHORT: ${{ inputs.cohort }}
         run: node scripts/community-cases.mjs matrix >> "$GITHUB_OUTPUT"
   benchmark:
     needs: cases
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 60
     strategy:
       fail-fast: false
       matrix:

@@ -5,5 +5,5 @@
   "head": "66587ce989e5a478e0bb165371fa2b9d42b7040f",
   "title": "Fix bug where set would sometimes fail within if",
   "adapter": "python",
-  "dependencies": ["Babel"]
+  "dependencies": ["Babel", "trio"]
 }

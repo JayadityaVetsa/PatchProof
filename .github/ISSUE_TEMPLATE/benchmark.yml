@@ -1,0 +1,30 @@
+name: Suggest a historical bug fix
+description: Share a public fix that changed both the implementation and its regression test.
+title: "[Benchmark] "
+body:
+  - type: markdown
+    attributes:
+      value: Search existing cases and issues first. No local execution required. Please omit secrets, private logs and unpublished security bugs.
+  - type: input
+    attributes:
+      label: Public GitHub commit URL
+      description: Choose one non-merge commit containing the fix and the changed test.
+      placeholder: https://github.com/owner/repo/commit/...
+    validations:
+      required: true
+  - type: dropdown
+    attributes:
+      label: Test runner
+      options: [pytest, Vitest, Jest]
+    validations:
+      required: true
+  - type: textarea
+    attributes:
+      label: What went wrong before the fix?
+      description: Name the test path, the behavior it checks and the assertion you expect to fail on the parent.
+    validations:
+      required: true
+  - type: textarea
+    attributes:
+      label: Environment notes
+      description: Link to upstream setup instructions. Flag any services, network access or unusual requirements.

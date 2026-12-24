@@ -5,5 +5,13 @@
   "head": "ba743cfc2eba8b5597bf58f6e7bc1fede69e19f4",
   "title": "Fixed lru_cache crashing waiters on eviction and counting failed calls in currsize (#1368)",
   "adapter": "python",
-  "dependencies": ["trio", "trustme", "hypothesis", "pytest-mock", "uvloop"]
+  "dependencies": [
+    "trio",
+    "trustme",
+    "hypothesis",
+    "pytest-mock",
+    "uvloop",
+    "psutil",
+    "exceptiongroup"
+  ]
 }

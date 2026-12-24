@@ -5,5 +5,5 @@
   "head": "d979037e1851d3535884989f00dd45f9ad6f28fd",
   "title": "Handle single-use iterables in make_compressed_re (#710)",
   "adapter": "python",
-  "dependencies": []
+  "dependencies": ["railroad-diagrams", "jinja2"]
 }

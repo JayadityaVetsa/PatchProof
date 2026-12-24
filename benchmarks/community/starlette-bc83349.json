@@ -5,5 +5,14 @@
   "head": "bc833498bbcb1d0acc8dc328a037d28f08e0dc4b",
   "title": "Handle standalone If-None-Match wildcards in StaticFiles (#3201)",
   "adapter": "python",
-  "dependencies": ["httpx", "trio", "python-multipart", "itsdangerous", "jinja2", "pyyaml"]
+  "dependencies": [
+    "httpx",
+    "trio",
+    "python-multipart",
+    "itsdangerous",
+    "jinja2",
+    "pyyaml",
+    "blockbuster",
+    "pytest-mock"
+  ]
 }

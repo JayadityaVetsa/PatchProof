@@ -5,5 +5,5 @@
   "head": "0b4de5f51b8ca3c8b33264eb650aed0254fd21e5",
   "title": "🐛 fix(api): skip names ending in / or /. in file lookups (#789)",
   "adapter": "python",
-  "dependencies": ["pytest-mock", "appdirs"]
+  "dependencies": ["pytest-mock", "appdirs", "pytest-cov", "pytest-asyncio"]
 }

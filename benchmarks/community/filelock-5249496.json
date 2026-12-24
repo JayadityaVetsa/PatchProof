@@ -5,5 +5,5 @@
   "head": "5249496f29f849cf764e0c059da709ffb294a98c",
   "title": "🐛 fix(soft-rw): reject conflicting intervals on shared locks (#1228)",
   "adapter": "python",
-  "dependencies": ["pytest-mock", "pytest-timeout", "pytest-asyncio"]
+  "dependencies": ["pytest-mock", "pytest-timeout", "pytest-asyncio", "virtualenv", "pytest-xdist"]
 }

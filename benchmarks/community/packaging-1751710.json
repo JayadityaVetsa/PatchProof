@@ -5,5 +5,5 @@
   "head": "17517100c95af0ffb8ad304c1cca77258c35c29b",
   "title": "fix: recognize iPadOS in platform_tags() (#1610)",
   "adapter": "python",
-  "dependencies": ["pretend", "hypothesis"]
+  "dependencies": ["pretend", "hypothesis", "tomli-w", "tomli"]
 }

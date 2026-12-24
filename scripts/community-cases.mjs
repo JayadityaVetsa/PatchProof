@@ -68,11 +68,17 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
     console.log("Next: node scripts/run-benchmark.mjs --case " + item.id + " --mode inspect");
   } else if (command === "matrix") {
     const cohort = process.env.COHORT;
+    const requested =
+      process.env.SELECTED?.split(",")
+        .map((id) => id.trim())
+        .filter(Boolean) ?? [];
     const ids = items
       .filter((c) => cohort === "all" || (c.cohort ?? "original") === cohort)
-      .map((c) => c.id);
+      .map((c) => c.id)
+      .filter((id) => !requested.length || requested.includes(id));
     if (
       !ids.length ||
+      (requested.length && requested.length !== ids.length) ||
       new Set(ids).size !== ids.length ||
       ids.some((id) => !/^[a-z0-9-]+$/.test(id))
     )
