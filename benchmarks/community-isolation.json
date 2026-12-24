@@ -1,0 +1,206 @@
+{
+  "workflowRun": "https://github.com/JayadityaVetsa/PatchProof/actions/runs/51685842680",
+  "results": [
+    {
+      "id": "anyio-ba743cf",
+      "repo": "agronholm/anyio",
+      "base": "f1a3414779fe762f05995071aa8d793d97a88eb1",
+      "head": "ba743cfc2eba8b5597bf58f6e7bc1fede69e19f4",
+      "version": "0.1.1",
+      "recordedAt": "2026-12-24T23:27:15.715Z",
+      "durationMs": 116668,
+      "aggregate": "proven",
+      "suite": {
+        "base": { "outcome": "pass", "exitCode": 0 },
+        "head": { "outcome": "pass", "exitCode": 0 }
+      },
+      "tests": [
+        {
+          "id": "tests/test_functools.py::TestAsyncLRUCache::test_concurrent_access_entry_evicted",
+          "scope": "case",
+          "status": "proven",
+          "base": { "outcome": "assertion_failure", "exitCode": 1 },
+          "head": { "outcome": "pass", "exitCode": 0 }
+        },
+        {
+          "id": "tests/test_functools.py::TestAsyncLRUCache::test_in_flight_entry_not_evicted",
+          "scope": "case",
+          "status": "proven",
+          "base": { "outcome": "assertion_failure", "exitCode": 1 },
+          "head": { "outcome": "pass", "exitCode": 0 }
+        },
+        {
+          "id": "tests/test_functools.py::TestAsyncLRUCache::test_slow_call_stored_as_most_recently_used",
+          "scope": "case",
+          "status": "proven",
+          "base": { "outcome": "assertion_failure", "exitCode": 1 },
+          "head": { "outcome": "pass", "exitCode": 0 }
+        },
+        {
+          "id": "tests/test_functools.py::TestAsyncLRUCache::test_failed_call_not_cached",
+          "scope": "case",
+          "status": "proven",
+          "base": { "outcome": "assertion_failure", "exitCode": 1 },
+          "head": { "outcome": "pass", "exitCode": 0 }
+        },
+        {
+          "id": "tests/test_functools.py::TestAsyncLRUCache::test_cache_clear_during_call",
+          "scope": "case",
+          "status": "proven",
+          "base": { "outcome": "assertion_failure", "exitCode": 1 },
+          "head": { "outcome": "pass", "exitCode": 0 }
+        },
+        {
+          "id": "tests/test_functools.py::TestAsyncLRUCache::test_currsize_per_event_loop",
+          "scope": "case",
+          "status": "proven",
+          "base": { "outcome": "assertion_failure", "exitCode": 1 },
+          "head": { "outcome": "pass", "exitCode": 0 }
+        }
+      ]
+    },
+    {
+      "id": "dateutil-d23ff76",
+      "repo": "dateutil/dateutil",
+      "base": "5391455e7c7839e300b63649041806fb5219432e",
+      "head": "d23ff760f8448b51579016d96f39590018445724",
+      "version": "0.1.1",
+      "recordedAt": "2026-12-24T23:26:15.301Z",
+      "durationMs": 46617,
+      "aggregate": "proven",
+      "suite": {
+        "base": { "outcome": "assertion_failure", "exitCode": 1 },
+        "head": { "outcome": "assertion_failure", "exitCode": 1 }
+      },
+      "tests": [
+        {
+          "id": "tests/test_relativedelta.py::test_yearday_is_ordinal_day",
+          "scope": "case",
+          "status": "proven",
+          "base": { "outcome": "assertion_failure", "exitCode": 1 },
+          "head": { "outcome": "pass", "exitCode": 0 }
+        }
+      ]
+    },
+    {
+      "id": "icecream-0a50c21",
+      "repo": "gruns/icecream",
+      "base": "05af3e95b0080162813bb017de90966bc75f3b91",
+      "head": "0a50c2123d991da0076205beba014732f600fd12",
+      "version": "0.1.1",
+      "recordedAt": "2026-12-24T23:25:42.837Z",
+      "durationMs": 13776,
+      "aggregate": "proven",
+      "suite": {
+        "base": { "outcome": "pass", "exitCode": 0 },
+        "head": { "outcome": "pass", "exitCode": 0 }
+      },
+      "tests": [
+        {
+          "id": "tests/test_icecream.py::TestIceCream::test_timer_format_duration_rounds_up_into_next_unit",
+          "scope": "case",
+          "status": "proven",
+          "base": { "outcome": "assertion_failure", "exitCode": 1 },
+          "head": { "outcome": "pass", "exitCode": 0 }
+        }
+      ]
+    },
+    {
+      "id": "pdfplumber-e15ed98",
+      "repo": "jsvine/pdfplumber",
+      "base": "f2ad9423faa11b85c0a039bcfc5f33d65919fcc7",
+      "head": "e15ed98a2677910c4704eacde21ee197a3422cf5",
+      "version": "0.1.1",
+      "recordedAt": "2026-12-24T23:26:57.565Z",
+      "durationMs": 61802,
+      "aggregate": "proven",
+      "suite": {
+        "base": { "outcome": "pass", "exitCode": 0 },
+        "head": { "outcome": "pass", "exitCode": 0 }
+      },
+      "tests": [
+        {
+          "id": "tests/test_utils.py::Test::test_text_flow_words_mixed_lines",
+          "scope": "case",
+          "status": "proven",
+          "base": { "outcome": "assertion_failure", "exitCode": 1 },
+          "head": { "outcome": "pass", "exitCode": 0 }
+        }
+      ]
+    },
+    {
+      "id": "platformdirs-0b4de5f",
+      "repo": "tox-dev/platformdirs",
+      "base": "47422a946bd8ac67c1bd3a63794dcbecf594b92a",
+      "head": "0b4de5f51b8ca3c8b33264eb650aed0254fd21e5",
+      "version": "0.1.1",
+      "recordedAt": "2026-12-24T23:25:53.150Z",
+      "durationMs": 27365,
+      "aggregate": "inconclusive",
+      "suite": {
+        "base": { "outcome": "infrastructure_failure", "exitCode": 1 },
+        "head": { "outcome": "infrastructure_failure", "exitCode": 1 }
+      },
+      "tests": [
+        {
+          "id": "tests/test_api.py::test_find_does_not_match_file_with_directory_suffix",
+          "scope": "case",
+          "status": "proven",
+          "base": { "outcome": "assertion_failure", "exitCode": 1 },
+          "head": { "outcome": "pass", "exitCode": 0 }
+        },
+        {
+          "id": "tests/test_api.py::test_find_rejects_name_escaping_the_directory",
+          "scope": "case",
+          "status": "not_proven",
+          "base": { "outcome": "pass", "exitCode": 0 },
+          "head": { "outcome": "pass", "exitCode": 0 }
+        }
+      ]
+    },
+    {
+      "id": "pytest-xdist-826abc7",
+      "repo": "pytest-dev/pytest-xdist",
+      "base": "7da983469727477039fd8aa8f37eeeed85c04f76",
+      "head": "826abc766a86e7e3a4b9ebc39941a71a61d8c279",
+      "version": "0.1.1",
+      "recordedAt": "2026-12-24T23:26:38.989Z",
+      "durationMs": 74979,
+      "aggregate": "proven",
+      "suite": {
+        "base": { "outcome": "pass", "exitCode": 0 },
+        "head": { "outcome": "pass", "exitCode": 0 }
+      },
+      "tests": [
+        {
+          "id": "testing/acceptance_test.py::TestGroupScope::test_group_names_with_nodeid_delimiters",
+          "scope": "case",
+          "status": "proven",
+          "base": { "outcome": "assertion_failure", "exitCode": 1 },
+          "head": { "outcome": "pass", "exitCode": 0 }
+        },
+        {
+          "id": "testing/test_dsession.py::TestLoadGroupScheduling::test_unmarked_nodeids_are_not_parsed",
+          "scope": "case",
+          "status": "proven",
+          "base": { "outcome": "assertion_failure", "exitCode": 1 },
+          "head": { "outcome": "pass", "exitCode": 0 }
+        },
+        {
+          "id": "testing/test_dsession.py::TestLoadGroupScheduling::test_group_mismatch",
+          "scope": "case",
+          "status": "proven",
+          "base": { "outcome": "assertion_failure", "exitCode": 1 },
+          "head": { "outcome": "pass", "exitCode": 0 }
+        },
+        {
+          "id": "testing/test_dsession.py::TestLoadGroupScheduling::test_replacement_preserves_nodeids",
+          "scope": "case",
+          "status": "proven",
+          "base": { "outcome": "assertion_failure", "exitCode": 1 },
+          "head": { "outcome": "pass", "exitCode": 0 }
+        }
+      ]
+    }
+  ]
+}
