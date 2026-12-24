@@ -6,7 +6,7 @@ PatchProof should feel like a precise lab instrument, not an AI oracle. The inte
 
 ## Terminology
 
-Use the canonical terms in [docs/GLOSSARY.md](docs/GLOSSARY.md). In particular:
+Use the canonical terms in [docs/GLOSSARY.md](../docs/GLOSSARY.md). In particular:
 
 - Say **base** and **head**, not “old” and “new” in machine-facing interfaces.
 - Say **transplanted test** for head-side test changes applied to base.

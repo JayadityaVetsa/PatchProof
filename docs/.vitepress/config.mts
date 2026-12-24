@@ -1,7 +1,7 @@
 import { defineConfig } from "vitepress";
 
 const description =
-  "PatchProof proves that a changed regression test fails before a fix and passes after it.";
+  "Check whether an AI-generated regression test catches the original bug with pytest, Jest or Vitest.";
 
 export default defineConfig({
   title: "PatchProof",
@@ -61,7 +61,10 @@ export default defineConfig({
       { text: "Guide", link: "/getting-started/" },
       { text: "Reference", link: "/cli/" },
       { text: "Benchmarks", link: "/benchmarks/" },
-      { text: "Roadmap", link: "/roadmap/" },
+      {
+        text: "Contribute",
+        link: "https://github.com/JayadityaVetsa/PatchProof/blob/main/CONTRIBUTING.md",
+      },
       { text: "npm", link: "https://www.npmjs.com/package/@jayadityavetsa/patchproof" },
       { text: "GitHub", link: "https://github.com/JayadityaVetsa/PatchProof" },
     ],
@@ -83,6 +86,7 @@ export default defineConfig({
           { text: "pytest", link: "/frameworks/pytest" },
           { text: "Jest and Vitest", link: "/frameworks/javascript" },
           { text: "GitHub Action", link: "/github-action/" },
+          { text: "Review an AI-written test", link: "/ai-agents/review" },
           { text: "AI coding agents", link: "/ai-agents/" },
         ],
       },
@@ -100,6 +104,8 @@ export default defineConfig({
         text: "Evidence",
         items: [
           { text: "Benchmarks", link: "/benchmarks/" },
+          { text: "30 upstream replays", link: "/benchmarks/community" },
+          { text: "Timer case study", link: "/benchmarks/timer" },
           { text: "Compared with adjacent tools", link: "/comparisons/" },
           { text: "Roadmap", link: "/roadmap/" },
           { text: "FAQ", link: "/faq/" },

@@ -1,5 +1,7 @@
 # PatchProof benchmarks
 
+[Submit one case](community/README.md) · [30 community replays](../docs/benchmarks/community.md) · [Earlier results](RESULTS.md)
+
 Start with the [offline Vitest benchmark](local/README.md) for a controlled comparison of CLI versions.
 
 ## Historical cases
@@ -11,7 +13,7 @@ node scripts/run-benchmark.mjs --mode inspect --output-dir artifacts/benchmark
 node scripts/run-benchmark.mjs --case werkzeug-float-notation --mode check --output-dir artifacts/benchmark
 ```
 
-Pass `--output-dir` to keep local experiments separate from the archive. Without it, the runner writes to `benchmarks/results/`, which also contains the June inspection logs. A historical duration includes cloning and checkout. A recognized report may still be inconclusive. Check results include a separate `matchesExpectation` field.
+Local runs default to `artifacts/benchmark/`. Override that path with `--output-dir`. A historical duration includes cloning and checkout. A recognized report may still be inconclusive. Check results include a separate `matchesExpectation` field.
 
 The [June 2026 archive](check-results.json) recorded ten inconclusive aggregate results. Two cases produced a targeted `proven` result under the earlier rules. The Zod command ran a whole file containing four selected tests, so those runs do not establish four independent proofs. The archived results remain unchanged.
 

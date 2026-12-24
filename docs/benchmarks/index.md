@@ -1,6 +1,8 @@
 # Benchmarks
 
-## Real bugs caught
+[30 more upstream replays](./community.md) · [IceCream timer case study](./timer.md) · [Submit a case](https://github.com/JayadityaVetsa/PatchProof/blob/main/benchmarks/community/README.md)
+
+## Earlier replays
 
 | Upstream fix                                                                                                                | Before the fix                                                             | After the fix                                         | Scope           |
 | --------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------- | ----------------------------------------------------- | --------------- |

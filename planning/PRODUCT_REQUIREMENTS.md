@@ -98,7 +98,7 @@ V1 does not calculate a numeric quality score.
 
 ## Acceptance criteria
 
-- Every requirement is represented in [TASKS.md](TASKS.md) and [TESTING.md](TESTING.md).
+- Every requirement is represented in [TASKS.md](TASKS.md) and [TESTING.md](../TESTING.md).
 - JavaScript and Python fixtures cover every canonical status.
 - Reports never call a crash or setup failure `proven`.
 - Local execution never begins before consent unless an explicit non-interactive condition applies.

@@ -64,7 +64,7 @@ Human output leads with aggregate status and per-test status. JSON follows [REPO
 |    4 | User declined execution or interrupted the run.                                                   |
 |    5 | Internal PatchProof defect.                                                                       |
 
-Mixed results use the aggregate severity rules in `PRODUCT_REQUIREMENTS.md`.
+Mixed results use the aggregate severity rules in `planning/PRODUCT_REQUIREMENTS.md`.
 
 ## Dirty repositories
 
