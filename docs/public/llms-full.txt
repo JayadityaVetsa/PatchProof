@@ -11,7 +11,7 @@ This canonical status is `proven`.
 
 ## Install
 
-npm install --global @jayadityavetsa/patchproof@alpha
+npm install --global @jayadityavetsa/patchproof
 
 ## Safe workflow
 
