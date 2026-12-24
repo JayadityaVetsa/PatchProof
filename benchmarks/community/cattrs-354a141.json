@@ -15,7 +15,9 @@
     "cbor2",
     "msgpack",
     "tomlkit",
-    "bson",
-    "immutables"
+    "immutables",
+    "pymongo",
+    "toml",
+    "isodate"
   ]
 }

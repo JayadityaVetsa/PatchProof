@@ -15,6 +15,9 @@ test("community cases reject commands, ambiguous revisions and path escapes", ()
     { repo: "owner/project/path" },
     { repo: "--upload-pack/x" },
     { head: "main" },
+    { pytest: "latest" },
+    { python: "3.x" },
+    { adapter: "javascript", python: "3.11" },
     { head: sample.base },
     { targetedTest: ["true"] },
     { dependencies: ["--index-url"] },
@@ -29,6 +32,7 @@ test("preserve native runner evidence and explicit requirements", () => {
   assert.equal(item.repository, "https://github.com/owner/example.git");
   assert.equal(item.setup.at(-1), "httpx==0.28.1");
   assert.equal(item.targetedTest, undefined);
+  assert.ok(expand({ ...sample, pytest: "9.1.1" }).setup.includes("pytest==9.1.1"));
   assert.equal(expand({ ...sample, adapter: "javascript" }).setup, undefined);
 });
 test("the catalog is unique across the original and community datasets", async () => {

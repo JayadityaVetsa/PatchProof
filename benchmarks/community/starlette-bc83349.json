@@ -13,6 +13,13 @@
     "jinja2",
     "pyyaml",
     "blockbuster",
-    "pytest-mock"
-  ]
+    "pytest-mock",
+    "httpx2",
+    "zstandard",
+    "importlib-metadata",
+    "opentelemetry-sdk",
+    "pytest-codspeed",
+    "coverage"
+  ],
+  "pytest": "9.1.1"
 }

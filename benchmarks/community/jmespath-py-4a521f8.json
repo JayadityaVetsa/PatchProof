@@ -5,5 +5,6 @@
   "head": "4a521f877596fbd22abad0f9a021c879aa97f900",
   "title": "bugfix: reverse type of null should be NoneType, not None",
   "adapter": "python",
-  "dependencies": ["nose", "hypothesis"]
+  "dependencies": ["nose", "hypothesis"],
+  "python": "3.11"
 }

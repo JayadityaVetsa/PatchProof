@@ -5,5 +5,6 @@
   "head": "826abc766a86e7e3a4b9ebc39941a71a61d8c279",
   "title": "Respect complete xdist_group names containing @ or ] in loadgroup (#1456)",
   "adapter": "python",
-  "dependencies": ["pytest-forked", "psutil", "virtualenv"]
+  "dependencies": ["pytest-forked", "psutil", "virtualenv", "pytest-timeout", "pytest-cov"],
+  "pytest": "9.1.1"
 }

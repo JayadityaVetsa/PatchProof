@@ -16,6 +16,11 @@ const schema = z
     head: sha,
     title: z.string().trim().min(8).max(180),
     adapter: z.enum(["python", "javascript"]),
+    python: z.enum(["3.10", "3.11", "3.12", "3.13", "3.14", "3.15"]).optional(),
+    pytest: z
+      .string()
+      .regex(/^\d+\.\d+\.\d+$/)
+      .optional(),
     dependencies: z
       .array(z.string().regex(/^[a-zA-Z0-9][a-zA-Z0-9._-]*(?:==[0-9]+(?:\.[0-9]+)*)?$/))
       .max(24)
@@ -26,16 +31,27 @@ export function expand(input) {
   const c = schema.parse(input);
   if (c.base === c.head) throw Error("Base and head must differ.");
   const python = c.adapter === "python";
-  if (!python && c.dependencies) throw Error("Additional dependencies are for Python only.");
+  if (!python && (c.dependencies || c.python || c.pytest))
+    throw Error("Runtime settings are for Python only.");
   return {
     ...c,
     repository: "https://github.com/" + c.repo + ".git",
     projectRoot: ".",
     cohort: "community",
     include: python ? ["**/test_*.py", "**/*_test.py"] : ["**/*.test.*", "**/*.spec.*"],
-    setup: c.dependencies
-      ? ["python", "-m", "pip", "install", "-e", ".", "pytest==8.4.2", ...c.dependencies]
-      : undefined,
+    setup:
+      c.dependencies || c.pytest
+        ? [
+            "python",
+            "-m",
+            "pip",
+            "install",
+            "-e",
+            ".",
+            "pytest==" + (c.pytest ?? "8.4.2"),
+            ...(c.dependencies ?? []),
+          ]
+        : undefined,
     expectedStatus: "proven",
     timeoutSeconds: 180,
   };
@@ -83,7 +99,12 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
       ids.some((id) => !/^[a-z0-9-]+$/.test(id))
     )
       throw Error("Invalid matrix.");
-    console.log("ids=" + JSON.stringify(ids));
+    console.log(
+      "ids=" +
+        JSON.stringify(
+          ids.map((id) => ({ id, python: items.find((c) => c.id === id).python ?? "3.12" })),
+        ),
+    );
   } else if (command === "validate") console.log("Validated " + items.length + " benchmark cases.");
   else throw Error("Use validate, matrix or add ID OWNER/REPO BASE HEAD python|javascript TITLE");
 }

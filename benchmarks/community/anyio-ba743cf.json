@@ -12,6 +12,8 @@
     "pytest-mock",
     "uvloop",
     "psutil",
-    "exceptiongroup"
-  ]
+    "exceptiongroup",
+    "pytest-timeout"
+  ],
+  "pytest": "9.1.1"
 }

@@ -5,5 +5,6 @@
   "head": "d5e0b3de37e90ad3cd001bb894cda8fb7398233e",
   "title": "handle when Literal is lazily imported (#903)",
   "adapter": "python",
-  "dependencies": []
+  "dependencies": [],
+  "python": "3.15"
 }

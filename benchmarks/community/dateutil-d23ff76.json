@@ -5,5 +5,5 @@
   "head": "d23ff760f8448b51579016d96f39590018445724",
   "title": "Fix yearday=366 resolving to Dec 30 in leap years",
   "adapter": "python",
-  "dependencies": ["freezegun", "hypothesis"]
+  "dependencies": ["freezegun", "hypothesis", "pytest-cov", "pytest-freezer"]
 }
