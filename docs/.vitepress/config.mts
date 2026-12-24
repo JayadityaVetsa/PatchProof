@@ -46,7 +46,7 @@ export default defineConfig({
         name: "PatchProof",
         applicationCategory: "DeveloperApplication",
         operatingSystem: "Linux, macOS, Windows",
-        softwareVersion: "0.1.0",
+        softwareVersion: "0.1.1",
         license: "https://www.apache.org/licenses/LICENSE-2.0",
         codeRepository: "https://github.com/JayadityaVetsa/PatchProof",
         downloadUrl: "https://www.npmjs.com/package/@jayadityavetsa/patchproof",

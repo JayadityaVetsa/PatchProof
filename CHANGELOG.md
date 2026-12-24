@@ -1,6 +1,6 @@
 # Changelog
 
-## [0.1.0] - 2026-12-24
+## [0.1.1] - 2026-12-24
 
 - Generate a pinned pull request workflow with `patchproof init`. Review its failure policy before enabling required checks.
 - Expand the historical benchmark to 29 fixes across 12 repositories, with separate archived and native pytest results.

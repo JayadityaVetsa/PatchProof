@@ -1,6 +1,6 @@
 # Alpha Compatibility
 
-PatchProof `0.1.0` is tested against:
+PatchProof `0.1.1` is tested against:
 
 | Surface               | Supported versions                 |
 | --------------------- | ---------------------------------- |
