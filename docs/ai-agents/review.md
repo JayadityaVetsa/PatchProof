@@ -21,9 +21,9 @@ This is a teaching example. [Open the interactive demo](/patchproof-demo.html) a
 Use a clean, trusted feature branch with the fix and tests committed. Make sure main or origin/main is available. Run the following commands separately.
 
 ```sh
-npx @jayadityavetsa/patchproof@0.1.1 inspect --head HEAD
-npx @jayadityavetsa/patchproof@0.1.1 check --head HEAD --format json --output ../proof.json
-npx @jayadityavetsa/patchproof@0.1.1 report ../proof.json --output ../proof.html
+npx @jayadityavetsa/patchproof@0.1.2 inspect --head HEAD
+npx @jayadityavetsa/patchproof@0.1.2 check --head HEAD --format json --output ../proof.json
+npx @jayadityavetsa/patchproof@0.1.2 report ../proof.json --output ../proof.html
 ```
 
 Use fresh output paths. Verify the selected revisions, setup commands and target IDs before approving execution. Worktrees isolate Git state. Setup and tests run with your permissions. Use disposable runners without secrets for unfamiliar code. A nonzero exit can still leave a useful report. If setup failed, check that a new JSON file actually exists.

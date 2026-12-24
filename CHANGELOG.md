@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## [0.1.2] - 2026-12-24
 
 - Keep pytest temporary projects outside both checkouts so nested test runs do not inherit the parent project's pytest configuration.
 - Explain common causes of inconclusive test and suite results without changing proof rules.

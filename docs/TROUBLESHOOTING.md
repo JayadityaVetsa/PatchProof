@@ -25,7 +25,7 @@ PatchProof installs each revision independently. Setup errors include the redact
 Relative paths are resolved from the current terminal directory. Use the absolute quoted path to the tarball:
 
 ```powershell
-npm install --global "C:\path\to\PatchProof\artifacts\jayadityavetsa-patchproof-0.1.1.tgz"
+npm install --global "C:\path\to\PatchProof\artifacts\jayadityavetsa-patchproof-0.1.2.tgz"
 ```
 
 After publication:
