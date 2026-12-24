@@ -1,0 +1,9 @@
+{
+  "id": "python-dotenv-bad5771",
+  "repo": "theskumar/python-dotenv",
+  "base": "0b2880591780a426b0551436f47a17e7a76d954f",
+  "head": "bad5771ce54fd643538f177aab1465e4375e2039",
+  "title": "Handle CRLF invalid lines in parser recovery (#669)",
+  "adapter": "python",
+  "dependencies": ["click", "pytest-mock"]
+}

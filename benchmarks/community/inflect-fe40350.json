@@ -1,0 +1,9 @@
+{
+  "id": "inflect-fe40350",
+  "repo": "jaraco/inflect",
+  "base": "af75127127f5f04a2fef9b227b549af50aa6e4fa",
+  "head": "fe40350e5a7d7f86a8e9077be5d86266ca3c9152",
+  "title": "Fix IndexError in postprocess when inflection changes word count",
+  "adapter": "python",
+  "dependencies": ["pytest-checkdocs"]
+}

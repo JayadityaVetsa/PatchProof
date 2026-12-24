@@ -1,0 +1,9 @@
+{
+  "id": "pyflakes-d5e0b3d",
+  "repo": "PyCQA/pyflakes",
+  "base": "9c5e3325b4268ac435660a0487b8f3aea9c6f2c2",
+  "head": "d5e0b3de37e90ad3cd001bb894cda8fb7398233e",
+  "title": "handle when Literal is lazily imported (#903)",
+  "adapter": "python",
+  "dependencies": []
+}

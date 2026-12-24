@@ -1,0 +1,9 @@
+{
+  "id": "outcome-85502c5",
+  "repo": "python-trio/outcome",
+  "base": "0d0cfb04e28dbc01d63085e1ff6436bfa128f92a",
+  "head": "85502c58ef32ddec7c8bc237cafaaaf402dc71c9",
+  "title": "Avoid creating a reference cycle when calling Error.unwrap",
+  "adapter": "python",
+  "dependencies": ["pytest-asyncio", "trio"]
+}

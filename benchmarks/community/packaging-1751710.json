@@ -1,0 +1,9 @@
+{
+  "id": "packaging-1751710",
+  "repo": "pypa/packaging",
+  "base": "1eb66ee0a5259a2f6ffb23735bf9a6757abc1e7b",
+  "head": "17517100c95af0ffb8ad304c1cca77258c35c29b",
+  "title": "fix: recognize iPadOS in platform_tags() (#1610)",
+  "adapter": "python",
+  "dependencies": ["pretend", "hypothesis"]
+}

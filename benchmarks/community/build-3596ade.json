@@ -1,0 +1,16 @@
+{
+  "id": "build-3596ade",
+  "repo": "pypa/build",
+  "base": "c27fe68f3b65cc17c62abdf5bfc9565fa83c4690",
+  "head": "3596ade60c65576cdb102306f7b8f4cb516a7e59",
+  "title": "fix: report permissions were incorrect (#1294)",
+  "adapter": "python",
+  "dependencies": [
+    "pytest-mock",
+    "pytest-rerunfailures",
+    "virtualenv",
+    "wheel",
+    "setuptools",
+    "testpath"
+  ]
+}

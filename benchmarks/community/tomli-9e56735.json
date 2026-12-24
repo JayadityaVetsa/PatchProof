@@ -1,0 +1,9 @@
+{
+  "id": "tomli-9e56735",
+  "repo": "hukkin/tomli",
+  "base": "486c156d96d6260ed68a378f6bfdbc489a84e717",
+  "head": "9e56735f2273c2341399932b76c0d717059db61b",
+  "title": "Error when dotted keys define values outside current table (#125)",
+  "adapter": "python",
+  "dependencies": []
+}
