@@ -9,8 +9,8 @@ hero:
   tagline: Run the same regression test before and after the fix. See the exact assertion that failed. Works with pytest, Jest and Vitest.
   actions:
     - theme: brand
-      text: Run a proof in 5 minutes
-      link: /getting-started/
+      text: Try one real fix
+      link: /pilot/
     - theme: alt
       text: Explore the interactive report
       link: /patchproof-demo.html

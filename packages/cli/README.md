@@ -2,6 +2,8 @@
 
 Prove that a changed pytest, Jest, or Vitest regression test fails before the fix and passes after it.
 
+**[Try PatchProof on one real fix](https://jayadityavetsa.github.io/PatchProof/pilot/)** · We’re looking for five developers to try a change and tell us whether the result helped. Free and local. No signup or report upload.
+
 ```console
 npm install --global @jayadityavetsa/patchproof
 patchproof inspect --head HEAD

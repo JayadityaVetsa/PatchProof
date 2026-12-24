@@ -12,7 +12,7 @@ Check the selected test and the clean suites separately. Even when a target is p
 | Base exception and head pass                       | Review the traceback. A crash can signal a real bug, but it does not establish the required assertion. Keep that evidence and check whether a public behavior can be asserted directly. |
 | Target proven and suite inconclusive               | Inspect the two clean suite logs for collection errors, generated data or timeouts. Keep the suite enabled.                                                                             |
 
-The development build adds `PP_TARGET_*` and `PP_SUITE_*` hints for these situations. They use common runner messages for troubleshooting only. Read the actual traceback to confirm the cause.
+PatchProof 0.1.2 adds `PP_TARGET_*` and `PP_SUITE_*` hints for these situations. They use common runner messages for troubleshooting only. Read the actual traceback to confirm the cause.
 
 ## Base and head are identical
 

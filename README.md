@@ -8,6 +8,8 @@ PatchProof runs the changed pytest, Jest or Vitest test against the code before 
 
 [Interactive demo](https://jayadityavetsa.github.io/PatchProof/patchproof-demo.html) · [Install](#quickstart) · [Docs](https://jayadityavetsa.github.io/PatchProof/) · [Benchmarks](benchmarks/RESULTS.md) · [Contribute](CONTRIBUTING.md)
 
+**[Try PatchProof on one real fix](https://jayadityavetsa.github.io/PatchProof/pilot/)** · We’re looking for five developers to try a change and tell us whether the result helped. Free and local. No signup or report upload.
+
 ## Quickstart
 
 | Goal                    | First step                                                                                                                                                                                            |

@@ -19,16 +19,16 @@ jobs:
         with:
           fetch-depth: 0
           persist-credentials: false
-      - uses: JayadityaVetsa/PatchProof@44ed44a6ffc439d3f316e61a8dd87b814395ff0d # 0.1.1
+      - uses: JayadityaVetsa/PatchProof@147c224bea30835d8c57493e4f5bff906f3e77a4 # 0.1.2
         with:
           fail-on: regression,still_failing
 ```
 
 The Action reads trusted base/head SHAs from the `pull_request` payload, writes a Markdown summary, emits status/count outputs, and optionally uploads redacted JSON.
 
-## Try the upcoming pytest diagnostics
+## Upgrading from 0.1.1
 
-The stable installer pins the released Action. To try isolated pytest temporary projects and more detailed inconclusive results, replace the PatchProof step's `uses` line with `uses: JayadityaVetsa/PatchProof@be0789b015a9e2995240876602d03d8a907f240c`. This [development snapshot](https://github.com/JayadityaVetsa/PatchProof/commit/be0789b015a9e2995240876602d03d8a907f240c) contains changes beyond npm 0.1.1. Keep the remaining workflow settings unchanged.
+Update the PatchProof step to the commit shown above. The installer leaves existing workflows untouched. Version 0.1.2 isolates nested pytest projects and adds hints for inconclusive tests and suites.
 
 ## Fork safety
 
