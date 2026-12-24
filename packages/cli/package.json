@@ -1,6 +1,6 @@
 {
   "name": "@jayadityavetsa/patchproof",
-  "version": "0.1.0-alpha.4",
+  "version": "0.1.0",
   "description": "Run changed regression tests before and after a fix in Git worktrees. Works with Jest, Vitest, and pytest.",
   "keywords": [
     "testing",
