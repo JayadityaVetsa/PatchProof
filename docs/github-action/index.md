@@ -1,25 +1,27 @@
 # GitHub Action
 
+From a Git checkout, run `npx @jayadityavetsa/patchproof init`. Review and commit `.github/workflows/patchproof.yml`. Existing files are preserved. The workflow runs on pull requests and fails on regressions, still-failing tests or execution errors. To require proof, set `fail-on: non-proven`. Use ephemeral runners without secrets because setup and tests execute contributor code.
+
+## Copy the workflow manually
+
 ```yaml
 name: PatchProof
-on:
-  pull_request:
-
+on: pull_request
 permissions:
   contents: read
 
 jobs:
   patchproof:
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     steps:
-      - uses: actions/checkout@93cb6efe18208431cddfb8368fd83d5badbf9bfd
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
-      - uses: JayadityaVetsa/PatchProof@<full-immutable-commit-sha>
+          persist-credentials: false
+      - uses: JayadityaVetsa/PatchProof@44ed44a6ffc439d3f316e61a8dd87b814395ff0d # 0.1.1
         with:
-          config: .patchproof.yml
-          upload-report: "true"
-          fail-on: non-proven
+          fail-on: regression,still_failing
 ```
 
 The Action reads trusted base/head SHAs from the `pull_request` payload, writes a Markdown summary, emits status/count outputs, and optionally uploads redacted JSON.

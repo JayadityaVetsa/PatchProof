@@ -1,2 +1,2 @@
 // Generated from /version.json by scripts/sync-version.mjs. Do not edit directly.
-export const TOOL_VERSION = "0.1.0-alpha.4" as const;
+export const TOOL_VERSION = "0.1.1" as const;

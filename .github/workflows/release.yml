@@ -4,6 +4,7 @@ on:
   push:
     tags:
       - "v*-alpha.*"
+      - "v[0-9]+.[0-9]+.[0-9]+"
   workflow_dispatch:
     inputs:
       publish:
@@ -13,7 +14,7 @@ on:
         type: boolean
 
 permissions:
-  contents: write
+  contents: read
   id-token: write
 
 jobs:
@@ -24,6 +25,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
+          persist-credentials: false
       - uses: pnpm/action-setup@0977fd99725f1db4007ccb2928dbb4e90d06cc86 # v6.0.10
       - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
         with:
@@ -39,10 +41,17 @@ jobs:
           version="$(node -p "require('./version.json').version")"
           test "${GITHUB_REF}" = "refs/tags/v${version}"
           test "$(node -p "require('./packages/cli/package.json').version")" = "${version}"
+          if [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "DIST_TAG=latest" >> "$GITHUB_ENV"
+          elif [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+-alpha\.[0-9]+$ ]]; then
+            echo "DIST_TAG=alpha" >> "$GITHUB_ENV"
+          else
+            exit 1
+          fi
       - name: Publish
         if: ${{ github.event_name == 'push' || inputs.publish }}
         working-directory: packages/cli
-        run: npm publish --provenance --access public --tag alpha
+        run: npm publish --provenance --access public --tag "$DIST_TAG"
       - name: Verify public package
         if: ${{ github.event_name == 'push' || inputs.publish }}
         timeout-minutes: 10
@@ -59,23 +68,23 @@ jobs:
           # The dist-tag can be visible before the registry serves the tarball.
           for ((attempt=1; attempt<=attempts; attempt++)); do
             prefix="$scratch/attempt-$attempt"
-            if published="$(npm view "$package@alpha" version "${npm_options[@]}")" &&
+            if published="$(npm view "$package@$DIST_TAG" version "${npm_options[@]}")" &&
                [[ "$published" == "$version" ]] &&
                npm install --prefix "$prefix" --ignore-scripts --no-audit --no-fund \
-                 "$package@alpha" "${npm_options[@]}" &&
+                 "$package@$DIST_TAG" "${npm_options[@]}" &&
                installed="$("$prefix/node_modules/.bin/patchproof" --version)" &&
                [[ "$installed" == "$version" ]]; then
               echo "Verified ${package}@${version} from the public npm registry."
               exit 0
             fi
 
-            echo "Attempt $attempt/$attempts: expected $version, alpha=${published:-unavailable}, installed=${installed:-unavailable}."
+            echo "Attempt $attempt/$attempts: expected $version, $DIST_TAG=${published:-unavailable}, installed=${installed:-unavailable}."
             unset installed
             if ((attempt < attempts)); then
               sleep 15
             fi
           done
-          echo "::error::Could not install and run ${package}@${version} from the public npm alpha tag."
+          echo "::error::Could not install and run ${package}@${version} from the public npm $DIST_TAG tag."
           exit 1
       - name: Upload release artifacts
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1

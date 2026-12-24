@@ -30,7 +30,7 @@ The selected interpreter must support `venv`. PatchProof does not silently downl
 Relative paths are resolved from the current directory. Prefer the public package:
 
 ```sh
-npm install --global @jayadityavetsa/patchproof@alpha
+npm install --global @jayadityavetsa/patchproof
 ```
 
 ## Shallow history

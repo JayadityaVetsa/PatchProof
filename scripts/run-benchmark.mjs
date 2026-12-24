@@ -141,6 +141,7 @@ for (const item of cases) {
               : "no_tests"
             : null
           : (parsed?.aggregate ?? null),
+      tool: parsed?.tool,
       selectedTests: parsed?.tests ?? [],
       suite: parsed?.suite ?? null,
       durationMs: Date.now() - started,

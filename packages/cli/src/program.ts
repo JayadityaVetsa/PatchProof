@@ -1,4 +1,5 @@
-import { readFile, writeFile } from "node:fs/promises";
+import { join } from "node:path";
+import { lstat, mkdir, readFile, writeFile } from "node:fs/promises";
 import process from "node:process";
 import { createInterface } from "node:readline/promises";
 import { stripVTControlCharacters } from "node:util";
@@ -204,6 +205,56 @@ export async function runCli(args: readonly string[]): Promise<number> {
     .description("Prove that changed regression tests distinguish head from base.")
     .version(TOOL_VERSION)
     .addHelpText("after", "\nTry it without a repository: patchproof demo --output demo.html");
+
+  program
+    .command("init")
+    .description("Create a pinned GitHub Actions workflow for pull requests.")
+    .action(async () => {
+      let directory = await findRepositoryRoot(process.cwd());
+      for (const name of [".github", "workflows"]) {
+        directory = join(directory, name);
+        try {
+          await mkdir(directory);
+        } catch (error) {
+          if (
+            (error as NodeJS.ErrnoException).code !== "EEXIST" ||
+            !(await lstat(directory)).isDirectory()
+          )
+            throw error;
+        }
+      }
+      const path = join(directory, "patchproof.yml");
+      try {
+        await writeFile(
+          path,
+          `name: PatchProof
+on: pull_request
+permissions:
+  contents: read
+
+jobs:
+  patchproof:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: JayadityaVetsa/PatchProof@44ed44a6ffc439d3f316e61a8dd87b814395ff0d # 0.1.1
+        with:
+          fail-on: regression,still_failing
+`,
+          { flag: "wx" },
+        );
+      } catch (error) {
+        if ((error as NodeJS.ErrnoException).code !== "EEXIST") throw error;
+        throw new Error(".github/workflows/patchproof.yml already exists. No changes made.");
+      }
+      process.stdout.write(
+        "Created .github/workflows/patchproof.yml. Review and commit it to check pull requests. Use disposable runners without secrets.\n",
+      );
+    });
 
   comparison(program.command("inspect"))
     .description("Show selected changed tests without executing repository code.")

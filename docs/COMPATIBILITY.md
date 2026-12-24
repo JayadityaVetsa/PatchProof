@@ -1,6 +1,6 @@
 # Alpha Compatibility
 
-PatchProof `0.1.0-alpha.4` is tested against:
+PatchProof `0.1.1` is tested against:
 
 | Surface               | Supported versions                 |
 | --------------------- | ---------------------------------- |
@@ -15,4 +15,4 @@ One project is evaluated per invocation. Repositories with multiple detected pro
 
 Unknown test frameworks can use explicit setup, targeted-test, and suite commands, but PatchProof remains conservative: an unrecognized non-zero result is infrastructure failure rather than proof.
 
-This matrix is an alpha target, not a claim that every project using these runtimes is supported. Dynamic tests and unusual layouts may require explicit configuration or file-level fallback.
+This matrix is a compatibility target, not a claim that every project using these runtimes is supported. Dynamic tests and unusual layouts may require explicit configuration or file-level fallback.

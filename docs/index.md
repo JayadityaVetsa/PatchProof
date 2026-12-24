@@ -43,7 +43,7 @@ features:
 <div class="pp-terminal">
   <div class="pp-terminal-bar"><i></i><i></i><i></i></div>
   <pre><span class="muted">$</span> patchproof check --base origin/main --head HEAD
-PatchProof 0.1.0-alpha.4
+PatchProof 0.1.1
 Base: 41e8c91b0f21
 Head: a02f7d43c8aa
 <span class="ok">PROVEN</span> tests/orders.test.ts::rejects negative quantity

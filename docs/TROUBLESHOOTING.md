@@ -25,13 +25,13 @@ PatchProof installs each revision independently. Setup errors include the redact
 Relative paths are resolved from the current terminal directory. Use the absolute quoted path to the tarball:
 
 ```powershell
-npm install --global "C:\path\to\PatchProof\artifacts\jayadityavetsa-patchproof-0.1.0-alpha.4.tgz"
+npm install --global "C:\path\to\PatchProof\artifacts\jayadityavetsa-patchproof-0.1.1.tgz"
 ```
 
 After publication:
 
 ```console
-npm install --global @jayadityavetsa/patchproof@alpha
+npm install --global @jayadityavetsa/patchproof
 ```
 
 ## Why was this test selected?

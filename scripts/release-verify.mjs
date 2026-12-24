@@ -31,7 +31,7 @@ await withPackage("check", async (tarball) => {
   });
   const metadata = JSON.parse(packageJsonText);
   if (metadata.name !== "@jayadityavetsa/patchproof" || metadata.version !== version) {
-    throw new Error("Tarball package identity does not match the alpha release.");
+    throw new Error("Tarball package identity does not match the release.");
   }
   for (const file of files) {
     const { stdout } = await exec("tar", ["-xOf", tarball, file], {
