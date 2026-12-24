@@ -3,10 +3,12 @@
 Prove that a changed pytest, Jest, or Vitest regression test fails before the fix and passes after it.
 
 ```console
-npm install --global @jayadityavetsa/patchproof@alpha
+npm install --global @jayadityavetsa/patchproof
 patchproof inspect --head HEAD
 patchproof check --head HEAD
 ```
+
+From a Git checkout, run `npx @jayadityavetsa/patchproof init`. Review and commit `.github/workflows/patchproof.yml`. Existing files are preserved. The workflow runs on pull requests and fails on regressions, still-failing tests or execution errors. To require proof, set `fail-on: non-proven`. Use ephemeral runners without secrets because setup and tests execute contributor code.
 
 Setup failures exit 3 and can stop the run before a report is written. Timeouts, crashes, collection failures and unrecognized default runner output prevent proof.
 

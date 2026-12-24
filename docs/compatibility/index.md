@@ -1,6 +1,6 @@
 # Compatibility
 
-The alpha support target is:
+The release support target is:
 
 - Node.js 22 and 24.
 - Python 3.10 through 3.14.

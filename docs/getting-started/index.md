@@ -16,17 +16,17 @@ Explore sample evidence in the [online demo](/patchproof-demo.html). To generate
 ::: code-group
 
 ```powershell [Windows]
-npm install --global @jayadityavetsa/patchproof@alpha
+npm install --global @jayadityavetsa/patchproof
 patchproof --version
 ```
 
 ```sh [macOS / Linux]
-npm install --global @jayadityavetsa/patchproof@alpha
+npm install --global @jayadityavetsa/patchproof
 patchproof --version
 ```
 
 ```sh [No global install]
-npx --yes @jayadityavetsa/patchproof@alpha inspect --base origin/main --head HEAD
+npx --yes @jayadityavetsa/patchproof inspect --base origin/main --head HEAD
 ```
 
 :::

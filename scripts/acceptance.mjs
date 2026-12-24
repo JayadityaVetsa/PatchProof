@@ -1,3 +1,5 @@
+import assert from "node:assert/strict";
+import { parse } from "yaml";
 import { execFile } from "node:child_process";
 import { mkdir, writeFile, readFile } from "node:fs/promises";
 import { runShim, temporaryDirectory, workspace } from "./package-tools.mjs";
@@ -18,6 +20,18 @@ await temporaryDirectory("patchproof-cli-acceptance-", async (root) => {
   await exec("git", ["config", "user.email", "fixture@example.com"], { cwd: root });
   await exec("git", ["config", "user.name", "Fixture"], { cwd: root });
   await mkdir(join(root, "tests"));
+  const workflow = join(root, ".github", "workflows", "patchproof.yml");
+  await runCli(["init"], { cwd: join(root, "tests") });
+  const source = await readFile(workflow, "utf8");
+  const config = parse(source);
+  assert.equal(config.on, "pull_request");
+  assert.deepEqual(config.permissions, { contents: "read" });
+  const [checkout, action] = config.jobs.patchproof.steps;
+  assert.equal(checkout.with["fetch-depth"], 0);
+  assert.equal(checkout.with["persist-credentials"], false);
+  assert.match(action.uses, /^JayadityaVetsa\/PatchProof@[a-f0-9]{40}$/);
+  await assert.rejects(runCli(["init"], { cwd: root }), /already exists/);
+  assert.equal(await readFile(workflow, "utf8"), source);
   await writeFile(
     join(root, "package.json"),
     JSON.stringify({ type: "module", devDependencies: { vitest: "^3.0.0" } }),
