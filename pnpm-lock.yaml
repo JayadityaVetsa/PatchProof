@@ -29,8 +29,8 @@ importers:
         specifier: ^9.39.5
         version: 9.39.5
       '@types/node':
-        specifier: ^22.15.32
-        version: 22.19.21
+        specifier: ^26.6.12
+        version: 26.6.12
       '@vitest/coverage-v8':
         specifier: ~4.1.12
         version: 4.1.12(vitest@4.1.12)
@@ -5366,7 +5366,7 @@ snapshots:
       rolldown: 1.5.1
       tinyglobby: 0.2.17
     optionalDependencies:
-      '@types/node': 22.19.21
+      '@types/node': 26.6.12
       esbuild: 0.28.1
       fsevents: 2.3.3
       napi-windows-process-start-time: 0.1.0
@@ -5444,7 +5444,7 @@ snapshots:
       vite: 8.4.4(@types/node@22.19.21)(esbuild@0.28.1)(yaml@2.9.1)
       why-is-node-running: 2.3.0
     optionalDependencies:
-      '@types/node': 22.19.21
+      '@types/node': 26.6.12
       '@vitest/coverage-v8': 4.1.12(vitest@4.1.12)
     transitivePeerDependencies:
       - '@vitejs/devtools'
