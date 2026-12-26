@@ -1,12 +1,91 @@
 import type {
   AdapterContext,
   Diagnostic,
+  ExpectedFailureRule,
   DiscoveredTest,
   ProcessEvidence,
   WorktreeContext,
 } from "@patchproof/adapter-api";
 import { executedNames } from "@patchproof/adapter-javascript";
-import { pytestNames } from "@patchproof/adapter-python";
+import { pytestExceptions, pytestNames } from "@patchproof/adapter-python";
+
+// Parameter IDs only become available when pytest collects the selected function.
+export function groupFailureRules(
+  tests: readonly DiscoveredTest[],
+  rules: Readonly<Record<string, ExpectedFailureRule>>,
+  allowParameters: boolean,
+) {
+  const grouped = new Map<string, Map<string, ExpectedFailureRule>>();
+  const unknown: string[] = [];
+  for (const [id, rule] of Object.entries(rules)) {
+    const target =
+      tests.find((t) => t.id === id) ??
+      (allowParameters && id.endsWith("]")
+        ? tests.find((t) => t.granularity === "case" && id.startsWith(t.id + "["))
+        : undefined);
+    if (!target) {
+      unknown.push(id);
+      continue;
+    }
+    const group = grouped.get(target.id) ?? new Map<string, ExpectedFailureRule>();
+    group.set(id, rule);
+    if (group.size > 1 && group.has(target.id))
+      throw new Error(
+        "Use either a function rule or individual pytest parameter rules for " + target.id,
+      );
+    grouped.set(target.id, group);
+  }
+  if (unknown.length)
+    throw new Error("Expected-failure rules reference undiscovered tests: " + unknown.join(", "));
+  return grouped;
+}
+
+// Called only after the built-in probe verified the same node IDs on both sides.
+export function matchPytestExceptions(
+  base: ProcessEvidence,
+  rules?: ReadonlyMap<string, ExpectedFailureRule>,
+): {
+  status: "proven" | "not_proven" | "inconclusive";
+  diagnostic: Diagnostic;
+} {
+  const exceptions = pytestExceptions(base.stdout + "\n" + base.stderr);
+  if (!rules || !exceptions.length)
+    return {
+      status: "inconclusive",
+      diagnostic: {
+        code: "PP_EXCEPTION_UNCHECKED",
+        severity: "warning",
+        summary: "The base test raised an exception before passing on head.",
+        remediation:
+          "Review the traceback. Set tests.expectedFailures with the exact type and message for each failing pytest node ID.",
+      },
+    };
+  const matches =
+    exceptions.length === rules.size &&
+    exceptions.every(([id, , type, message]) => {
+      const rule = rules.get(id);
+      return rule !== undefined && type === rule.type && message === rule.message;
+    });
+  return matches
+    ? {
+        status: "proven",
+        diagnostic: {
+          code: "PP_REASON_MATCH",
+          severity: "info",
+          summary:
+            "All base exceptions exactly matched the configured pytest cases, types and messages.",
+        },
+      }
+    : {
+        status: "not_proven",
+        diagnostic: {
+          code: "PP_REASON_MISMATCH",
+          severity: "warning",
+          summary:
+            "The base exceptions did not exactly match the configured pytest cases, types and messages.",
+        },
+      };
+}
 
 export function planTargets(
   tests: readonly DiscoveredTest[],

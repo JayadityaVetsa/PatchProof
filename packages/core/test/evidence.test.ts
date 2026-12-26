@@ -7,7 +7,12 @@ import {
 } from "@patchproof/adapter-api";
 import { JavaScriptAdapter } from "@patchproof/adapter-javascript";
 import { PythonAdapter } from "@patchproof/adapter-python";
-import { planTargets, verifyTargets } from "../src/outcome.js";
+import {
+  groupFailureRules,
+  matchPytestExceptions,
+  planTargets,
+  verifyTargets,
+} from "../src/outcome.js";
 import { redactText } from "../src/privacy.js";
 const context: WorktreeContext = {
   worktreeRoot: "/run",
@@ -121,6 +126,72 @@ describe("framework evidence", () => {
     expect(verdict([[node + "[one]", "pass"]], [], 0)).toBe("pass");
     expect(verdict([[node + "2", "pass"]], [], 0)).toBe("infrastructure_failure");
     expect(verdict([], [], 0)).toBe("infrastructure_failure");
+  });
+  it("requires exact exceptions for every failing runtime ID", () => {
+    const first = node + "[United State of America-US]";
+    const second = node + "[Canda-CA]";
+    const a = { type: "LookupError", message: "united state of america" };
+    const b = { type: "LookupError", message: "canda" };
+    const calls = [
+      [first, "exception", a.type, a.message],
+      [second, "exception", b.type, b.message],
+    ];
+    const adapter = new PythonAdapter();
+    const evidence = (rows: string[][]): ProcessEvidence => {
+      const result = raw(output(rows), 1);
+      return {
+        ...result,
+        outcome: adapter.normalize(result, "test", target, context),
+        command: { display: "pytest" },
+        startedAt: "",
+        cwdRole: "base",
+        durationMs: 1,
+        truncated: false,
+      };
+    };
+    const base = evidence(calls);
+    expect(base.outcome).toBe("test_exception");
+    const check = (rules: Record<string, typeof a>, run = base) =>
+      matchPytestExceptions(run, groupFailureRules([target], rules, true).get(node)).status;
+    expect(check({})).toBe("inconclusive");
+    expect(check({ [node]: a }, evidence([[node, "exception", a.type, a.message]]))).toBe("proven");
+    expect(check({ [first]: a, [second]: b })).toBe("proven");
+    expect(check({ [first]: a })).toBe("not_proven");
+    expect(check({ [first]: b, [second]: a })).toBe("not_proven");
+    expect(check({ [first]: a, [second]: { ...b, type: "ValueError" } })).toBe("not_proven");
+    expect(check({ [first]: a, [second]: { ...b, message: "CandA" } })).toBe("not_proven");
+    expect(check({ [node]: a })).toBe("not_proven");
+    expect(() => check({ [first]: a, [node]: b })).toThrow(/either/);
+    expect(() => groupFailureRules([target], { [first]: a }, false)).toThrow(/undiscovered/);
+  });
+
+  it("rejects incomplete, mixed, fixture, custom and file exception evidence", () => {
+    const calls = [[node, "exception", "LookupError", "canda"]];
+    const result = raw(output(calls), 1);
+    const adapter = new PythonAdapter();
+    for (const run of [
+      { ...result, truncated: true },
+      raw(output(calls, [node]), 1),
+      raw(output([...calls, [node + "[b]", "assertion"]]), 1),
+      raw(output([[node, "exception"]]), 1),
+      raw(output(calls), 0),
+    ]) {
+      expect(adapter.normalize(run, "test", target, context)).toBe("infrastructure_failure");
+    }
+    expect(
+      adapter.normalize(
+        result,
+        "test",
+        { ...target, granularity: "file", id: target.file },
+        context,
+      ),
+    ).toBe("infrastructure_failure");
+    expect(
+      adapter.normalize(result, "test", target, {
+        ...context,
+        configuration: { ...context.configuration, targetedTest: "pytest" },
+      }),
+    ).toBe("infrastructure_failure");
   });
   it("requires the same runtime parameters on head", () => {
     const run = (id: string): ProcessEvidence => ({

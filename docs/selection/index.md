@@ -32,5 +32,5 @@ Project manifests and changed test sources come from the selected Git objects. T
 
 - Jest and Vitest use an anchored, escaped pattern over literal suite and test names. JSON results must identify the right file and a single matching executed case. An unrelated failure or a zero-test success cannot satisfy that case.
 - Parameterized JavaScript declarations use a file-level result. Multiple cases in one file do not produce independent proofs when the configured template only names the file.
-- Default pytest targeting records call-phase assertions, fixture errors and executed node IDs. Parameterized comparisons require the same executed IDs on both revisions.
+- Default pytest targeting records call-phase assertions, exceptions, fixture errors and executed node IDs. Parameterized comparisons require the same executed IDs on both revisions. A test exception needs an [exact rule for each failing case](/configuration/#expected-pytest-exceptions) before it can earn proof.
 - A custom command without either target placeholder yields inconclusive evidence. Custom commands with unstructured output rely on the command author to honor the selector and exit code. Prefer the default runners for stronger checks.

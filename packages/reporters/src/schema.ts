@@ -28,6 +28,7 @@ const evidence = z
     signal: text.nullable(),
     outcome: z.enum([
       "assertion_failure",
+      "test_exception",
       "pass",
       "infrastructure_failure",
       "timeout",
