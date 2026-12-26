@@ -19,10 +19,17 @@ PatchProof runs the changed pytest, Jest or Vitest test against the code before 
 | Add a PR check          | `npx @jayadityavetsa/patchproof init`                                                                                                                                                                 |
 | Help improve PatchProof | [Pick a first issue](https://github.com/JayadityaVetsa/PatchProof/labels/good%20first%20issue) or [suggest a bug fix](https://github.com/JayadityaVetsa/PatchProof/issues/new?template=benchmark.yml) |
 
-Use Git and Node 22.13+ or 24. Python projects also need Python 3.10–3.14 with pip and venv. Start on a **clean branch** with a committed fix, changed tests and a local main or origin/main. Review the commands printed by inspect, then run:
+Use Git and Node 22.13+ or 24. Python projects also need Python 3.10–3.14 with pip and venv. Start on a **clean branch** with a committed fix and a local main or origin/main. Review the commands printed by inspect, then run:
 
 ```sh
 npx @jayadityavetsa/patchproof check --head HEAD
+```
+
+Changed only a shared helper? Select the tests that use it, even if their files are unchanged. Repeat `--test` to combine paths, quoted globs or exact case IDs. Explicit selection replaces automatic discovery. Both clean suites still run.
+
+```sh
+npx @jayadityavetsa/patchproof inspect --base origin/main --test "tests/**/test_*.py"
+npx @jayadityavetsa/patchproof check --base origin/main --test tests/test_orders.py::test_total
 ```
 
 **Setup and tests run with your permissions.** Use disposable runners without secrets for unfamiliar code. Reports can contain private output. [Security model](SECURITY.md)
