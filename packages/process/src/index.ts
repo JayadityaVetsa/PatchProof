@@ -1,6 +1,6 @@
 import process from "node:process";
 import type { CommandSpec, RawProcessResult } from "@patchproof/adapter-api";
-import spawn from "cross-spawn";
+import { spawn } from "cross-spawn";
 
 export interface RunCommandOptions {
   readonly cwd: string;

@@ -8,7 +8,7 @@ Find a public, single-parent GitHub commit that changed both production code and
 
 ## Create the file
 
-From a PatchProof checkout with Node 22.13+ or 24, Git and Corepack, install dependencies and build once.
+From a PatchProof checkout with Node 22.18+ or 24.11+, Git and Corepack, install dependencies and build once.
 
 ```sh
 corepack pnpm install --frozen-lockfile

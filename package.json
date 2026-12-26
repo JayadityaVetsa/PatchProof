@@ -5,7 +5,7 @@
   "version": "0.1.2",
   "packageManager": "pnpm@10.12.1",
   "engines": {
-    "node": ">=22"
+    "node": "^22.18.0 || ^24.11.0 || >=26.0.0"
   },
   "scripts": {
     "build": "corepack pnpm -r --if-present build",
@@ -34,16 +34,16 @@
   },
   "devDependencies": {
     "@eslint/js": "^9.39.5",
-    "@types/node": "^22.15.32",
+    "@types/node": "^26.6.12",
     "@vitest/coverage-v8": "~4.1.12",
-    "eslint": "^10.8.1",
-    "prettier": "^3.9.6",
+    "eslint": "^10.17.0",
+    "prettier": "^3.10.3",
     "search-insights": "^2.17.3",
     "typescript": "^5.8.3",
-    "typescript-eslint": "^8.67.0",
+    "typescript-eslint": "^8.77.0",
     "vitepress": "2.0.0-alpha.19",
     "vitest": "~4.1.12",
-    "yaml": "^2.9.0",
+    "yaml": "^2.9.1",
     "zod": "^4.6.6"
   },
   "pnpm": {
