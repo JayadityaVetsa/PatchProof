@@ -19,6 +19,8 @@ function explain(run: Run): [string, string] | undefined {
       "TRUNCATED",
       "Reduce runner verbosity so the complete evidence fits in the output limit.",
     ];
+  if (run.outcome === "test_exception")
+    return ["EXCEPTION", "Review the exception raised during the pytest test call."];
   if (run.outcome !== "infrastructure_failure") return;
   const log = run.stderr + "\n" + run.stdout;
   if (

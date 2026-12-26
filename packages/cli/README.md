@@ -19,6 +19,7 @@ reuse an unrelated active Python environment. Set `PATCHPROOF_PYTHON` when you n
 system interpreter.
 
 - [Interactive demo](https://jayadityavetsa.github.io/PatchProof/patchproof-demo.html)
+- [Replay a real pycountry fix with expected pytest exceptions](https://jayadityavetsa.github.io/PatchProof/benchmarks/pycountry.html)
 - [Documentation](https://jayadityavetsa.github.io/PatchProof/)
 - [Source and GitHub Action](https://github.com/JayadityaVetsa/PatchProof)
 - [Security model](https://jayadityavetsa.github.io/PatchProof/security/)

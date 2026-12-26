@@ -1,5 +1,7 @@
 # Benchmarks
 
+[Why a missing letter matters in pycountry](./pycountry.md) shows how two expected exceptions earn proof while a separate guard passes on both revisions.
+
 [30 more upstream replays](./community.md) · [IceCream timer case study](./timer.md) · [Submit a case](https://github.com/JayadityaVetsa/PatchProof/blob/main/benchmarks/community/README.md)
 
 ## Earlier replays

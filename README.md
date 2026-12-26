@@ -62,9 +62,11 @@ The second test still protects useful behavior. Only the first demonstrates the 
 
 ## How to read a result
 
+[Replay the pycountry case study](docs/benchmarks/pycountry.md). See why two misspelled country names prove a fix and a passing guard test changes the combined verdict.
+
 | Result          | What to check next                                                   |
 | --------------- | -------------------------------------------------------------------- |
-| `proven`        | Review the base assertion. Does it describe the intended bug?        |
+| `proven`        | Does the base assertion or expected exception match the bug?         |
 | `not_proven`    | Look for a pass on both revisions or a mismatched expected failure.  |
 | `still_failing` | Compare assertion failures on both sides.                            |
 | `inconclusive`  | Check skipped cases, imports, selection, timeouts and runner output. |
@@ -72,6 +74,8 @@ The second test still protects useful behavior. Only the first demonstrates the 
 | `regression`    | Investigate the newly failing suite even if a target was proven.     |
 
 Built-in runners verify execution before awarding proof. File-level results cover a whole file. Custom commands are trusted and can weaken attribution. A proof covers only the named targets and revisions. [Evidence rules](docs/selection/index.md) · [CLI reference](docs/cli/index.md)
+
+If a pytest regression raises an exception before reaching the assertion, [configure its expected type and message](docs/configuration/index.md#expected-pytest-exceptions) for each failing case. Unconfigured exceptions remain inconclusive.
 
 ## Contribute
 

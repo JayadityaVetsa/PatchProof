@@ -34,7 +34,7 @@ import {
   transplantFiles,
 } from "@patchproof/git";
 import { selectTests } from "./selection.js";
-import { verifyTargets } from "./outcome.js";
+import { groupFailureRules, verifyTargets, matchPytestExceptions } from "./outcome.js";
 import { runCommand, normalizeGeneric } from "@patchproof/process";
 import {
   aggregateStatus,
@@ -286,13 +286,11 @@ export async function prepareRun(options: EngineOptions): Promise<PreparedRun> {
         options.signal?.throwIfAborted();
         const expectedFailures = options.config.tests.expectedFailures ?? {};
         const expectedFailureIds = Object.keys(expectedFailures);
-        const discoveredIds = new Set(eligible.map((test) => test.id));
-        const undiscoveredRules = expectedFailureIds.filter((id) => !discoveredIds.has(id));
-        if (undiscoveredRules.length) {
-          throw new Error(
-            `Expected-failure rules reference undiscovered tests: ${undiscoveredRules.join(", ")}`,
-          );
-        }
+        const groupedRules = groupFailureRules(
+          eligible,
+          expectedFailures,
+          selected.adapter.name === "python" && !options.config.execution.targetedTest,
+        );
         if (expectedFailureIds.length && !selected.adapter.extractFailureReason) {
           throw new Error(`The ${selected.adapter.name} adapter cannot extract failure reasons.`);
         }
@@ -434,7 +432,7 @@ export async function prepareRun(options: EngineOptions): Promise<PreparedRun> {
               baseContext,
               headContext,
               options.config.execution.timeoutSeconds * 1000,
-              expectedFailures[test.id],
+              groupedRules.get(test.id),
               expectedFailureIds.length > 0,
               options.signal,
             ),
@@ -514,7 +512,7 @@ async function evaluateTest(
   baseContext: WorktreeContext,
   headContext: WorktreeContext,
   timeoutMs: number,
-  expectedFailure: ExpectedFailureRule | undefined,
+  rules: ReadonlyMap<string, ExpectedFailureRule> | undefined,
   reasonChecksEnabled: boolean,
   signal?: AbortSignal,
 ): Promise<TestEvidence> {
@@ -530,9 +528,21 @@ async function evaluateTest(
     let status = classifyTest(base.outcome, head.outcome);
     const reasonDiagnostics: Diagnostic[] = [];
     const problem = verifyTargets(base, head, test, baseContext);
+    const expectedFailure = rules?.get(test.id);
     if (problem) {
       status = "inconclusive";
       reasonDiagnostics.push(problem);
+    } else if (base.outcome === "test_exception" && head.outcome === "pass") {
+      const match = matchPytestExceptions(base, rules);
+      status = match.status;
+      reasonDiagnostics.push(match.diagnostic);
+    } else if (rules && !expectedFailure && status === "proven") {
+      status = "not_proven";
+      reasonDiagnostics.push({
+        code: "PP_REASON_MISMATCH",
+        severity: "warning",
+        summary: "Expected pytest parameter exceptions, but the base failed an assertion.",
+      });
     } else if (expectedFailure && base.outcome === "assertion_failure" && head.outcome === "pass") {
       const observed = adapter.extractFailureReason?.(base, test) ?? { status: "unavailable" };
       const reason = classifyExpectedFailure(base.outcome, head.outcome, expectedFailure, observed);

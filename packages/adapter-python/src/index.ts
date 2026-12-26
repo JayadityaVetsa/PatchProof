@@ -1,5 +1,5 @@
 import { pythonOutcome, probe } from "./results.js";
-export { pytestNames } from "./results.js";
+export { pytestNames, pytestExceptions } from "./results.js";
 import { execFile } from "node:child_process";
 import { readFile, readdir } from "node:fs/promises";
 import process from "node:process";
