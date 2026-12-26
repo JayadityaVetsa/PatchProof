@@ -32,6 +32,7 @@ interface CompareOptions {
   format?: ConfigOverrides["format"];
   output?: string;
   allowDirty?: boolean;
+  test?: string[];
 }
 
 interface CheckOptions extends CompareOptions {
@@ -57,6 +58,11 @@ function duration(value: string): number {
 
 function comparison(command: Command): Command {
   return command
+    .option(
+      "--test <selector>",
+      "select a project-relative file, glob or file::case instead of changed tests (repeatable)",
+      (value: string, previous: string[] = []) => [...previous, value],
+    )
     .option("--base <ref>", "base Git revision")
     .option("--head <ref>", "head Git revision")
     .option("--config <path>", "configuration file")
@@ -142,6 +148,7 @@ async function check(raw: CheckOptions): Promise<number> {
       repositoryRoot,
       config,
       allowDirty: Boolean(raw.allowDirty),
+      selectors: raw.test,
       consent,
       signal: abort.signal,
       onProgress: raw.quiet
@@ -241,7 +248,7 @@ jobs:
         with:
           fetch-depth: 0
           persist-credentials: false
-      - uses: JayadityaVetsa/PatchProof@147c224bea30835d8c57493e4f5bff906f3e77a4 # 0.1.2
+      - uses: JayadityaVetsa/PatchProof@d24fa8bfc8312a9043e1e3103fc59beb919b90d9 # 0.1.3
         with:
           fail-on: regression,still_failing
 `,
@@ -257,7 +264,7 @@ jobs:
     });
 
   comparison(program.command("inspect"))
-    .description("Show selected changed tests without executing repository code.")
+    .description("Show selected tests without executing repository code.")
     .action(async (raw: CompareOptions) => {
       const repositoryRoot = await findRepositoryRoot(process.cwd());
       const { config } = await loadConfig(repositoryRoot, raw.config, revisions(raw));
@@ -265,6 +272,7 @@ jobs:
         repositoryRoot,
         config,
         allowDirty: Boolean(raw.allowDirty),
+        selectors: raw.test,
       });
       const output = renderInspection(inspection, raw.format ?? "text");
       if (raw.output) await writeFile(raw.output, output, "utf8");
@@ -272,7 +280,7 @@ jobs:
     });
 
   comparison(program.command("check"))
-    .description("Evaluate changed tests against base and head revisions.")
+    .description("Evaluate selected tests against base and head revisions.")
     .option("--test-command <command>", "trusted targeted test shell command")
     .option("--suite-command <command>", "trusted suite shell command")
     .option("--setup-command <command>", "trusted setup shell command")

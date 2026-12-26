@@ -50,6 +50,11 @@ function readInputs() {
     upload,
     base,
     head,
+    selectors: core
+      .getInput("tests")
+      .split(/\r?\n/)
+      .map((value) => value.trim())
+      .filter(Boolean),
     configPath: core.getInput("config") || undefined,
     useMergeBase: context.eventName === "pull_request" && !explicitBase,
   } as const;
@@ -78,6 +83,7 @@ export async function runAction(): Promise<void> {
       repositoryRoot,
       config,
       allowDirty: false,
+      selectors: inputs.selectors,
       consent: "ci",
       onProgress: (message) =>
         core.info(

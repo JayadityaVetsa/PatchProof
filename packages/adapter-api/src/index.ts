@@ -59,7 +59,7 @@ export interface DiscoveredTest {
   /** Literal declaration names, before any framework-specific joining or formatting. */
   readonly nameParts?: readonly string[];
   readonly parameterized?: boolean;
-  readonly changeKind: "added" | "modified" | "deleted";
+  readonly changeKind: "unchanged" | "added" | "modified" | "deleted";
   readonly granularity: "case" | "file";
   readonly line?: number;
   readonly sourceRange?: SourceRange;

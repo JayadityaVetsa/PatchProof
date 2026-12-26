@@ -33,6 +33,21 @@ Important options:
 
 Run `patchproof --help` and `patchproof check --help` for the version-matched interface.
 
+## Select tests explicitly
+
+When a shared helper changes, the tests that use it may have no changed lines. From v0.1.3, repeat `--test` on `inspect` or `check` to **replace** automatic selection for this comparison. Start with a preview.
+
+```sh
+patchproof inspect --base origin/main --test "tests/**/test_*.py"
+patchproof check --base origin/main --test tests/test_orders.py::test_total
+patchproof inspect --test "src/cart.test.ts::cart > tax" --test src/fees.test.ts
+```
+
+- Use forward slashes relative to the detected or configured project root. Quote globs so PatchProof expands them against regular files committed on head. Use `*`, `?` or `**`. Existing test include and exclude rules still apply.
+- A file selects its cases, including unchanged ones. Overlapping selectors run once. For one case, copy its exact ID from the file preview. A case ID requires a literal file path. Missing or ambiguous targets and case selections that require a whole-file fallback stop planning before setup.
+- Only the targeted replay narrows. Both clean suites still run. Keep the default check as well if other changed tests need verification. Expected-failure rules must refer to selected tests.
+- PatchProof does not infer which tests import a helper. If the **new** helper is test infrastructure needed on base, include its path in `tests.support`. This copies it to base after the clean suites. If the helper itself is what you want to compare, keep it out of support so each revision uses its own version.
+
 ## Offline reports
 
 Run `patchproof demo --output example.html` outside your Git checkout to explore sample results. On a clean feature branch, use the following commands to view real evidence.
