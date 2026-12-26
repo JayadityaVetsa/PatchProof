@@ -75,6 +75,10 @@ describe("CLI contract", () => {
     expect(
       await runCli([
         "inspect",
+        "--test",
+        "tests/a.test.js",
+        "--test",
+        "tests/b.test.js::tax",
         "--base",
         "main",
         "--head",
@@ -89,6 +93,7 @@ describe("CLI contract", () => {
     expect(inspectRun).toHaveBeenCalledWith(
       expect.objectContaining({
         allowDirty: true,
+        selectors: ["tests/a.test.js", "tests/b.test.js::tax"],
         config: expect.objectContaining({ base: "main", head: "feature" }),
       }),
     );
@@ -106,12 +111,22 @@ describe("CLI contract", () => {
       preview: {} as never,
       execute: vi.fn().mockResolvedValue({ aggregate }),
     });
-    expect(await runCli(["check", "--yes", "--timeout", "1200ms", "--format", "json"])).toBe(
-      expected,
-    );
+    expect(
+      await runCli([
+        "check",
+        "--test",
+        "a.test.ts",
+        "--yes",
+        "--timeout",
+        "1200ms",
+        "--format",
+        "json",
+      ]),
+    ).toBe(expected);
     expect(prepareRun).toHaveBeenCalledWith(
       expect.objectContaining({
         consent: "flag",
+        selectors: ["a.test.ts"],
         config: expect.objectContaining({
           execution: expect.objectContaining({ timeoutSeconds: 2 }),
         }),

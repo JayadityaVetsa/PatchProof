@@ -33,7 +33,8 @@ import {
   snapshotAtRevision,
   transplantFiles,
 } from "@patchproof/git";
-import { planTargets, verifyTargets } from "./outcome.js";
+import { selectTests } from "./selection.js";
+import { verifyTargets } from "./outcome.js";
 import { runCommand, normalizeGeneric } from "@patchproof/process";
 import {
   aggregateStatus,
@@ -55,6 +56,7 @@ export interface EngineOptions {
   readonly repositoryRoot: string;
   readonly config: PatchProofConfig;
   readonly allowDirty: boolean;
+  readonly selectors?: readonly string[] | undefined;
   readonly consent: "interactive" | "flag" | "configuration" | "ci";
   readonly signal?: AbortSignal | undefined;
   readonly onProgress?: ((message: string) => void) | undefined;
@@ -410,7 +412,7 @@ export async function prepareRun(options: EngineOptions): Promise<PreparedRun> {
           "**/*_test.py",
         ];
         if (transplant.length) {
-          options.onProgress?.("Transplanting changed tests onto base");
+          options.onProgress?.("Transplanting selected tests onto base");
           await transplantFiles(
             root,
             headSha,
@@ -464,7 +466,9 @@ export async function prepareRun(options: EngineOptions): Promise<PreparedRun> {
           aggregate,
           diagnostics: globalDiagnostics,
           limitations: [
-            "PatchProof selects changed tests; it does not infer the production bug or prove the entire patch.",
+            options.selectors?.length
+              ? "Explicit selection replaces changed-test discovery. Unselected tests are outside this proof."
+              : "PatchProof selects changed tests; it does not infer the production bug or prove the entire patch.",
             "Proof applies only to the reported tests and revisions.",
             "Commands run on the host with the current user's permissions.",
             ...(dirty && options.allowDirty
@@ -605,6 +609,7 @@ export interface InspectOptions {
   readonly repositoryRoot: string;
   readonly config: PatchProofConfig;
   readonly allowDirty: boolean;
+  readonly selectors?: readonly string[] | undefined;
 }
 
 async function analyze(options: InspectOptions, checking: boolean) {
@@ -643,7 +648,7 @@ async function analyze(options: InspectOptions, checking: boolean) {
   if (diagnostics.some((item) => item.severity === "error")) {
     throw new Error(diagnostics.map((item) => item.summary).join(" "));
   }
-  const tests = planTargets(await selected.adapter.discoverTests(context, diff), context);
+  const tests = await selectTests(selected.adapter, context, diff, options.selectors);
   const eligible = tests.filter((test) => test.changeKind !== "deleted");
   const support = await selected.adapter.supportFiles(context, diff);
   const previewCommands = async (role: "base" | "head"): Promise<InspectionCommands> => {
@@ -718,7 +723,9 @@ export async function inspectRun(options: InspectOptions): Promise<InspectionRes
       commands,
       diagnostics,
       limitations: [
-        "Inspection identifies changed tests; it does not infer the production bug or execute repository code.",
+        options.selectors?.length
+          ? "Inspection lists explicitly selected tests without executing repository code."
+          : "Inspection identifies changed tests; it does not infer the production bug or execute repository code.",
         "Dynamic test definitions may require visible file-level fallback.",
       ],
     },

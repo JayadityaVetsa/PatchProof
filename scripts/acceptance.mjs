@@ -57,6 +57,7 @@ await temporaryDirectory("patchproof-cli-acceptance-", async (root) => {
       '  include: ["**/*.test.js"]',
     ].join("\n"),
   );
+  await writeFile(join(root, "tests", "unchanged.test.js"), "test('existing', () => {});\n");
   await exec("git", ["add", "."], { cwd: root });
   await exec("git", ["commit", "-m", "base"], { cwd: root });
   const base = (
@@ -92,6 +93,31 @@ await temporaryDirectory("patchproof-cli-acceptance-", async (root) => {
   const report = JSON.parse(stdout);
   if (report.aggregate !== "proven" || report.tests?.[0]?.status !== "proven") {
     throw new Error(`Acceptance proof failed.\n${stdout}\n${stderr}`);
+  }
+
+  // The same unchanged test is opted into both inspect and replay. The
+  // changed regression file must not be added to this targeted comparison.
+  const explicit = [
+    "--base",
+    base,
+    "--head",
+    head,
+    "--test",
+    "tests/unchanged*.js",
+    "--format",
+    "json",
+  ];
+  for (const command of ["inspect", "check"]) {
+    const args = command === "check" ? ["--yes", "--quiet"] : [];
+    const result = JSON.parse(
+      (await runCli([command, ...explicit, ...args], { cwd: root, encoding: "utf8" })).stdout,
+    );
+    assert.deepEqual(
+      result.tests.map((test) => test.id),
+      ["tests/unchanged.test.js"],
+    );
+    if (command === "inspect") assert.equal(result.tests[0].changeKind, "unchanged");
+    else assert.equal(result.aggregate, "proven");
   }
 
   // Keep reports and the simulated runner state outside the comparison repository.

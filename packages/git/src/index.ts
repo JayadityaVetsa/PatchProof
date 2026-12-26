@@ -317,3 +317,33 @@ export async function snapshotAtRevision(root: string, sha: string): Promise<Rep
     },
   };
 }
+
+/** Match only regular, tracked files under the selected project on head. */
+export function matchSnapshotFiles(
+  snapshot: RepositorySnapshot,
+  projectRoot: string,
+  pattern: string,
+  exact: boolean,
+): Set<string> {
+  safeRepositoryPath(pattern);
+  const prefix = projectRoot === "." ? "" : projectRoot + "/";
+  const literal = prefix + pattern;
+  if (snapshot.files.has(literal)) return new Set([literal]);
+  if (exact) return new Set();
+  const matches = new Set<string>();
+  for (const file of snapshot.files) {
+    if (
+      file.startsWith(prefix) &&
+      minimatch(file.slice(prefix.length), pattern, {
+        dot: true,
+        nonegate: true,
+        nocomment: true,
+        nobrace: true,
+        noext: true,
+      })
+    ) {
+      matches.add(file);
+    }
+  }
+  return matches;
+}

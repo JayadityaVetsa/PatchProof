@@ -14,6 +14,9 @@ inputs:
   adapter:
     description: javascript or python
     required: false
+  tests:
+    description: Explicit project-relative files, globs or file::case IDs, one per line, replacing changed-test discovery
+    required: false
   upload-report:
     description: Upload the JSON evidence artifact
     required: false

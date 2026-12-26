@@ -82,7 +82,11 @@ describe("GitHub Action", () => {
   });
 
   it("uses the common ancestor with the PR head and writes counts and an isolated report", async () => {
+    fixture.inputs.tests = "tests/test_a.py\r\n tests/test_b.py::test_fee \n";
     await runAction();
+    expect(fixture.prepare).toHaveBeenCalledWith(
+      expect.objectContaining({ selectors: ["tests/test_a.py", "tests/test_b.py::test_fee"] }),
+    );
     expect(fixture.resolveBase).toHaveBeenCalledWith("/repo", "base", "feature");
     expect(fixture.loadConfig).toHaveBeenCalledWith(
       "/repo",

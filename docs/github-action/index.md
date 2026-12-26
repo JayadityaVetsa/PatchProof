@@ -45,3 +45,15 @@ PatchProof worktrees isolate Git state, not operating-system privileges.
 By default, the Action finds the unique common ancestor of the pull request base and head. This keeps later commits on the base branch out of the comparison. Explicit `base` inputs must be ancestors of head. Fetch full history and pin both inputs if Git cannot choose a unique ancestor.
 
 The Action rejects `pull_request_target` and validates adapter and failure-policy inputs before execution. The `report-path` output points to a unique temporary JSON file on the runner. Download an uploaded artifact to use the offline viewer.
+
+## Select unchanged tests
+
+An Action revision built from v0.1.3 or newer accepts a multiline `tests` input. The older pinned example above uses automatic discovery. To check a shared helper with a newer revision, add the following under `with`:
+
+```yaml
+tests: |
+  tests/test_orders.py::test_total
+  tests/shipping/**/test_*.py
+```
+
+This replaces automatic selection for that step. Keep a separate default step if needed. See [explicit selection](../cli/index.md#select-tests-explicitly).

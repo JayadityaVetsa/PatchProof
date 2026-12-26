@@ -1,5 +1,10 @@
 # Changelog
 
+## [0.1.3] - Unreleased
+
+- Select unchanged tests by project-relative file, glob or exact case ID with repeatable `--test` options and the Action’s multiline `tests` input.
+- Upgrade the build tooling and use the named spawn export from cross-spawn 8.
+
 ## [0.1.2] - 2026-12-24
 
 - Keep pytest temporary projects outside both checkouts so nested test runs do not inherit the parent project's pytest configuration.
