@@ -62,6 +62,8 @@ The second test still protects useful behavior. Only the first demonstrates the 
 
 ## How to read a result
 
+[Replay the pycountry case study](docs/benchmarks/pycountry.md). See why two misspelled country names prove a fix and a passing guard test changes the combined verdict.
+
 | Result          | What to check next                                                   |
 | --------------- | -------------------------------------------------------------------- |
 | `proven`        | Does the base assertion or expected exception match the bug?         |

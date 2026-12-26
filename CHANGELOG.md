@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.1.4] - 2026-12-26
+
+- Verify expected pytest call exceptions against the exact node ID, exception type and message. Unconfigured exceptions stay inconclusive.
+- Distinguish `test_exception` from infrastructure failures in reports. Update older report readers before opening new reports.
+- Pin generated workflows to the updated Action and add a [reproducible pycountry case study](docs/benchmarks/pycountry.md).
+
 ## [0.1.3] - 2026-12-26
 
 - Select unchanged tests by project-relative file, glob or exact case ID with repeatable `--test` options and the Action’s multiline `tests` input.

@@ -102,6 +102,7 @@ export default defineConfig({
           { text: "Benchmarks", link: "/benchmarks/" },
           { text: "30 upstream replays", link: "/benchmarks/community" },
           { text: "Timer case study", link: "/benchmarks/timer" },
+          { text: "pycountry case study", link: "/benchmarks/pycountry" },
           { text: "Compared with adjacent tools", link: "/comparisons/" },
           { text: "Roadmap", link: "/roadmap/" },
           { text: "FAQ", link: "/faq/" },
