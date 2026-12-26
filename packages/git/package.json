@@ -11,6 +11,6 @@
   },
   "dependencies": {
     "@patchproof/adapter-api": "workspace:*",
-    "minimatch": "^11.0.13"
+    "minimatch": "^11.0.22"
   }
 }
