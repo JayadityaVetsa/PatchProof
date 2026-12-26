@@ -23,7 +23,7 @@ In [Flask’s IPv6 fix](https://github.com/pallets/flask/commit/7203feabf723edae
 
 ## Reproduce the timer check
 
-From a PatchProof checkout with Git, Node 22.13+ or 24, Corepack and Python 3.12, inspect the test selection first.
+From a PatchProof checkout with Git, Node 22.18+ or 24.11+, Corepack and Python 3.12, inspect the test selection first.
 
 ```sh
 corepack pnpm install --frozen-lockfile
