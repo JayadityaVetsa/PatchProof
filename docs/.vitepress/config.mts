@@ -11,6 +11,7 @@ export default defineConfig({
   lastUpdated: true,
   sitemap: { hostname: "https://jayadityavetsa.github.io/PatchProof/" },
   head: [
+    ["link", { rel: "icon", type: "image/png", href: "/PatchProof/patchproof.png" }],
     ["link", { rel: "canonical", href: "https://jayadityavetsa.github.io/PatchProof/" }],
     ["meta", { property: "og:title", content: "PatchProof" }],
     ["meta", { property: "og:description", content: description }],
@@ -55,18 +56,13 @@ export default defineConfig({
     ],
   ],
   themeConfig: {
+    logo: "/patchproof.png",
     search: { provider: "local" },
     nav: [
-      { text: "Demo", link: "/patchproof-demo.html", target: "_blank" },
       { text: "Guide", link: "/getting-started/" },
       { text: "Reference", link: "/cli/" },
       { text: "Benchmarks", link: "/benchmarks/" },
-      {
-        text: "Contribute",
-        link: "https://github.com/JayadityaVetsa/PatchProof/blob/main/CONTRIBUTING.md",
-      },
-      { text: "npm", link: "https://www.npmjs.com/package/@jayadityavetsa/patchproof" },
-      { text: "GitHub", link: "https://github.com/JayadityaVetsa/PatchProof" },
+      { text: "Demo", link: "/patchproof-demo.html", target: "_blank" },
     ],
     sidebar: [
       {
@@ -114,7 +110,8 @@ export default defineConfig({
     ],
     socialLinks: [{ icon: "github", link: "https://github.com/JayadityaVetsa/PatchProof" }],
     footer: {
-      message: "Deterministic regression-test evidence. No telemetry or required AI.",
+      message:
+        '<a href="https://www.npmjs.com/package/@jayadityavetsa/patchproof">npm</a> · <a href="https://github.com/JayadityaVetsa/PatchProof/blob/main/CONTRIBUTING.md">Contribute</a>',
       copyright: "Apache-2.0",
     },
   },
