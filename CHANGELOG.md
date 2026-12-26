@@ -1,6 +1,6 @@
 # Changelog
 
-## [0.1.3] - Unreleased
+## [0.1.3] - 2026-12-26
 
 - Select unchanged tests by project-relative file, glob or exact case ID with repeatable `--test` options and the Action’s multiline `tests` input.
 - Upgrade the build tooling and use the named spawn export from cross-spawn 8.
