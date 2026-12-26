@@ -19,7 +19,7 @@ jobs:
         with:
           fetch-depth: 0
           persist-credentials: false
-      - uses: JayadityaVetsa/PatchProof@147c224bea30835d8c57493e4f5bff906f3e77a4 # 0.1.2
+      - uses: JayadityaVetsa/PatchProof@d24fa8bfc8312a9043e1e3103fc59beb919b90d9 # 0.1.3
         with:
           fail-on: regression,still_failing
 ```
@@ -28,7 +28,7 @@ The Action reads trusted base/head SHAs from the `pull_request` payload, writes 
 
 ## Upgrading from 0.1.1
 
-Update the PatchProof step to the commit shown above. The installer leaves existing workflows untouched. Version 0.1.2 isolates nested pytest projects and adds hints for inconclusive tests and suites.
+Update the PatchProof step to the commit shown above. The installer leaves existing workflows untouched. Version 0.1.3 adds explicit test selection for unchanged test files.
 
 ## Fork safety
 
@@ -48,7 +48,7 @@ The Action rejects `pull_request_target` and validates adapter and failure-polic
 
 ## Select unchanged tests
 
-An Action revision built from v0.1.3 or newer accepts a multiline `tests` input. The older pinned example above uses automatic discovery. To check a shared helper with a newer revision, add the following under `with`:
+An Action revision built from v0.1.3 or newer accepts a multiline `tests` input. The example above uses automatic discovery by default. To check a shared helper with this revision, add the following under `with`:
 
 ```yaml
 tests: |

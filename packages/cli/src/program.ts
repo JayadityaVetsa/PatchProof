@@ -248,7 +248,7 @@ jobs:
         with:
           fetch-depth: 0
           persist-credentials: false
-      - uses: JayadityaVetsa/PatchProof@147c224bea30835d8c57493e4f5bff906f3e77a4 # 0.1.2
+      - uses: JayadityaVetsa/PatchProof@d24fa8bfc8312a9043e1e3103fc59beb919b90d9 # 0.1.3
         with:
           fail-on: regression,still_failing
 `,
