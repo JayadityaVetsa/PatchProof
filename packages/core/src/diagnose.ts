@@ -19,10 +19,32 @@ function explain(run: Run): [string, string] | undefined {
       "TRUNCATED",
       "Reduce runner verbosity so the complete evidence fits in the output limit.",
     ];
+  const log = run.stderr + "\n" + run.stdout;
+  if (run.outcome === "test_exception" || run.outcome === "infrastructure_failure") {
+    if (/data files are not available|SuiteNotFound|Cannot find the referencing suite/i.test(log))
+      return [
+        "TEST_DATA",
+        "Check upstream build steps and pinned test data or submodules. Prepare the same data in both worktrees.",
+      ];
+    if (/FailedHealthCheck|hypothesis[.]errors[.]Unsatisfiable/.test(log))
+      return [
+        "PROPERTY_TEST",
+        "Compare the Python and Hypothesis versions with the project's lockfile. Keep health checks enabled.",
+      ];
+    if (/['"]yield['"] keyword is allowed in fixtures|yield tests were removed/i.test(log))
+      return [
+        "GENERATOR",
+        "The runner cannot collect legacy generator tests. Use a compatible suite command and verify the generated cases actually ran.",
+      ];
+    if (/_queue[.]Empty|queue[.]Empty/.test(log))
+      return [
+        "EVENT_TIMEOUT",
+        "A queue wait expired. Reproduce on an idle runner and check event delivery before attributing this to the patch.",
+      ];
+  }
   if (run.outcome === "test_exception")
     return ["EXCEPTION", "Review the exception raised during the pytest test call."];
   if (run.outcome !== "infrastructure_failure") return;
-  const log = run.stderr + "\n" + run.stdout;
   if (
     /ModuleNotFoundError|ImportError:|Cannot find (?:module|package)|ERR_MODULE_NOT_FOUND/i.test(
       log,

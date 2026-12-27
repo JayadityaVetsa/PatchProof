@@ -52,8 +52,16 @@ const config = z
                 source: z.string().optional(),
                 jsonschemaReplay: z
                   .object({
-                    validator: z.enum(["Draft7Validator", "Draft202012Validator"]),
+                    validator: z.enum([
+                      "Draft3Validator",
+                      "Draft4Validator",
+                      "Draft6Validator",
+                      "Draft7Validator",
+                      "Draft201909Validator",
+                      "Draft202012Validator",
+                    ]),
                     keyword: z.string(),
+                    expectedMessage: z.string().optional(),
                     schema: z.string(),
                     instance: z.string(),
                     validInstance: z.string(),

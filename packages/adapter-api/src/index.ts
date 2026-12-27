@@ -156,6 +156,7 @@ export interface ExpectedFailureRule {
         readonly instance: string;
         readonly validInstance: string;
         readonly keyword: string;
+        readonly expectedMessage?: string | undefined;
       }
     | undefined;
   readonly type: string;

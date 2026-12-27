@@ -48,6 +48,7 @@ const expectedFailureSchema = z
         instance: reasonTextSchema,
         validInstance: reasonTextSchema,
         keyword: reasonTextSchema,
+        expectedMessage: reasonTextSchema.optional(),
       })
       .strict()
       .optional(),

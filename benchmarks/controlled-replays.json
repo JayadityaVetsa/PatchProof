@@ -49,7 +49,8 @@
         "keyword": "additionalItems",
         "schema": "{'items': [{}], 'additionalItems': False}",
         "instance": "['foo', 'bar', 37]",
-        "validInstance": "['foo']"
+        "validInstance": "['foo']",
+        "expectedMessage": "Additional items are not allowed ('bar', 37 were unexpected)"
       }
     },
     "jsonschema/tests/test_validators.py::TestValidationErrorMessages::test_heterogeneous_unevaluatedItems_prefixItems": {
@@ -61,7 +62,8 @@
         "keyword": "unevaluatedItems",
         "schema": "{'prefixItems': [{}], 'unevaluatedItems': False}",
         "instance": "['foo', 'bar', 37]",
-        "validInstance": "['foo']"
+        "validInstance": "['foo']",
+        "expectedMessage": "Unevaluated items are not allowed ('bar', 37 were unexpected)"
       }
     },
     "jsonschema/tests/test_validators.py::TestValidationErrorMessages::test_heterogeneous_properties_additionalProperties": {
@@ -73,7 +75,8 @@
         "keyword": "additionalProperties",
         "schema": "{'properties': {'foo': {}}, 'additionalProperties': False}",
         "instance": "{'foo': {}, 'a': 'baz', 37: 12}",
-        "validInstance": "{'foo': {}}"
+        "validInstance": "{'foo': {}}",
+        "expectedMessage": "Additional properties are not allowed (37, 'a' were unexpected)"
       }
     },
     "jsonschema/tests/test_validators.py::TestValidationErrorMessages::test_heterogeneous_properties_unevaluatedProperties": {
@@ -85,7 +88,8 @@
         "keyword": "unevaluatedProperties",
         "schema": "{'properties': {'foo': {}}, 'unevaluatedProperties': False}",
         "instance": "{'foo': {}, 'a': 'baz', 37: 12}",
-        "validInstance": "{'foo': {}}"
+        "validInstance": "{'foo': {}}",
+        "expectedMessage": "Unevaluated properties are not allowed (37, 'a' were unexpected)"
       }
     }
   },

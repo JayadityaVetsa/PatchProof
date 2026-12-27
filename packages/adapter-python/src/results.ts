@@ -47,7 +47,8 @@ def check_replay(item, call, rule, yields, origins):
     if list(cls(schema).iter_errors(valid)):
         return False
     def expected(err):
-        return isinstance(err, exceptions.ValidationError) and err.validator == r['keyword']
+        return (isinstance(err, exceptions.ValidationError) and err.validator == r['keyword']
+                and ('expectedMessage' not in r or err.message == r['expectedMessage']))
     def origin(frame):
         return (frame.f_globals.get('__name__') == 'jsonschema._utils'
                 and frame.f_code.co_name == 'extras_msg')
@@ -274,6 +275,13 @@ export function pythonOutcome(
   if (
     /\b[1-9]\d* (?:skipped|xfailed)\b/i.test(text) &&
     (phase === "test" || !/\b[1-9]\d* (?:passed|failed)\b/.test(text))
+  )
+    return invalid;
+  // A single assertion must not disguise unrelated errors elsewhere in a text suite.
+  if (
+    phase === "suite" &&
+    result.exitCode === 1 &&
+    /^E\s+(?!AssertionError:)[\w.]+(?:Error|Exception|FailedHealthCheck):/m.test(text)
   )
     return invalid;
   if (result.exitCode === 0) return "pass";

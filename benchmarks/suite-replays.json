@@ -9,7 +9,8 @@
         "keyword": "additionalItems",
         "schema": "{'items': [{}], 'additionalItems': False}",
         "instance": "['foo', 'bar', 37]",
-        "validInstance": "['foo']"
+        "validInstance": "['foo']",
+        "expectedMessage": "Additional items are not allowed ('bar', 37 were unexpected)"
       }
     },
     "jsonschema/tests/test_jsonschema_test_suite.py::TestDraft4::test_additionalItems_additionalItems_with_heterogeneous_array_heterogeneous_invalid_instance": {
@@ -21,7 +22,8 @@
         "keyword": "additionalItems",
         "schema": "{'items': [{}], 'additionalItems': False}",
         "instance": "['foo', 'bar', 37]",
-        "validInstance": "['foo']"
+        "validInstance": "['foo']",
+        "expectedMessage": "Additional items are not allowed ('bar', 37 were unexpected)"
       }
     },
     "jsonschema/tests/test_jsonschema_test_suite.py::TestDraft6::test_additionalItems_additionalItems_with_heterogeneous_array_heterogeneous_invalid_instance": {
@@ -33,7 +35,8 @@
         "keyword": "additionalItems",
         "schema": "{'items': [{}], 'additionalItems': False}",
         "instance": "['foo', 'bar', 37]",
-        "validInstance": "['foo']"
+        "validInstance": "['foo']",
+        "expectedMessage": "Additional items are not allowed ('bar', 37 were unexpected)"
       }
     },
     "jsonschema/tests/test_jsonschema_test_suite.py::TestDraft7::test_additionalItems_additionalItems_with_heterogeneous_array_heterogeneous_invalid_instance": {
@@ -45,7 +48,8 @@
         "keyword": "additionalItems",
         "schema": "{'items': [{}], 'additionalItems': False}",
         "instance": "['foo', 'bar', 37]",
-        "validInstance": "['foo']"
+        "validInstance": "['foo']",
+        "expectedMessage": "Additional items are not allowed ('bar', 37 were unexpected)"
       }
     },
     "jsonschema/tests/test_jsonschema_test_suite.py::TestDraft201909::test_additionalItems_additionalItems_with_heterogeneous_array_heterogeneous_invalid_instance": {
@@ -57,7 +61,8 @@
         "keyword": "additionalItems",
         "schema": "{'$schema': 'https://json-schema.org/draft/2019-09/schema', 'items': [{}], 'additionalItems': False}",
         "instance": "['foo', 'bar', 37]",
-        "validInstance": "['foo']"
+        "validInstance": "['foo']",
+        "expectedMessage": "Additional items are not allowed ('bar', 37 were unexpected)"
       }
     }
   }
