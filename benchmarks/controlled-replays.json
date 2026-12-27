@@ -88,5 +88,65 @@
         "validInstance": "{'foo': {}}"
       }
     }
+  },
+  "referencing-1357a73": {
+    "referencing/tests/test_core.py::TestResource::test_root_pointer": {
+      "type": "referencing.exceptions.PointerToNowhere",
+      "message": "'' does not exist within {'foo': 'baz'}",
+      "source": "referencing/_core.py:271"
+    }
+  },
+  "jmespath-py-4a521f8": {
+    "tests/test_custom_functions.py::TestCustomFunctions::test_null_to_nonetype": {
+      "type": "jmespath.exceptions.JMESPathTypeError",
+      "message": "In function length0(), invalid type for value: None, expected one of: ['string', 'array', 'object', 'null'], received: \"null\"",
+      "source": "jmespath/functions.py:111"
+    }
+  },
+  "cattrs-354a141": {
+    "tests/preconf/test_msgspec_cpython.py::test_deque_roundtrip[values0-deque1]": {
+      "type": "TypeError",
+      "message": "Encoding objects of type collections.deque is unsupported",
+      "source": "src/cattrs/preconf/msgspec.py:54"
+    },
+    "tests/preconf/test_msgspec_cpython.py::test_deque_roundtrip[values0-Deque1]": {
+      "type": "TypeError",
+      "message": "Encoding objects of type collections.deque is unsupported",
+      "source": "src/cattrs/preconf/msgspec.py:54"
+    },
+    "tests/preconf/test_msgspec_cpython.py::test_deque_roundtrip[values1-deque1]": {
+      "type": "TypeError",
+      "message": "Encoding objects of type collections.deque is unsupported",
+      "source": "src/cattrs/preconf/msgspec.py:54"
+    },
+    "tests/preconf/test_msgspec_cpython.py::test_deque_roundtrip[values1-Deque1]": {
+      "type": "TypeError",
+      "message": "Encoding objects of type collections.deque is unsupported",
+      "source": "src/cattrs/preconf/msgspec.py:54"
+    },
+    "tests/preconf/test_msgspec_cpython.py::test_deque_field_roundtrip[define]": {
+      "type": "TypeError",
+      "message": "Encoding objects of type collections.deque is unsupported",
+      "source": "src/cattrs/converters.py:360"
+    },
+    "tests/preconf/test_msgspec_cpython.py::test_deque_field_roundtrip[dataclass]": {
+      "type": "TypeError",
+      "message": "Encoding objects of type collections.deque is unsupported",
+      "source": "src/cattrs/converters.py:360"
+    }
+  },
+  "filelock-5249496": {
+    "tests/soft/read_write/test_lock_singleton.py::test_singleton_reuses_matching_or_omitted_intervals": {
+      "type": "ValueError",
+      "message": "stale_threshold must exceed heartbeat_interval (30.0) and be finite, got 20.0",
+      "source": "src/filelock/_soft/_read_write/_heartbeat.py:69"
+    }
+  },
+  "pyparsing-d979037": {
+    "tests/test_util.py::test_make_compressed_re_invalid_iterables[words0]": {
+      "type": "IndexError",
+      "message": "list index out of range",
+      "source": "pyparsing/util.py:375"
+    }
   }
 }

@@ -1,3 +1,4 @@
+import { executionFor } from "./benchmark-environments.mjs";
 import { cases as loadCases } from "./community-cases.mjs";
 import { spawn } from "node:child_process";
 import { readFile, mkdir, mkdtemp, rm, writeFile } from "node:fs/promises";
@@ -83,13 +84,7 @@ for (const item of cases) {
         version: 1,
         adapter: item.adapter,
         projectRoot: item.projectRoot,
-        execution: {
-          setup: item.setup,
-          targetedTest: item.targetedTest,
-          suite: item.suite,
-          timeoutSeconds: item.timeoutSeconds,
-          suiteTimeoutSeconds: item.timeoutSeconds,
-        },
+        execution: executionFor(item),
         tests: {
           include: item.include,
           exclude: [],
