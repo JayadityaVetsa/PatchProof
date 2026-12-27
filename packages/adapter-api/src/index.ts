@@ -141,6 +141,16 @@ export interface AdapterConfiguration {
 }
 
 export interface ExpectedFailureRule {
+  readonly source?: string | undefined;
+  readonly jsonschemaReplay?:
+    | {
+        readonly validator: "Draft7Validator" | "Draft202012Validator";
+        readonly schema: string;
+        readonly instance: string;
+        readonly validInstance: string;
+        readonly keyword: string;
+      }
+    | undefined;
   readonly type: string;
   readonly message: string;
   readonly contains?: string | undefined;

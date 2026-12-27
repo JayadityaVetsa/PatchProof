@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Check an expected pytest exception against the base source line and optionally replay jsonschema validation with a valid control on both revisions.
+
 ## [0.1.4] - 2026-12-26
 
 - Verify expected pytest call exceptions against the exact node ID, exception type and message. Unconfigured exceptions stay inconclusive.

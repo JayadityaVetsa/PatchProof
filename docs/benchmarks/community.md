@@ -1,10 +1,34 @@
 # Would the changed test catch the bug?
 
-We replayed one historical fix in each of **30 Python repositories**. In 19 of them, at least one selected test failed an assertion on the parent and passed on the fix. **13 fixes earned a proven aggregate**, including 11 with both clean suites passing.
+We replayed one historical fix in each of **30 Python repositories**. With reviewed failure rules, 17 fixes earned a proven result and 8 remained inconclusive. Start with [IceCream's timer](./timer.md) for a single assertion.
 
-Start with [IceCream's timer](./timer.md) to see a single assertion. The results below separate that kind of evidence from the health of a whole project.
+## Controlled replay comparison
 
-## Latest outcome for each fix
+We ran the same 30 pinned fixes and 60 selected test targets on public GitHub runners, first with [v0.1.4](https://github.com/JayadityaVetsa/PatchProof/actions/runs/52030535238) and then with [reviewed failure rules](https://github.com/JayadityaVetsa/PatchProof/actions/runs/52031455427). We checked the upstream revisions and selected IDs for every pair. These are two complete runs. No result was replaced with a better retry.
+
+| Unit         | Run        | Proven | Not proven | Inconclusive | No tests |
+| ------------ | ---------- | -----: | ---------: | -----------: | -------: |
+| Fixes        | Baseline   |     13 |          3 |           13 |        1 |
+| Fixes        | Controlled |     17 |          4 |            8 |        1 |
+| Test targets | Baseline   |     33 |          6 |           21 |        0 |
+| Test targets | Controlled |     42 |          6 |           12 |        0 |
+
+The [rules](https://github.com/JayadityaVetsa/PatchProof/blob/4f3758026eb7f9a5decab99b5489fdc0a76549ff/benchmarks/controlled-replays.json) were written after inspecting baseline failures. They are case-specific and opt-in. These numbers measure what the extra evidence resolves on this sample. They cannot estimate automatic detection on unseen projects or a population false-positive rate.
+
+| Case        | New evidence                                                                                                                   | Result       |
+| ----------- | ------------------------------------------------------------------------------------------------------------------------------ | ------------ |
+| Boltons     | The histogram calculation divided by a maximum count of zero.                                                                  | Proven       |
+| Flask       | The IPv6 parameter hit the port conversion error.                                                                              | Proven       |
+| Jinja       | The assigned template variable was undefined.                                                                                  | Proven       |
+| Marshmallow | Both scalar and list parameters raised the expected nested validation errors.                                                  | Proven       |
+| Inflect     | The word-count case is proven. A second test passed on both revisions.                                                         | Not proven   |
+| jsonschema  | Four additional cases now verify, bringing the total to 9/9. The base suite still has five errors outside the targeted checks. | Inconclusive |
+
+For jsonschema we fixed `PYTHONHASHSEED=0` on both sides of the controlled run to stabilize the order of mixed keys. Each of the four cases checks the validator class, schema, typed input, original error site and fixed validation keyword. A valid control must pass twice. The [control tests](https://github.com/JayadityaVetsa/PatchProof/blob/4f3758026eb7f9a5decab99b5489fdc0a76549ff/scripts/test-controlled-replays.mjs) exercise jsonschema 4.19.1 and 4.19.2. All four positive pairs matched and none of 32 negative pairs qualified, including unrelated sorting that raises the same exception.
+
+The other seven inconclusive fixes involve missing locale data (Babel), missing suite data (referencing), unsupported test collection (JMESPath), diagram test failures and mixed outcomes (pyparsing), suite timeouts (cattrs and filelock), and an unverified queue failure (watchdog). We kept all suite checks enabled.
+
+## Earlier results
 
 Across the 30 fixes we recorded 13 proven, 3 not proven, 13 inconclusive and 1 with no selected tests. Counts use the last attempt for each fix, regardless of whether the outcome improved. Targets show how many selected tests earned proof. Suites show base → head. An error means the suite could not be reliably classified. A fail represents an assertion failure. A proven aggregate can coexist with two failing suites, so review the individual logs.
 

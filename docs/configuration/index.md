@@ -65,3 +65,30 @@ tests:
 For a nonparameterized test, use the function ID without brackets. Use the built-in exception name or the fully qualified name of a custom class. The message is Python's `str(exception)`. Every failing case must match exactly, every configured case must fail as expected, and the same cases must all pass on head. Passing siblings need no rule. A different case, type or message gives `not_proven`. An unconfigured exception stays `inconclusive`.
 
 These rules apply only to test calls. Collection, fixture, import and OS errors, mixed assertion and exception failures, skipped cases, incomplete evidence and changed case sets cannot earn proof. Custom commands and file-level targets cannot prove exceptions. A separate guard test passing on both revisions still contributes `not_proven` to the aggregate.
+
+### Controlled pytest replays (unreleased)
+
+When unrelated bugs raise the same exception, add `source` to pin the innermost traceback frame to a Python file and line on the base revision. Use a path relative to the project working directory. A moved line requires review.
+
+The optional `jsonschemaReplay` check is specific to the historical mixed-type failure in `jsonschema._utils.extras_msg`. For example, the first array case in `benchmarks/controlled-replays.json` uses this configuration.
+
+```yaml
+version: 1
+adapter: python
+tests:
+  expectedFailures:
+    "jsonschema/tests/test_validators.py::TestValidationErrorMessages::test_heterogeneous_additionalItems_with_Items":
+      type: TypeError
+      message: "'<' not supported between instances of 'int' and 'str'"
+      source: "jsonschema/_utils.py:94"
+      jsonschemaReplay:
+        validator: Draft7Validator
+        keyword: additionalItems
+        schema: "{'items': [{}], 'additionalItems': False}"
+        instance: "['foo', 'bar', 37]"
+        validInstance: "['foo']"
+```
+
+Use small public Python literals (up to 512 characters each). Python literals preserve non-string keys such as integer `37`. Keep dictionary order consistent. The built-in pytest runner supports `Draft7Validator` and `Draft202012Validator` here. It checks the failing call's validator, schema and instance, replays the input independently, and checks that the fixed test passes and yields exactly one validation error for the specified keyword. The valid input must produce no errors on either revision.
+
+A missing or mismatched control leaves the test `inconclusive`. This also applies if the runner cannot observe the fixed validation call, for example when another profiler is active. A verified test does not override an inconclusive suite.

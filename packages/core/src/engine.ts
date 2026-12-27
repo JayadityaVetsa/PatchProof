@@ -1,3 +1,4 @@
+import { verifiedReplays } from "@patchproof/adapter-python";
 import { performance } from "node:perf_hooks";
 import { mkdir } from "node:fs/promises";
 import { explainRun } from "./diagnose.js";
@@ -217,6 +218,7 @@ async function execute(
   signal: AbortSignal | undefined,
   phase: "test" | "suite" | "setup",
   test?: DiscoveredTest,
+  controls?: string,
 ): Promise<ProcessEvidence> {
   signal?.throwIfAborted();
   const startedAt = new Date().toISOString();
@@ -232,7 +234,9 @@ async function execute(
     timeoutMs,
     ...(phase === "suite" ? { maxOutputBytes: 4_000_000 } : {}),
     signal,
-    ...(pytestTemp ? { env: { PYTEST_DEBUG_TEMPROOT: pytestTemp } } : {}),
+    ...(pytestTemp
+      ? { env: { PYTEST_DEBUG_TEMPROOT: pytestTemp, PATCHPROOF_CONTROLS: controls ?? "" } }
+      : {}),
     redactions: [
       context.repositoryRoot,
       context.worktreeRoot,
@@ -521,9 +525,11 @@ async function evaluateTest(
       adapter.targetedTestPlan(test, baseContext),
       adapter.targetedTestPlan(test, headContext),
     ]);
+    const checked = [...(rules ?? [])].filter(([, r]) => r.source || r.jsonschemaReplay);
+    const controls = checked.length ? JSON.stringify(Object.fromEntries(checked)) : undefined;
     const [base, head] = await runPair([
-      execute(adapter, baseCommand, baseContext, timeoutMs, signal, "test", test),
-      execute(adapter, headCommand, headContext, timeoutMs, signal, "test", test),
+      execute(adapter, baseCommand, baseContext, timeoutMs, signal, "test", test, controls),
+      execute(adapter, headCommand, headContext, timeoutMs, signal, "test", test, controls),
     ]);
     let status = classifyTest(base.outcome, head.outcome);
     const reasonDiagnostics: Diagnostic[] = [];
@@ -532,6 +538,29 @@ async function evaluateTest(
     if (problem) {
       status = "inconclusive";
       reasonDiagnostics.push(problem);
+    } else if (controls) {
+      const ids = checked.map(([id]) => id);
+      const verified =
+        base.outcome === "test_exception" &&
+        head.outcome === "pass" &&
+        matchPytestExceptions(base, rules).status === "proven" &&
+        verifiedReplays(base, ids, "base") &&
+        verifiedReplays(head, ids, "head");
+      status = verified ? "proven" : "inconclusive";
+      reasonDiagnostics.push(
+        verified
+          ? {
+              code: "PP_REPLAY_VERIFIED",
+              severity: "info",
+              summary: "The exact exception and all configured replay checks matched.",
+            }
+          : {
+              code: "PP_REPLAY_INCONCLUSIVE",
+              severity: "warning",
+              summary:
+                "The exception, source or replay controls could not be verified on both revisions.",
+            },
+      );
     } else if (base.outcome === "test_exception" && head.outcome === "pass") {
       const match = matchPytestExceptions(base, rules);
       status = match.status;
