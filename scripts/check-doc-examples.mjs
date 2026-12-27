@@ -49,6 +49,17 @@ const config = z
               .object({
                 type: z.string().min(1),
                 message: z.string().min(1).optional(),
+                source: z.string().optional(),
+                jsonschemaReplay: z
+                  .object({
+                    validator: z.enum(["Draft7Validator", "Draft202012Validator"]),
+                    keyword: z.string(),
+                    schema: z.string(),
+                    instance: z.string(),
+                    validInstance: z.string(),
+                  })
+                  .strict()
+                  .optional(),
                 contains: z.string().min(8).optional(),
               })
               .strict()

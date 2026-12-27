@@ -1,3 +1,4 @@
+import { URL } from "node:url";
 import { probe } from "../packages/adapter-python/dist/results.js";
 import { readFileSync, writeFileSync, mkdtempSync, rmSync } from "node:fs";
 import { resolve, join } from "node:path";

@@ -6,7 +6,7 @@ import {
   type ProcessEvidence,
 } from "@patchproof/adapter-api";
 import { JavaScriptAdapter } from "@patchproof/adapter-javascript";
-import { PythonAdapter } from "@patchproof/adapter-python";
+import { PythonAdapter, verifiedReplays } from "@patchproof/adapter-python";
 import {
   groupFailureRules,
   matchPytestExceptions,
@@ -127,6 +127,31 @@ describe("framework evidence", () => {
     expect(verdict([[node + "2", "pass"]], [], 0)).toBe("infrastructure_failure");
     expect(verdict([], [], 0)).toBe("infrastructure_failure");
   });
+  it("requires one verified control per exact node on the correct side", () => {
+    function verified(rows: unknown, ids = [node]) {
+      return verifiedReplays(
+        { stdout: "PATCHPROOF_PYTEST " + JSON.stringify({ verified: rows }), stderr: "" },
+        ids,
+        "base",
+      );
+    }
+    const row = [node, "base"];
+    expect(verified([row])).toBe(true);
+    expect(verified(undefined)).toBe(false);
+    expect(verified([[node, "head"]])).toBe(false);
+    expect(verified([[node + "[other]", "base"]])).toBe(false);
+    expect(verified([row, row], [node, node + "[other]"])).toBe(false);
+    expect(verified([null])).toBe(false);
+  });
+
+  it("rejects controlled rules for custom commands and file targets", () => {
+    const rule = { type: "TypeError", message: "failure", source: "lib.py:10" };
+    expect(() => groupFailureRules([target], { [node]: rule }, false)).toThrow(/built-in pytest/);
+    expect(() =>
+      groupFailureRules([{ ...target, granularity: "file" }], { [node]: rule }, true),
+    ).toThrow(/built-in pytest/);
+  });
+
   it("requires exact exceptions for every failing runtime ID", () => {
     const first = node + "[United State of America-US]";
     const second = node + "[Canda-CA]";
