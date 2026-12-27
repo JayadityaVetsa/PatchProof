@@ -24,7 +24,7 @@ def matches(frame, cls, schema, instance):
             and repr(local['instance']) == repr(instance)
             and local.get('_schema') is obj.schema)
 
-def check_replay(item, call, rule, yields):
+def check_replay(item, call, rule, yields, origins):
     exc = call.excinfo
     frames = []
     if exc is not None:
@@ -59,7 +59,7 @@ def check_replay(item, call, rule, yields):
             tb = tb.tb_next
         return (exc is not None and exc.type is TypeError and str(error) == str(exc.value)
                 and origin(tb.tb_frame) and origin(frames[-1])
-                and any(matches(f, cls, schema, instance) for f in frames))
+                and any(f is frames[-1] for f in origins))
     return (exc is None and len(errors) == 1 and expected(errors[0])
             and len(yields) == 1 and expected(yields[0]))
 
@@ -83,6 +83,7 @@ class Controls:
     @pytest.hookimpl(hookwrapper=True)
     def pytest_runtest_call(self, item):
         self.yields = []
+        self.origins = []
         r = controls.get(item.nodeid, {}).get('jsonschemaReplay')
         if not r or sys.getprofile() is not None:
             yield
@@ -92,6 +93,15 @@ class Controls:
             cls = getattr(validators, r['validator'])
             schema, instance = [ast.literal_eval(r[k]) for k in ('schema','instance')]
             def observe(frame, event, value):
+                # unittest.assertRaises clears locals before pytest sees an unexpected error.
+                # Bind the live validator input to this particular failing frame.
+                if event == 'call' and frame.f_code.co_name == 'extras_msg':
+                    parent = frame.f_back
+                    while parent:
+                        if matches(parent, cls, schema, instance):
+                            self.origins.append(frame)
+                            break
+                        parent = parent.f_back
                 if (event == 'return' and value is not None and frame.f_code is cls.iter_errors.__code__
                         and matches(frame, cls, schema, instance)):
                     self.yields.append(value)
@@ -108,7 +118,7 @@ class Controls:
         rule = controls.get(item.nodeid)
         if rule and call.when == 'call':
             try:
-                if check_replay(item, call, rule, self.yields):
+                if check_replay(item, call, rule, self.yields, self.origins):
                     verified.append([item.nodeid, 'base' if call.excinfo else 'head'])
             except Exception:
                 pass  # Missing evidence must never upgrade the result.
@@ -131,6 +141,8 @@ class Controls:
   "    def pytest_runtest_logreport(self, report):",
   "        if report.when != 'call' and report.failed: errors.append(report.nodeid)",
   "        if report.when == 'call' and (not suite or report.nodeid in controls) and (report.skipped or hasattr(report, 'wasxfail')): errors.append(report.nodeid)",
+  "        if suite and report.when == 'call' and report.skipped and report.nodeid not in controls:",
+  "            if calls and calls[-1][0] == report.nodeid: calls.pop()",
   "        if suite and report.failed and report.nodeid not in controls: errors.append(report.nodeid)",
   "    def pytest_collectreport(self, report):",
   "        if report.failed: errors.append(report.nodeid)",
