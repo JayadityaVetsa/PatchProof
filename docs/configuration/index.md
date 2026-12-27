@@ -92,3 +92,15 @@ tests:
 Use small public Python literals (up to 512 characters each). Python literals preserve non-string keys such as integer `37`. Keep dictionary order consistent. The built-in pytest runner supports `Draft7Validator` and `Draft202012Validator` here. It checks the failing call's validator, schema and instance, replays the input independently, and checks that the fixed test passes and yields exactly one validation error for the specified keyword. The valid input must produce no errors on either revision.
 
 A missing or mismatched control leaves the test `inconclusive`. This also applies if the runner cannot observe the fixed validation call, for example when another profiler is active. A verified test does not override an inconclusive suite.
+
+### Exact messages and full-suite checks (unreleased)
+
+If a fix changes validation text, add `expectedMessage` under `jsonschemaReplay`. For the array example above, set it to `"Additional items are not allowed ('bar', 37 were unexpected)"`. The test's validation error and the independent replay must both match exactly. This catches a keyword-only assertion that accepts the wrong text. The outer `message` still describes the exception on the broken revision.
+
+The development version also supports Draft 3, 4, 6 and 2019-09 validators. For an existing suite that fails on the **same historical mixed-type error**, use `tests.expectedSuiteFailures`. See [the five draft-specific rules](https://github.com/JayadityaVetsa/PatchProof/blob/a7ef7ba/benchmarks/suite-replays.json). Each entry needs the exact pytest ID, `TypeError`, base message, source line and a complete `jsonschemaReplay`. The built-in runner executes the entire suite on both revisions.
+
+- Every declared case must fail for the recorded reason on base and meet its validation checks on head.
+- An extra failure, missing control, skipped control, failed fixture or missing base case on head prevents an improved verdict.
+- Ordinary unrelated skips are allowed. Every case executed on the base must run and pass on the head. New tests on the head must also pass.
+
+A suite can then be marked `improved`. Targeted tests still determine whether the fix earns proof. Custom suite commands cannot use this feature.
