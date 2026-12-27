@@ -20,6 +20,9 @@ if (!["inspect", "check"].includes(values.mode)) {
   throw new Error("--mode must be inspect or check.");
 }
 
+const suiteReplays = JSON.parse(
+  await readFile(join(root, "benchmarks", "suite-replays.json"), "utf8"),
+);
 const replays = JSON.parse(
   await readFile(join(root, "benchmarks", "controlled-replays.json"), "utf8"),
 );
@@ -90,6 +93,7 @@ for (const item of cases) {
           exclude: [],
           support: item.support ?? [],
           expectedFailures: replays[item.id] ?? {},
+          expectedSuiteFailures: suiteReplays[item.id],
         },
         report: { format: "json", output: null },
       }),

@@ -104,7 +104,14 @@
                 "required": ["validator", "schema", "instance", "validInstance", "keyword"],
                 "properties": {
                   "validator": {
-                    "enum": ["Draft7Validator", "Draft202012Validator"]
+                    "enum": [
+                      "Draft3Validator",
+                      "Draft4Validator",
+                      "Draft6Validator",
+                      "Draft7Validator",
+                      "Draft201909Validator",
+                      "Draft202012Validator"
+                    ]
                   },
                   "schema": {
                     "type": "string",
@@ -129,6 +136,24 @@
                 }
               }
             }
+          }
+        },
+        "expectedSuiteFailures": {
+          "type": "object",
+          "additionalProperties": {
+            "allOf": [
+              {
+                "$ref": "#/properties/tests/properties/expectedFailures/additionalProperties"
+              },
+              {
+                "required": ["source", "jsonschemaReplay"],
+                "properties": {
+                  "type": {
+                    "const": "TypeError"
+                  }
+                }
+              }
+            ]
           }
         }
       }

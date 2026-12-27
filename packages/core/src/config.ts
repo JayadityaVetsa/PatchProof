@@ -36,7 +36,14 @@ const expectedFailureSchema = z
     source: reasonTextSchema.regex(/^[a-zA-Z0-9_./-]+[.]py:[1-9][0-9]*$/).optional(),
     jsonschemaReplay: z
       .object({
-        validator: z.enum(["Draft7Validator", "Draft202012Validator"]),
+        validator: z.enum([
+          "Draft3Validator",
+          "Draft4Validator",
+          "Draft6Validator",
+          "Draft7Validator",
+          "Draft201909Validator",
+          "Draft202012Validator",
+        ]),
         schema: reasonTextSchema,
         instance: reasonTextSchema,
         validInstance: reasonTextSchema,
@@ -73,6 +80,16 @@ const schema = z
         include: z.array(z.string()).default([]),
         exclude: z.array(z.string()).default([]),
         support: z.array(z.string()).default([]),
+        expectedSuiteFailures: z
+          .record(
+            z.string().min(1),
+            expectedFailureSchema.extend({
+              source: expectedFailureSchema.shape.source.unwrap(),
+              jsonschemaReplay: expectedFailureSchema.shape.jsonschemaReplay.unwrap(),
+              type: z.literal("TypeError"),
+            }),
+          )
+          .optional(),
         expectedFailures: z.record(z.string().min(1), expectedFailureSchema).default({}),
       })
       .strict()
@@ -106,6 +123,7 @@ export interface PatchProofConfig {
     readonly include: readonly string[];
     readonly exclude: readonly string[];
     readonly support: readonly string[];
+    readonly expectedSuiteFailures?: Readonly<Record<string, ExpectedFailureRule>> | undefined;
     readonly expectedFailures: Readonly<Record<string, ExpectedFailureRule>>;
   };
   readonly report: {

@@ -132,6 +132,7 @@ export interface WorktreeContext extends AdapterContext {
 }
 
 export interface AdapterConfiguration {
+  readonly expectedSuiteFailures?: Readonly<Record<string, ExpectedFailureRule>> | undefined;
   readonly setup?: CommandTemplate | undefined;
   readonly targetedTest?: CommandTemplate | undefined;
   readonly suite?: CommandTemplate | undefined;
@@ -144,7 +145,13 @@ export interface ExpectedFailureRule {
   readonly source?: string | undefined;
   readonly jsonschemaReplay?:
     | {
-        readonly validator: "Draft7Validator" | "Draft202012Validator";
+        readonly validator:
+          | "Draft3Validator"
+          | "Draft4Validator"
+          | "Draft6Validator"
+          | "Draft7Validator"
+          | "Draft201909Validator"
+          | "Draft202012Validator";
         readonly schema: string;
         readonly instance: string;
         readonly validInstance: string;

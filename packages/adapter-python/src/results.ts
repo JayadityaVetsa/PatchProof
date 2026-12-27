@@ -11,6 +11,9 @@ export const probe = [
   "import json, pytest, sys",
   String.raw`import ast, os
 controls = json.loads(os.environ.pop('PATCHPROOF_CONTROLS', '') or '{}')
+suite = len(sys.argv) > 1 and sys.argv[1] == '--patchproof-suite'
+if suite:
+    sys.argv.pop(1)
 verified = []
 
 def matches(frame, cls, schema, instance):
@@ -38,8 +41,7 @@ def check_replay(item, call, rule, yields):
     if not r:
         return True
     from jsonschema import validators, exceptions
-    cls = {'Draft7Validator': validators.Draft7Validator,
-           'Draft202012Validator': validators.Draft202012Validator}[r['validator']]
+    cls = getattr(validators, r['validator'])
     schema, instance, valid = [ast.literal_eval(r[k]) for k in ('schema','instance','validInstance')]
     cls.check_schema(schema)
     if list(cls(schema).iter_errors(valid)):
@@ -128,7 +130,8 @@ class Controls:
   "            else: calls.append([item.nodeid, 'other'])",
   "    def pytest_runtest_logreport(self, report):",
   "        if report.when != 'call' and report.failed: errors.append(report.nodeid)",
-  "        if report.when == 'call' and (report.skipped or hasattr(report, 'wasxfail')): errors.append(report.nodeid)",
+  "        if report.when == 'call' and (not suite or report.nodeid in controls) and (report.skipped or hasattr(report, 'wasxfail')): errors.append(report.nodeid)",
+  "        if suite and report.failed and report.nodeid not in controls: errors.append(report.nodeid)",
   "    def pytest_collectreport(self, report):",
   "        if report.failed: errors.append(report.nodeid)",
   "code = pytest.main(sys.argv[1:], plugins=[Evidence()] + ([Controls()] if controls else []))",
@@ -181,6 +184,8 @@ export function pythonOutcome(
   const text = result.stdout + "\n" + result.stderr;
   try {
     const report = record(text);
+    const rules = phase === "suite" ? context?.configuration.expectedSuiteFailures : undefined;
+    if (rules && !report) return invalid;
     if (report) {
       if (
         !Array.isArray(report.errors) ||
@@ -195,9 +200,10 @@ export function pythonOutcome(
         if (!Array.isArray(call) || typeof id !== "string" || ids.has(id)) return invalid;
         if (status === "exception") {
           if (
-            phase !== "test" ||
-            test?.granularity !== "case" ||
-            context?.configuration.targetedTest ||
+            (!rules &&
+              (phase !== "test" ||
+                test?.granularity !== "case" ||
+                context?.configuration.targetedTest)) ||
             call.length !== 4 ||
             typeof type !== "string" ||
             !type ||
@@ -214,6 +220,25 @@ export function pythonOutcome(
             : id !== test.id && !id.startsWith(test.id + "["))
         )
           return invalid;
+      }
+      if (rules && context) {
+        const wanted = Object.keys(rules);
+        if (
+          !wanted.length ||
+          !verifiedReplays(result, wanted, context.role) ||
+          !wanted.every((id) => ids.has(id))
+        )
+          return invalid;
+        const base = context.role === "base";
+        if (result.exitCode !== (base ? 1 : 0)) return invalid;
+        for (const [id, status, type, message] of report.calls) {
+          const rule = Object.hasOwn(rules, id) ? rules[id] : undefined;
+          if (base && rule) {
+            if (status !== "exception" || type !== rule.type || message !== rule.message)
+              return invalid;
+          } else if (status !== "pass") return invalid;
+        }
+        return base ? "test_exception" : "pass";
       }
       const failed = report.calls.some(([, status]) => status === "assertion");
       if (report.calls.some(([, status]) => status === "exception")) {

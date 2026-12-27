@@ -1,4 +1,4 @@
-import { verifiedReplays } from "@patchproof/adapter-python";
+import { verifiedReplays, pytestNames } from "@patchproof/adapter-python";
 import { performance } from "node:perf_hooks";
 import { mkdir } from "node:fs/promises";
 import { explainRun } from "./diagnose.js";
@@ -149,6 +149,9 @@ function adapterContext(
       ...(config.execution.setup ? { setup: config.execution.setup } : {}),
       ...(config.execution.targetedTest ? { targetedTest: config.execution.targetedTest } : {}),
       ...(config.execution.suite ? { suite: config.execution.suite } : {}),
+      ...(Object.keys(config.tests.expectedSuiteFailures ?? {}).length
+        ? { expectedSuiteFailures: config.tests.expectedSuiteFailures }
+        : {}),
       include: config.tests.include,
       exclude: config.tests.exclude,
       support: config.tests.support,
@@ -235,7 +238,17 @@ async function execute(
     ...(phase === "suite" ? { maxOutputBytes: 4_000_000 } : {}),
     signal,
     ...(pytestTemp
-      ? { env: { PYTEST_DEBUG_TEMPROOT: pytestTemp, PATCHPROOF_CONTROLS: controls ?? "" } }
+      ? {
+          env: {
+            PYTEST_DEBUG_TEMPROOT: pytestTemp,
+            PATCHPROOF_CONTROLS:
+              controls ??
+              (phase === "suite"
+                ? JSON.stringify(context.configuration.expectedSuiteFailures)
+                : undefined) ??
+              "",
+          },
+        }
       : {}),
     redactions: [
       context.repositoryRoot,
@@ -288,6 +301,12 @@ export async function prepareRun(options: EngineOptions): Promise<PreparedRun> {
       let worktrees: Awaited<ReturnType<typeof createWorktrees>> | undefined;
       try {
         options.signal?.throwIfAborted();
+        if (
+          context.configuration.expectedSuiteFailures &&
+          (selected.adapter.name !== "python" || context.configuration.suite)
+        ) {
+          throw new Error("Suite replays require the built-in pytest suite.");
+        }
         const expectedFailures = options.config.tests.expectedFailures ?? {};
         const expectedFailureIds = Object.keys(expectedFailures);
         const groupedRules = groupFailureRules(
@@ -372,31 +391,51 @@ export async function prepareRun(options: EngineOptions): Promise<PreparedRun> {
             "suite",
           ),
         ]);
-        const suiteStatus = compareSuites(baseSuite.outcome, headSuite.outcome);
+        let suiteStatus = compareSuites(baseSuite.outcome, headSuite.outcome);
+        if (
+          context.configuration.expectedSuiteFailures &&
+          baseSuite.outcome === "test_exception" &&
+          headSuite.outcome === "pass"
+        ) {
+          const names = (run: ProcessEvidence) => pytestNames(run.stdout + "\n" + run.stderr) ?? [];
+          const before = names(baseSuite);
+          const after = new Set(names(headSuite));
+          if (before.length && before.every((id) => after.has(id))) suiteStatus = "improved";
+        }
         const suite: SuiteEvidence = {
           status: suiteStatus,
           base: baseSuite,
           head: headSuite,
           diagnostics:
-            suiteStatus === "regression"
+            suiteStatus === "improved" && baseSuite.outcome === "test_exception"
               ? [
                   {
-                    code: "PP_HEAD_SUITE_REGRESSION",
-                    severity: "error",
-                    summary: "The suite passes on base and fails on head.",
+                    code: "PP_SUITE_REPLAY_VERIFIED",
+                    severity: "info",
+                    summary:
+                      "All configured suite exceptions replayed on base, and every executed base case passed on head.",
                   },
                 ]
-              : suiteStatus === "pre_existing_failure"
+              : suiteStatus === "regression"
                 ? [
                     {
-                      code: "PP_SUITE_PRE_EXISTING_FAILURE",
-                      severity: "warning",
-                      summary: "Both suites failed. The failures may differ, so review both logs.",
+                      code: "PP_HEAD_SUITE_REGRESSION",
+                      severity: "error",
+                      summary: "The suite passes on base and fails on head.",
                     },
                   ]
-                : suiteStatus === "inconclusive"
-                  ? explainRun("suite", baseSuite, headSuite)
-                  : [],
+                : suiteStatus === "pre_existing_failure"
+                  ? [
+                      {
+                        code: "PP_SUITE_PRE_EXISTING_FAILURE",
+                        severity: "warning",
+                        summary:
+                          "Both suites failed. The failures may differ, so review both logs.",
+                      },
+                    ]
+                  : suiteStatus === "inconclusive"
+                    ? explainRun("suite", baseSuite, headSuite)
+                    : [],
         };
 
         options.signal?.throwIfAborted();

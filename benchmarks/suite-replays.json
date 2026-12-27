@@ -1,0 +1,64 @@
+{
+  "jsonschema-8cff13d": {
+    "jsonschema/tests/test_jsonschema_test_suite.py::TestDraft3::test_additionalItems_additionalItems_with_heterogeneous_array_heterogeneous_invalid_instance": {
+      "type": "TypeError",
+      "message": "'<' not supported between instances of 'int' and 'str'",
+      "source": "jsonschema/_utils.py:94",
+      "jsonschemaReplay": {
+        "validator": "Draft3Validator",
+        "keyword": "additionalItems",
+        "schema": "{'items': [{}], 'additionalItems': False}",
+        "instance": "['foo', 'bar', 37]",
+        "validInstance": "['foo']"
+      }
+    },
+    "jsonschema/tests/test_jsonschema_test_suite.py::TestDraft4::test_additionalItems_additionalItems_with_heterogeneous_array_heterogeneous_invalid_instance": {
+      "type": "TypeError",
+      "message": "'<' not supported between instances of 'int' and 'str'",
+      "source": "jsonschema/_utils.py:94",
+      "jsonschemaReplay": {
+        "validator": "Draft4Validator",
+        "keyword": "additionalItems",
+        "schema": "{'items': [{}], 'additionalItems': False}",
+        "instance": "['foo', 'bar', 37]",
+        "validInstance": "['foo']"
+      }
+    },
+    "jsonschema/tests/test_jsonschema_test_suite.py::TestDraft6::test_additionalItems_additionalItems_with_heterogeneous_array_heterogeneous_invalid_instance": {
+      "type": "TypeError",
+      "message": "'<' not supported between instances of 'int' and 'str'",
+      "source": "jsonschema/_utils.py:94",
+      "jsonschemaReplay": {
+        "validator": "Draft6Validator",
+        "keyword": "additionalItems",
+        "schema": "{'items': [{}], 'additionalItems': False}",
+        "instance": "['foo', 'bar', 37]",
+        "validInstance": "['foo']"
+      }
+    },
+    "jsonschema/tests/test_jsonschema_test_suite.py::TestDraft7::test_additionalItems_additionalItems_with_heterogeneous_array_heterogeneous_invalid_instance": {
+      "type": "TypeError",
+      "message": "'<' not supported between instances of 'int' and 'str'",
+      "source": "jsonschema/_utils.py:94",
+      "jsonschemaReplay": {
+        "validator": "Draft7Validator",
+        "keyword": "additionalItems",
+        "schema": "{'items': [{}], 'additionalItems': False}",
+        "instance": "['foo', 'bar', 37]",
+        "validInstance": "['foo']"
+      }
+    },
+    "jsonschema/tests/test_jsonschema_test_suite.py::TestDraft201909::test_additionalItems_additionalItems_with_heterogeneous_array_heterogeneous_invalid_instance": {
+      "type": "TypeError",
+      "message": "'<' not supported between instances of 'int' and 'str'",
+      "source": "jsonschema/_utils.py:94",
+      "jsonschemaReplay": {
+        "validator": "Draft201909Validator",
+        "keyword": "additionalItems",
+        "schema": "{'$schema': 'https://json-schema.org/draft/2019-09/schema', 'items': [{}], 'additionalItems': False}",
+        "instance": "['foo', 'bar', 37]",
+        "validInstance": "['foo']"
+      }
+    }
+  }
+}
