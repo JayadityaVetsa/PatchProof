@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## [0.1.5] - 2026-12-27
 
 - Check an expected pytest exception against the base source line and optionally replay jsonschema validation with a valid control on both revisions.
 

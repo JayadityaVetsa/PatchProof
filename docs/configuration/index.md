@@ -66,7 +66,7 @@ For a nonparameterized test, use the function ID without brackets. Use the built
 
 These rules apply only to test calls. Collection, fixture, import and OS errors, mixed assertion and exception failures, skipped cases, incomplete evidence and changed case sets cannot earn proof. Custom commands and file-level targets cannot prove exceptions. A separate guard test passing on both revisions still contributes `not_proven` to the aggregate.
 
-### Controlled pytest replays (unreleased)
+### Controlled pytest replays
 
 When unrelated bugs raise the same exception, add `source` to pin the innermost traceback frame to a Python file and line on the base revision. Use a path relative to the project working directory. A moved line requires review.
 
