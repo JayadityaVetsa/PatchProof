@@ -61,6 +61,22 @@ def check_replay(item, call, rule, yields):
     return (exc is None and len(errors) == 1 and expected(errors[0])
             and len(yields) == 1 and expected(yields[0]))
 
+def missing_exception(exc):
+    # A pytest.fail() with the same text must never count as a failed assertion.
+    if exc.type is not pytest.fail.Exception:
+        return False
+    tb = exc.value.__traceback__
+    while tb:
+        frame = tb.tb_frame
+        if frame.f_globals.get('__name__') == '_pytest.raises' and frame.f_code.co_name == '__exit__':
+            ctx = frame.f_locals.get('self')
+            return (type(ctx) is getattr(pytest, 'RaisesExc', None)
+                    and frame.f_code is type(ctx).__exit__.__code__
+                    and frame.f_locals.get('exc_type', False) is None
+                    and str(exc.value).startswith('DID NOT RAISE'))
+        tb = tb.tb_next
+    return False
+
 class Controls:
     @pytest.hookimpl(hookwrapper=True)
     def pytest_runtest_call(self, item):
@@ -101,7 +117,7 @@ class Controls:
   "    def pytest_runtest_makereport(self, item, call):",
   "        if call.when == 'call':",
   "            if call.excinfo is None: calls.append([item.nodeid, 'pass'])",
-  "            elif call.excinfo.errisinstance(AssertionError): calls.append([item.nodeid, 'assertion'])",
+  "            elif call.excinfo.errisinstance(AssertionError) or missing_exception(call.excinfo): calls.append([item.nodeid, 'assertion'])",
   "            elif call.excinfo.errisinstance(Exception) and not call.excinfo.errisinstance((ImportError, OSError, MemoryError, RecursionError, SyntaxError)):",
   "                cls = call.excinfo.type",
   "                kind = ('' if cls.__module__ == 'builtins' else cls.__module__ + '.') + cls.__qualname__",
