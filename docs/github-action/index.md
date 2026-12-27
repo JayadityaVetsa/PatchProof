@@ -26,6 +26,37 @@ jobs:
 
 The Action reads trusted base/head SHAs from the `pull_request` payload, writes a Markdown summary, emits status/count outputs, and optionally uploads redacted JSON.
 
+## Enforce proof on release branches
+
+To keep feedback on every pull request but require proof only when it targets a `release/*` branch, select the failure policy using `github.base_ref` (the target branch, not the source branch).
+
+```yaml
+name: PatchProof
+on: pull_request
+permissions:
+  contents: read
+
+jobs:
+  patchproof:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: JayadityaVetsa/PatchProof@7f7b0f8d02bbfd2696e01e6297b8c58479628e1c # 0.1.5
+        with:
+          fail-on: ${{ startsWith(github.base_ref, 'release/') && 'non-proven' || 'regression,still_failing,error' }}
+```
+
+- PRs targeting `release/1.0`, for example, use `non-proven`: only a `proven` aggregate passes.
+- PRs targeting `main` or `develop` use `regression,still_failing,error`: `not_proven`, `inconclusive` and `no_tests` remain visible without failing the check.
+
+Both policies fail on `regression`, `still_failing` and `error`. Exceptions during Action execution (including invalid inputs and failed artifact uploads) also fail the check regardless of the selected policy. The `startsWith` comparison is case-insensitive; a branch named just `release` does not match `release/`.
+
+Make the PatchProof check required in your branch protection rules or rulesets if it should block merging. Do not filter `on.pull_request.branches` to release branches if you also want feedback on other PRs.
+
 ## Upgrading to 0.1.5
 
 Update the PatchProof step to the commit shown above. The installer leaves existing workflows untouched. Version 0.1.5 adds [controlled pytest replays](/configuration/#controlled-pytest-replays).
