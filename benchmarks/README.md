@@ -1,6 +1,6 @@
 # PatchProof benchmarks
 
-[Submit one case](community/README.md) · [30 community replays](../docs/benchmarks/community.md) · [Earlier results](RESULTS.md)
+[Compare all 59 fixes](../docs/benchmarks/comparison.md) · [Submit one case](community/README.md) · [30 community replays](../docs/benchmarks/community.md) · [Earlier results](RESULTS.md)
 
 Start with the [offline Vitest benchmark](local/README.md) for a controlled comparison of CLI versions.
 
