@@ -19,7 +19,7 @@ jobs:
         with:
           fetch-depth: 0
           persist-credentials: false
-      - uses: JayadityaVetsa/PatchProof@7f7b0f8d02bbfd2696e01e6297b8c58479628e1c # 0.1.5
+      - uses: JayadityaVetsa/PatchProof@d93b593a1ed4eb2b4d94fe9d5aefc41013a1d559 # 0.1.6
         with:
           fail-on: regression,still_failing
 ```
@@ -45,7 +45,7 @@ jobs:
         with:
           fetch-depth: 0
           persist-credentials: false
-      - uses: JayadityaVetsa/PatchProof@7f7b0f8d02bbfd2696e01e6297b8c58479628e1c # 0.1.5
+      - uses: JayadityaVetsa/PatchProof@d93b593a1ed4eb2b4d94fe9d5aefc41013a1d559 # 0.1.6
         with:
           fail-on: ${{ startsWith(github.base_ref, 'release/') && 'non-proven' || 'regression,still_failing,error' }}
 ```
@@ -57,9 +57,9 @@ Both policies fail on `regression`, `still_failing` and `error`. Exceptions duri
 
 Make the PatchProof check required in your branch protection rules or rulesets if it should block merging. Do not filter `on.pull_request.branches` to release branches if you also want feedback on other PRs.
 
-## Upgrading to 0.1.5
+## Upgrading to 0.1.6
 
-Update the PatchProof step to the commit shown above. The installer leaves existing workflows untouched. Version 0.1.5 adds [controlled pytest replays](/configuration/#controlled-pytest-replays).
+Update the PatchProof step to the commit shown above. The installer leaves existing workflows untouched. Version 0.1.6 adds exact fixed-message checks to [controlled pytest replays](/configuration/#controlled-pytest-replays).
 
 ## Fork safety
 
