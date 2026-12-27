@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## [0.1.6] - 2026-12-27
 
 - Add exact fixed-message checks and full-suite replay controls for the historical jsonschema failure.
 - Recognize missing exceptions from pytest's own RaisesExc context manager. Keep unrelated pytest failures and mixed suite errors inconclusive.
