@@ -19,16 +19,16 @@ jobs:
         with:
           fetch-depth: 0
           persist-credentials: false
-      - uses: JayadityaVetsa/PatchProof@3f7d2c114626fb2edb963e2e399ddd4505a64700 # 0.1.4
+      - uses: JayadityaVetsa/PatchProof@7f7b0f8d02bbfd2696e01e6297b8c58479628e1c # 0.1.5
         with:
           fail-on: regression,still_failing
 ```
 
 The Action reads trusted base/head SHAs from the `pull_request` payload, writes a Markdown summary, emits status/count outputs, and optionally uploads redacted JSON.
 
-## Upgrading to 0.1.4
+## Upgrading to 0.1.5
 
-Update the PatchProof step to the commit shown above. The installer leaves existing workflows untouched. Version 0.1.4 adds [expected pytest exceptions](/configuration/#expected-pytest-exceptions).
+Update the PatchProof step to the commit shown above. The installer leaves existing workflows untouched. Version 0.1.5 adds [controlled pytest replays](/configuration/#controlled-pytest-replays).
 
 ## Fork safety
 
