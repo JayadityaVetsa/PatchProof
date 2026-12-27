@@ -1,3 +1,4 @@
+import { executionFor } from "./benchmark-environments.mjs";
 import { cases as loadCases } from "./community-cases.mjs";
 import { spawn } from "node:child_process";
 import { readFile, mkdir, mkdtemp, rm, writeFile } from "node:fs/promises";
@@ -19,6 +20,9 @@ if (!["inspect", "check"].includes(values.mode)) {
   throw new Error("--mode must be inspect or check.");
 }
 
+const suiteReplays = JSON.parse(
+  await readFile(join(root, "benchmarks", "suite-replays.json"), "utf8"),
+);
 const replays = JSON.parse(
   await readFile(join(root, "benchmarks", "controlled-replays.json"), "utf8"),
 );
@@ -83,18 +87,13 @@ for (const item of cases) {
         version: 1,
         adapter: item.adapter,
         projectRoot: item.projectRoot,
-        execution: {
-          setup: item.setup,
-          targetedTest: item.targetedTest,
-          suite: item.suite,
-          timeoutSeconds: item.timeoutSeconds,
-          suiteTimeoutSeconds: item.timeoutSeconds,
-        },
+        execution: executionFor(item),
         tests: {
           include: item.include,
           exclude: [],
           support: item.support ?? [],
           expectedFailures: replays[item.id] ?? {},
+          expectedSuiteFailures: suiteReplays[item.id],
         },
         report: { format: "json", output: null },
       }),

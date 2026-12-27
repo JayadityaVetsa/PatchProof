@@ -10,6 +10,10 @@ const pass = {
 } as const;
 const error = { ...pass, outcome: "infrastructure_failure", exitCode: 1 } as const;
 it.each([
+  ["SuiteNotFound: private-name", 2, "TEST_DATA"],
+  ["hypothesis.errors.FailedHealthCheck: private-name", 1, "PROPERTY_TEST"],
+  ["'yield' keyword is allowed in fixtures, but not in tests", 2, "GENERATOR"],
+  ["_queue.Empty: private-name", 1, "EVENT_TIMEOUT"],
   ["ModuleNotFoundError: private-name", 1, "IMPORT"],
   ["'trio' not found in `markers` configuration option", 2, "CONFIG"],
   ["'trio' not found in markers configuration option", 2, "CONFIG"],

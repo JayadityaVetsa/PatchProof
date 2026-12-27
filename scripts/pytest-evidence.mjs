@@ -19,6 +19,9 @@ await temporaryDirectory("patchproof pytest ", async (root) => {
       "def test_import(): raise ImportError('unavailable')",
       "@pytest.mark.parametrize('query', ['canda', 'united state of america'])",
       "def test_lookup(query): raise LookupError(query)",
+      "def test_missing_exception():",
+      "    with pytest.raises(ValueError): pass",
+      "def test_faked_message(): pytest.fail('DID NOT RAISE ValueError')",
       "def test_skip(): pytest.skip('not supported')",
       "@pytest.fixture",
       "def broken(): assert False",
@@ -41,6 +44,8 @@ await temporaryDirectory("patchproof pytest ", async (root) => {
     error: "test_exception",
     lookup: "test_exception",
     import: "infrastructure_failure",
+    missing_exception: "assertion_failure",
+    faked_message: "infrastructure_failure",
     skip: "infrastructure_failure",
     fixture: "infrastructure_failure",
     parameters: "pass",
@@ -77,5 +82,5 @@ await temporaryDirectory("patchproof pytest ", async (root) => {
       name + "\n" + run.stdout + "\n" + run.stderr,
     );
   }
-  console.log("Eight real pytest evidence checks passed.");
+  console.log("Ten real pytest evidence checks passed.");
 });

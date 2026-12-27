@@ -1,8 +1,8 @@
 # Would the changed test catch the bug?
 
-We replayed one historical fix in each of **30 Python repositories**. With reviewed failure rules, 17 fixes earned a proven result and 8 remained inconclusive. Start with [IceCream's timer](./timer.md) for a single assertion.
+We replayed one historical fix in each of **30 Python repositories**. In the [latest development run](./comparison.md), 21 fixes earned proof, 5 were not proven, 3 remained inconclusive and 1 had no selected tests. Start with [IceCream's timer](./timer.md) for a single assertion.
 
-## Controlled replay comparison
+## Controlled replay comparison for 0.1.5
 
 We ran the same 30 pinned fixes and 60 selected test targets on public GitHub runners, first with [v0.1.4](https://github.com/JayadityaVetsa/PatchProof/actions/runs/52030535238) and then with [reviewed failure rules](https://github.com/JayadityaVetsa/PatchProof/actions/runs/52031455427). We checked the upstream revisions and selected IDs for every pair. These are two complete runs. No result was replaced with a better retry.
 

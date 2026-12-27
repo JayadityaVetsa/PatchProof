@@ -11,6 +11,9 @@ export const probe = [
   "import json, pytest, sys",
   String.raw`import ast, os
 controls = json.loads(os.environ.pop('PATCHPROOF_CONTROLS', '') or '{}')
+suite = len(sys.argv) > 1 and sys.argv[1] == '--patchproof-suite'
+if suite:
+    sys.argv.pop(1)
 verified = []
 
 def matches(frame, cls, schema, instance):
@@ -21,7 +24,7 @@ def matches(frame, cls, schema, instance):
             and repr(local['instance']) == repr(instance)
             and local.get('_schema') is obj.schema)
 
-def check_replay(item, call, rule, yields):
+def check_replay(item, call, rule, yields, origins):
     exc = call.excinfo
     frames = []
     if exc is not None:
@@ -38,14 +41,14 @@ def check_replay(item, call, rule, yields):
     if not r:
         return True
     from jsonschema import validators, exceptions
-    cls = {'Draft7Validator': validators.Draft7Validator,
-           'Draft202012Validator': validators.Draft202012Validator}[r['validator']]
+    cls = getattr(validators, r['validator'])
     schema, instance, valid = [ast.literal_eval(r[k]) for k in ('schema','instance','validInstance')]
     cls.check_schema(schema)
     if list(cls(schema).iter_errors(valid)):
         return False
     def expected(err):
-        return isinstance(err, exceptions.ValidationError) and err.validator == r['keyword']
+        return (isinstance(err, exceptions.ValidationError) and err.validator == r['keyword']
+                and ('expectedMessage' not in r or err.message == r['expectedMessage']))
     def origin(frame):
         return (frame.f_globals.get('__name__') == 'jsonschema._utils'
                 and frame.f_code.co_name == 'extras_msg')
@@ -57,14 +60,31 @@ def check_replay(item, call, rule, yields):
             tb = tb.tb_next
         return (exc is not None and exc.type is TypeError and str(error) == str(exc.value)
                 and origin(tb.tb_frame) and origin(frames[-1])
-                and any(matches(f, cls, schema, instance) for f in frames))
+                and any(f is frames[-1] for f in origins))
     return (exc is None and len(errors) == 1 and expected(errors[0])
             and len(yields) == 1 and expected(yields[0]))
+
+def missing_exception(exc):
+    # A pytest.fail() with the same text must never count as a failed assertion.
+    if exc.type is not pytest.fail.Exception:
+        return False
+    tb = exc.value.__traceback__
+    while tb:
+        frame = tb.tb_frame
+        if frame.f_globals.get('__name__') == '_pytest.raises' and frame.f_code.co_name == '__exit__':
+            ctx = frame.f_locals.get('self')
+            return (type(ctx) is getattr(pytest, 'RaisesExc', None)
+                    and frame.f_code is type(ctx).__exit__.__code__
+                    and frame.f_locals.get('exc_type', False) is None
+                    and str(exc.value).startswith('DID NOT RAISE'))
+        tb = tb.tb_next
+    return False
 
 class Controls:
     @pytest.hookimpl(hookwrapper=True)
     def pytest_runtest_call(self, item):
         self.yields = []
+        self.origins = []
         r = controls.get(item.nodeid, {}).get('jsonschemaReplay')
         if not r or sys.getprofile() is not None:
             yield
@@ -74,6 +94,15 @@ class Controls:
             cls = getattr(validators, r['validator'])
             schema, instance = [ast.literal_eval(r[k]) for k in ('schema','instance')]
             def observe(frame, event, value):
+                # unittest.assertRaises clears locals before pytest sees an unexpected error.
+                # Bind the live validator input to this particular failing frame.
+                if event == 'call' and frame.f_code.co_name == 'extras_msg':
+                    parent = frame.f_back
+                    while parent:
+                        if matches(parent, cls, schema, instance):
+                            self.origins.append(frame)
+                            break
+                        parent = parent.f_back
                 if (event == 'return' and value is not None and frame.f_code is cls.iter_errors.__code__
                         and matches(frame, cls, schema, instance)):
                     self.yields.append(value)
@@ -90,7 +119,7 @@ class Controls:
         rule = controls.get(item.nodeid)
         if rule and call.when == 'call':
             try:
-                if check_replay(item, call, rule, self.yields):
+                if check_replay(item, call, rule, self.yields, self.origins):
                     verified.append([item.nodeid, 'base' if call.excinfo else 'head'])
             except Exception:
                 pass  # Missing evidence must never upgrade the result.
@@ -101,7 +130,7 @@ class Controls:
   "    def pytest_runtest_makereport(self, item, call):",
   "        if call.when == 'call':",
   "            if call.excinfo is None: calls.append([item.nodeid, 'pass'])",
-  "            elif call.excinfo.errisinstance(AssertionError): calls.append([item.nodeid, 'assertion'])",
+  "            elif call.excinfo.errisinstance(AssertionError) or missing_exception(call.excinfo): calls.append([item.nodeid, 'assertion'])",
   "            elif call.excinfo.errisinstance(Exception) and not call.excinfo.errisinstance((ImportError, OSError, MemoryError, RecursionError, SyntaxError)):",
   "                cls = call.excinfo.type",
   "                kind = ('' if cls.__module__ == 'builtins' else cls.__module__ + '.') + cls.__qualname__",
@@ -112,7 +141,10 @@ class Controls:
   "            else: calls.append([item.nodeid, 'other'])",
   "    def pytest_runtest_logreport(self, report):",
   "        if report.when != 'call' and report.failed: errors.append(report.nodeid)",
-  "        if report.when == 'call' and (report.skipped or hasattr(report, 'wasxfail')): errors.append(report.nodeid)",
+  "        if report.when == 'call' and (not suite or report.nodeid in controls) and (report.skipped or hasattr(report, 'wasxfail')): errors.append(report.nodeid)",
+  "        if suite and report.when == 'call' and report.skipped and report.nodeid not in controls:",
+  "            if calls and calls[-1][0] == report.nodeid: calls.pop()",
+  "        if suite and report.failed and report.nodeid not in controls: errors.append(report.nodeid)",
   "    def pytest_collectreport(self, report):",
   "        if report.failed: errors.append(report.nodeid)",
   "code = pytest.main(sys.argv[1:], plugins=[Evidence()] + ([Controls()] if controls else []))",
@@ -165,6 +197,8 @@ export function pythonOutcome(
   const text = result.stdout + "\n" + result.stderr;
   try {
     const report = record(text);
+    const rules = phase === "suite" ? context?.configuration.expectedSuiteFailures : undefined;
+    if (rules && !report) return invalid;
     if (report) {
       if (
         !Array.isArray(report.errors) ||
@@ -179,9 +213,10 @@ export function pythonOutcome(
         if (!Array.isArray(call) || typeof id !== "string" || ids.has(id)) return invalid;
         if (status === "exception") {
           if (
-            phase !== "test" ||
-            test?.granularity !== "case" ||
-            context?.configuration.targetedTest ||
+            (!rules &&
+              (phase !== "test" ||
+                test?.granularity !== "case" ||
+                context?.configuration.targetedTest)) ||
             call.length !== 4 ||
             typeof type !== "string" ||
             !type ||
@@ -198,6 +233,25 @@ export function pythonOutcome(
             : id !== test.id && !id.startsWith(test.id + "["))
         )
           return invalid;
+      }
+      if (rules && context) {
+        const wanted = Object.keys(rules);
+        if (
+          !wanted.length ||
+          !verifiedReplays(result, wanted, context.role) ||
+          !wanted.every((id) => ids.has(id))
+        )
+          return invalid;
+        const base = context.role === "base";
+        if (result.exitCode !== (base ? 1 : 0)) return invalid;
+        for (const [id, status, type, message] of report.calls) {
+          const rule = Object.hasOwn(rules, id) ? rules[id] : undefined;
+          if (base && rule) {
+            if (status !== "exception" || type !== rule.type || message !== rule.message)
+              return invalid;
+          } else if (status !== "pass") return invalid;
+        }
+        return base ? "test_exception" : "pass";
       }
       const failed = report.calls.some(([, status]) => status === "assertion");
       if (report.calls.some(([, status]) => status === "exception")) {
@@ -221,6 +275,13 @@ export function pythonOutcome(
   if (
     /\b[1-9]\d* (?:skipped|xfailed)\b/i.test(text) &&
     (phase === "test" || !/\b[1-9]\d* (?:passed|failed)\b/.test(text))
+  )
+    return invalid;
+  // A single assertion must not disguise unrelated errors elsewhere in a text suite.
+  if (
+    phase === "suite" &&
+    result.exitCode === 1 &&
+    /^E\s+(?!AssertionError:)[\w.]+(?:Error|Exception|FailedHealthCheck):/m.test(text)
   )
     return invalid;
   if (result.exitCode === 0) return "pass";

@@ -575,6 +575,16 @@ export class PythonAdapter implements PatchProofAdapter {
   }
 
   async suitePlan(context: WorktreeContext): Promise<CommandSpec> {
+    if (context.configuration.expectedSuiteFailures) {
+      return withVenv(
+        {
+          executable: pythonInVenv(context.worktreeRoot, context.projectRoot),
+          args: ["-c", probe, "--patchproof-suite", "-q"],
+          display: "python -m pytest -q (with PatchProof suite controls)",
+        },
+        context,
+      );
+    }
     if (context.configuration.suite) {
       return withVenv(
         commandFromTemplate(context.configuration.suite, { worktree: context.worktreeRoot }),

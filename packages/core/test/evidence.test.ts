@@ -106,6 +106,22 @@ describe("framework evidence", () => {
       redactText(JSON.stringify({ path: root + "\\test" }), { repositoryRoot: root }),
     ).not.toContain("private-user");
   });
+  it("keeps mixed runtime errors and assertions inconclusive in text suites", () => {
+    const py = new PythonAdapter();
+    for (const e of ["TypeError", "hypothesis.errors.FailedHealthCheck", "module.SomeException"]) {
+      expect(
+        py.normalize(
+          raw("E    assert False\nE    " + e + ": other problem", 1),
+          "suite",
+          undefined,
+          context,
+        ),
+      ).toBe("infrastructure_failure");
+    }
+    expect(
+      py.normalize(raw("E    AssertionError: wrong value", 1), "suite", undefined, context),
+    ).toBe("assertion_failure");
+  });
   it("accepts suites with executed and skipped pytest cases", () => {
     const py = new PythonAdapter();
     expect(py.normalize(raw("12 passed, 1 skipped"), "suite", undefined, context)).toBe("pass");
@@ -126,6 +142,63 @@ describe("framework evidence", () => {
     expect(verdict([[node + "[one]", "pass"]], [], 0)).toBe("pass");
     expect(verdict([[node + "2", "pass"]], [], 0)).toBe("infrastructure_failure");
     expect(verdict([], [], 0)).toBe("infrastructure_failure");
+  });
+  it("requires every expected suite exception with exact controls and no additional failures", () => {
+    const adapter = new PythonAdapter();
+    const rule = {
+      type: "TypeError",
+      message: "known",
+      source: "src/test.py:14",
+      jsonschemaReplay: {
+        validator: "Draft7Validator",
+        schema: "{}",
+        instance: "[]",
+        validInstance: "[]",
+        keyword: "additionalItems",
+      },
+    } as const;
+    const failure = [node, "exception", rule.type, rule.message];
+    const invalid = "infrastructure_failure";
+    function classify(
+      calls: string[][],
+      role: "base" | "head" = "base",
+      verified: string[][] = [[node, role]],
+      errors: string[] = [],
+    ) {
+      return adapter.normalize(
+        raw(
+          "PATCHPROOF_PYTEST " + JSON.stringify({ calls, errors, verified }),
+          role === "base" ? 1 : 0,
+        ),
+        "suite",
+        undefined,
+        {
+          ...context,
+          role,
+          configuration: { ...context.configuration, expectedSuiteFailures: { [node]: rule } },
+        },
+      );
+    }
+    expect(classify([failure])).toBe("test_exception");
+    expect(classify([[node, "pass"]], "head")).toBe("pass");
+    expect(classify([[node, "pass"]])).toBe(invalid);
+    expect(classify([failure], "head")).toBe(invalid);
+    expect(classify([failure], "base", [])).toBe(invalid);
+    expect(classify([failure], "base", [[node, "head"]])).toBe(invalid);
+    expect(classify([failure], "base", undefined, ["fixture"])).toBe(invalid);
+    expect(classify([[node, "exception", rule.type, "different"]])).toBe(invalid);
+    expect(classify([failure, ["other", "exception", rule.type, rule.message]])).toBe(invalid);
+    expect(classify([failure, ["other", "assertion"]])).toBe(invalid);
+    expect(classify([["other", "pass"]], "head")).toBe(invalid);
+    expect(
+      classify(
+        [
+          [node, "pass"],
+          [node, "pass"],
+        ],
+        "head",
+      ),
+    ).toBe(invalid);
   });
   it("requires one verified control per exact node on the correct side", () => {
     function verified(rows: unknown, ids = [node]) {

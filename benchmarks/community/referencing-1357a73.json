@@ -5,5 +5,10 @@
   "head": "1357a73d481fdafaa35b4c62f344b56a9d6fa9e3",
   "title": "Handle empty pointers (root pointers) in Resource.pointer.",
   "adapter": "python",
-  "dependencies": ["hypothesis", "jsonschema-specifications"]
+  "dependencies": [
+    "jsonschema==4.17.3",
+    "pytest-subtests",
+    "hypothesis",
+    "jsonschema-specifications"
+  ]
 }

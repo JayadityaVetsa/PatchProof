@@ -6,18 +6,21 @@
   "title": "Fix typed deque serialization in the msgspec converter",
   "adapter": "python",
   "dependencies": [
-    "hypothesis",
-    "msgspec",
+    "hypothesis==6.135.26",
+    "msgspec==0.21.1",
     "pytest-benchmark",
     "orjson",
     "ujson",
     "pyyaml",
-    "cbor2",
+    "cbor2==5.9.0",
     "msgpack",
-    "tomlkit",
+    "tomlkit==0.13.3",
     "immutables",
-    "pymongo",
+    "pymongo==4.18.3",
     "toml",
-    "isodate"
-  ]
+    "isodate",
+    "tomli-w==1.2.0",
+    "attrs==25.4.0"
+  ],
+  "pytest": "9.0.3"
 }

@@ -42,6 +42,28 @@ const config = z
         include: z.array(z.string()).optional(),
         exclude: z.array(z.string()).optional(),
         support: z.array(z.string()).optional(),
+        expectedSuiteFailures: z
+          .record(
+            z.string(),
+            z
+              .object({
+                type: z.literal("TypeError"),
+                message: z.string(),
+                source: z.string(),
+                jsonschemaReplay: z
+                  .object({
+                    validator: z.string(),
+                    keyword: z.string(),
+                    instance: z.string(),
+                    schema: z.string(),
+                    validInstance: z.string(),
+                    expectedMessage: z.string().optional(),
+                  })
+                  .strict(),
+              })
+              .strict(),
+          )
+          .optional(),
         expectedFailures: z
           .record(
             z.string(),
@@ -52,8 +74,16 @@ const config = z
                 source: z.string().optional(),
                 jsonschemaReplay: z
                   .object({
-                    validator: z.enum(["Draft7Validator", "Draft202012Validator"]),
+                    validator: z.enum([
+                      "Draft3Validator",
+                      "Draft4Validator",
+                      "Draft6Validator",
+                      "Draft7Validator",
+                      "Draft201909Validator",
+                      "Draft202012Validator",
+                    ]),
                     keyword: z.string(),
+                    expectedMessage: z.string().optional(),
                     schema: z.string(),
                     instance: z.string(),
                     validInstance: z.string(),
