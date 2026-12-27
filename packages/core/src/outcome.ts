@@ -27,6 +27,11 @@ export function groupFailureRules(
       unknown.push(id);
       continue;
     }
+    if (
+      (rule.source || rule.jsonschemaReplay) &&
+      (!allowParameters || target.granularity !== "case")
+    )
+      throw new Error("Controlled replays require the built-in pytest runner and a test case.");
     const group = grouped.get(target.id) ?? new Map<string, ExpectedFailureRule>();
     group.set(id, rule);
     if (group.size > 1 && group.has(target.id))

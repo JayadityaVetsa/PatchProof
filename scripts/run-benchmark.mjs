@@ -1,6 +1,6 @@
 import { cases as loadCases } from "./community-cases.mjs";
 import { spawn } from "node:child_process";
-import { mkdir, mkdtemp, rm, writeFile } from "node:fs/promises";
+import { readFile, mkdir, mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { basename, join, resolve } from "node:path";
 import { parseArgs } from "node:util";
@@ -19,6 +19,9 @@ if (!["inspect", "check"].includes(values.mode)) {
   throw new Error("--mode must be inspect or check.");
 }
 
+const replays = JSON.parse(
+  await readFile(join(root, "benchmarks", "controlled-replays.json"), "utf8"),
+);
 const manifest = { cases: await loadCases() };
 const cases = values.case
   ? manifest.cases.filter((item) => item.id === values.case)
@@ -91,6 +94,7 @@ for (const item of cases) {
           include: item.include,
           exclude: [],
           support: item.support ?? [],
+          expectedFailures: replays[item.id] ?? {},
         },
         report: { format: "json", output: null },
       }),
@@ -111,7 +115,11 @@ for (const item of cases) {
     if (values.mode === "check") args.push("--yes", "--quiet");
     const execution = await run(process.execPath, args, {
       cwd: repository,
-      env: { ...process.env, CI: "true" },
+      env: {
+        ...process.env,
+        CI: "true",
+        ...(item.id === "jsonschema-8cff13d" ? { PYTHONHASHSEED: "0" } : {}),
+      },
     });
     let parsed = null;
     try {

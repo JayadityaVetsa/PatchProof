@@ -9,6 +9,92 @@ import type {
 // assertions in the test call from errors in fixtures or collection.
 export const probe = [
   "import json, pytest, sys",
+  String.raw`import ast, os
+controls = json.loads(os.environ.pop('PATCHPROOF_CONTROLS', '') or '{}')
+verified = []
+
+def matches(frame, cls, schema, instance):
+    local = frame.f_locals
+    obj = local.get('self')
+    return (frame.f_code is cls.iter_errors.__code__ and type(obj) is cls
+            and repr(obj.schema) == repr(schema) and 'instance' in local
+            and repr(local['instance']) == repr(instance)
+            and local.get('_schema') is obj.schema)
+
+def check_replay(item, call, rule, yields):
+    exc = call.excinfo
+    frames = []
+    if exc is not None:
+        tb = exc.value.__traceback__
+        while tb:
+            frames.append(tb.tb_frame)
+            last = tb
+            tb = tb.tb_next
+        if 'source' in rule:
+            path = os.path.relpath(last.tb_frame.f_code.co_filename, item.config.invocation_params.dir)
+            if path.replace(os.sep, '/') + ':' + str(last.tb_lineno) != rule['source']:
+                return False
+    r = rule.get('jsonschemaReplay')
+    if not r:
+        return True
+    from jsonschema import validators, exceptions
+    cls = {'Draft7Validator': validators.Draft7Validator,
+           'Draft202012Validator': validators.Draft202012Validator}[r['validator']]
+    schema, instance, valid = [ast.literal_eval(r[k]) for k in ('schema','instance','validInstance')]
+    cls.check_schema(schema)
+    if list(cls(schema).iter_errors(valid)):
+        return False
+    def expected(err):
+        return isinstance(err, exceptions.ValidationError) and err.validator == r['keyword']
+    def origin(frame):
+        return (frame.f_globals.get('__name__') == 'jsonschema._utils'
+                and frame.f_code.co_name == 'extras_msg')
+    try:
+        errors = list(cls(schema).iter_errors(instance))
+    except TypeError as error:
+        tb = error.__traceback__
+        while tb.tb_next:
+            tb = tb.tb_next
+        return (exc is not None and exc.type is TypeError and str(error) == str(exc.value)
+                and origin(tb.tb_frame) and origin(frames[-1])
+                and any(matches(f, cls, schema, instance) for f in frames))
+    return (exc is None and len(errors) == 1 and expected(errors[0])
+            and len(yields) == 1 and expected(yields[0]))
+
+class Controls:
+    @pytest.hookimpl(hookwrapper=True)
+    def pytest_runtest_call(self, item):
+        self.yields = []
+        r = controls.get(item.nodeid, {}).get('jsonschemaReplay')
+        if not r or sys.getprofile() is not None:
+            yield
+            return
+        try:
+            from jsonschema import validators
+            cls = getattr(validators, r['validator'])
+            schema, instance = [ast.literal_eval(r[k]) for k in ('schema','instance')]
+            def observe(frame, event, value):
+                if (event == 'return' and value is not None and frame.f_code is cls.iter_errors.__code__
+                        and matches(frame, cls, schema, instance)):
+                    self.yields.append(value)
+        except Exception:
+            yield
+            return
+        try:
+            sys.setprofile(observe)
+            yield
+        finally:
+            sys.setprofile(None)
+
+    def pytest_runtest_makereport(self, item, call):
+        rule = controls.get(item.nodeid)
+        if rule and call.when == 'call':
+            try:
+                if check_replay(item, call, rule, self.yields):
+                    verified.append([item.nodeid, 'base' if call.excinfo else 'head'])
+            except Exception:
+                pass  # Missing evidence must never upgrade the result.
+`,
   "calls = []",
   "errors = []",
   "class Evidence:",
@@ -29,13 +115,15 @@ export const probe = [
   "        if report.when == 'call' and (report.skipped or hasattr(report, 'wasxfail')): errors.append(report.nodeid)",
   "    def pytest_collectreport(self, report):",
   "        if report.failed: errors.append(report.nodeid)",
-  "code = pytest.main(sys.argv[1:], plugins=[Evidence()])",
-  "print('\\nPATCHPROOF_PYTEST ' + json.dumps({'calls': calls, 'errors': errors}))",
+  "code = pytest.main(sys.argv[1:], plugins=[Evidence()] + ([Controls()] if controls else []))",
+  "print('\\nPATCHPROOF_PYTEST ' + json.dumps({'calls': calls, 'errors': errors, 'verified': verified}))",
   "sys.exit(code)",
 ].join("\n");
 
 type Call = [string, string, string?, string?];
-function record(output: string): { calls: Call[]; errors: string[] } | undefined {
+function record(
+  output: string,
+): { calls: Call[]; errors: string[]; verified?: [string, string][] } | undefined {
   const rows = output.split(/\r?\n/).filter((line) => line.startsWith("PATCHPROOF_PYTEST "));
   if (rows.length > 1) throw new Error("More than one pytest report");
   if (rows.length) return JSON.parse(rows[0]!.slice("PATCHPROOF_PYTEST ".length));
@@ -47,6 +135,22 @@ export function pytestNames(output: string): string[] | undefined {
 }
 export function pytestExceptions(output: string) {
   return record(output)?.calls.filter(([, status]) => status === "exception") ?? [];
+}
+export function verifiedReplays(
+  result: Pick<RawProcessResult, "stdout" | "stderr">,
+  ids: string[],
+  side: "base" | "head",
+) {
+  const rows = record(result.stdout + "\n" + result.stderr)?.verified;
+  return (
+    Array.isArray(rows) &&
+    rows.length === ids.length &&
+    ids.every((id) =>
+      rows.some(
+        (row) => Array.isArray(row) && row.length === 2 && row[0] === id && row[1] === side,
+      ),
+    )
+  );
 }
 export function pythonOutcome(
   result: RawProcessResult,

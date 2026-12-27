@@ -35,6 +35,13 @@ jobs:
           python-version: "3.12"
       - run: pnpm install --frozen-lockfile
       - run: pnpm check
+      - name: Verify jsonschema regression and negative controls
+        if: matrix.os == 'ubuntu-latest' && matrix.node == 24
+        run: |
+          python -m pip install pytest==8.4.2 jsonschema==4.19.2
+          python -m pip install --no-deps --target "$RUNNER_TEMP/base" jsonschema==4.19.1
+          python -m pip install --no-deps --target "$RUNNER_TEMP/head" jsonschema==4.19.2
+          node scripts/test-controlled-replays.mjs "$RUNNER_TEMP/base" "$RUNNER_TEMP/head"
       - name: Check source coverage
         if: matrix.os == 'ubuntu-latest' && matrix.node == 24
         run: pnpm test:coverage

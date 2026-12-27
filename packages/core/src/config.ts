@@ -33,6 +33,17 @@ const expectedFailureSchema = z
   .object({
     type: reasonTextSchema.refine((value) => value.length <= 128, "Failure types are too long."),
     message: reasonTextSchema,
+    source: reasonTextSchema.regex(/^[a-zA-Z0-9_./-]+[.]py:[1-9][0-9]*$/).optional(),
+    jsonschemaReplay: z
+      .object({
+        validator: z.enum(["Draft7Validator", "Draft202012Validator"]),
+        schema: reasonTextSchema,
+        instance: reasonTextSchema,
+        validInstance: reasonTextSchema,
+        keyword: reasonTextSchema,
+      })
+      .strict()
+      .optional(),
     contains: reasonTextSchema
       .refine((value) => value.length >= 8, "Diagnostic literals must be at least 8 characters.")
       .optional(),

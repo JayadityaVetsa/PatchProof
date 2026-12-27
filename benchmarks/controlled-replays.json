@@ -1,0 +1,92 @@
+{
+  "boltons-2873144": {
+    "tests/test_statsutils.py::test_format_histogram_counts_all_zero": {
+      "type": "ZeroDivisionError",
+      "message": "float division by zero",
+      "source": "boltons/statsutils.py:835"
+    }
+  },
+  "flask-7203fea": {
+    "tests/test_basic.py::test_run_from_config[None-None-[::1]:8080-::1-8080]": {
+      "type": "ValueError",
+      "message": "invalid literal for int() with base 10: ':1]:8080'",
+      "source": "src/flask/app.py:735"
+    }
+  },
+  "inflect-fe40350": {
+    "tests/test_pwd.py::Test::test_plural_phrase_changing_word_count": {
+      "type": "IndexError",
+      "message": "list index out of range",
+      "source": "inflect/__init__.py:2384"
+    }
+  },
+  "jinja-66587ce": {
+    "tests/test_regression.py::test_load_parameter_when_set_in_all_if_branches": {
+      "type": "jinja2.exceptions.UndefinedError",
+      "message": "'a' is undefined",
+      "source": "src/jinja2/environment.py:490"
+    }
+  },
+  "marshmallow-5761bea": {
+    "tests/test_fields.py::TestPluckFiekd::test_pluck_empty_data_key[True]": {
+      "type": "marshmallow.exceptions.ValidationError",
+      "message": "{'child': {0: {'value': ['Unknown field.']}, 1: {'value': ['Unknown field.']}}}",
+      "source": "src/marshmallow/schema.py:942"
+    },
+    "tests/test_fields.py::TestPluckFiekd::test_pluck_empty_data_key[False]": {
+      "type": "marshmallow.exceptions.ValidationError",
+      "message": "{'child': {'value': ['Unknown field.']}}",
+      "source": "src/marshmallow/schema.py:942"
+    }
+  },
+  "jsonschema-8cff13d": {
+    "jsonschema/tests/test_validators.py::TestValidationErrorMessages::test_heterogeneous_additionalItems_with_Items": {
+      "type": "TypeError",
+      "message": "'<' not supported between instances of 'int' and 'str'",
+      "source": "jsonschema/_utils.py:94",
+      "jsonschemaReplay": {
+        "validator": "Draft7Validator",
+        "keyword": "additionalItems",
+        "schema": "{'items': [{}], 'additionalItems': False}",
+        "instance": "['foo', 'bar', 37]",
+        "validInstance": "['foo']"
+      }
+    },
+    "jsonschema/tests/test_validators.py::TestValidationErrorMessages::test_heterogeneous_unevaluatedItems_prefixItems": {
+      "type": "TypeError",
+      "message": "'<' not supported between instances of 'int' and 'str'",
+      "source": "jsonschema/_utils.py:94",
+      "jsonschemaReplay": {
+        "validator": "Draft202012Validator",
+        "keyword": "unevaluatedItems",
+        "schema": "{'prefixItems': [{}], 'unevaluatedItems': False}",
+        "instance": "['foo', 'bar', 37]",
+        "validInstance": "['foo']"
+      }
+    },
+    "jsonschema/tests/test_validators.py::TestValidationErrorMessages::test_heterogeneous_properties_additionalProperties": {
+      "type": "TypeError",
+      "message": "'<' not supported between instances of 'int' and 'str'",
+      "source": "jsonschema/_utils.py:94",
+      "jsonschemaReplay": {
+        "validator": "Draft202012Validator",
+        "keyword": "additionalProperties",
+        "schema": "{'properties': {'foo': {}}, 'additionalProperties': False}",
+        "instance": "{'foo': {}, 'a': 'baz', 37: 12}",
+        "validInstance": "{'foo': {}}"
+      }
+    },
+    "jsonschema/tests/test_validators.py::TestValidationErrorMessages::test_heterogeneous_properties_unevaluatedProperties": {
+      "type": "TypeError",
+      "message": "'<' not supported between instances of 'int' and 'str'",
+      "source": "jsonschema/_utils.py:94",
+      "jsonschemaReplay": {
+        "validator": "Draft202012Validator",
+        "keyword": "unevaluatedProperties",
+        "schema": "{'properties': {'foo': {}}, 'unevaluatedProperties': False}",
+        "instance": "{'foo': {}, 'a': 'baz', 37: 12}",
+        "validInstance": "{'foo': {}}"
+      }
+    }
+  }
+}
