@@ -42,7 +42,11 @@ Maintainers may ask contributors to split unrelated changes.
 
 ## Code review expectations
 
-Reviews evaluate correctness, evidence, security, compatibility, clarity, and maintainability. Reviews address the work, not the contributor. AI-assisted contributions are welcome when the contributor understands, tests, and takes responsibility for the result.
+Reviews evaluate correctness, evidence, security, compatibility, clarity, and maintainability. Reviews address the work, not the contributor.
+
+## AI-assisted contributions
+
+AI assistance is welcome for code, tests, and documentation. A human contributor must review the full diff, understand what changed and why, verify the result, and take responsibility for the PR. Describe any material AI assistance and the checks you personally verified in the PR. Be ready to explain the change and respond to review feedback.
 
 ## Development workflow
 
