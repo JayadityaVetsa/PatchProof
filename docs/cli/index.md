@@ -50,6 +50,10 @@ patchproof inspect --test "src/cart.test.ts::cart > tax" --test src/fees.test.ts
 
 ## Offline reports
 
+Printing the HTML report includes every test that matches the current status filter and search, even when a different test is selected on screen. The printed count and test IDs identify the included targets. The overall verdict and full-suite summary still describe the entire run. If nothing matches, the printout shows the empty result. Use **Reset** to include all tests.
+
+Expand **Runner output** or **Why this target?** before printing to include that evidence. Collapsed sections print only their headings. Filtering changes the printout, but the saved HTML still contains the full report.
+
 Run `patchproof demo --output example.html` outside your Git checkout to explore sample results. On a clean feature branch, use the following commands to view real evidence.
 
 ```sh

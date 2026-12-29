@@ -1,3 +1,5 @@
+import { runInNewContext } from "node:vm";
+import { controls } from "../src/viewer.js";
 import { expect, it } from "vitest";
 import { sampleReport } from "../src/sample.js";
 import {
@@ -55,4 +57,49 @@ it("shows both command plans and support files", () => {
     for (const term of ["tests/helper.ts", "head-install", "base-run"])
       expect(result).toContain(term);
   }
+});
+
+it("tracks print membership separately from the selected detail panel", () => {
+  const rows = ["alpha", "beta", "gamma"].map((textContent, i) => ({
+    textContent,
+    dataset: { status: i < 2 ? "proven" : "not_proven" },
+    setAttribute() {},
+  }));
+  const panels = rows.map(() => ({ hidden: false, dataset: { matches: "" } }));
+  const filter = { dataset: { filter: "proven" }, setAttribute() {}, onclick() {} };
+  const input = { value: "", oninput() {} };
+  const reset = { onclick() {} };
+  const matches = { textContent: "" };
+  const empty = { hidden: true };
+  const lists = { ".row": rows, article: panels, "[data-filter]": [filter] };
+  const elements = { input, "#reset": reset, "#matches": matches, "#empty": empty, "#print": {} };
+  runInNewContext(controls, {
+    document: {
+      querySelectorAll: (key: keyof typeof lists) => lists[key],
+      querySelector: (key: keyof typeof elements) => elements[key],
+    },
+  });
+  const included = () => panels.map((p) => p.dataset.matches);
+  filter.onclick();
+  expect(included()).toEqual(["true", "true", "false"]);
+  expect(panels.map((p) => p.hidden)).toEqual([false, true, true]);
+  expect(matches.textContent).toBe("2 of 3 targets");
+  input.value = "gamma";
+  input.oninput();
+  expect(included()).toEqual(["false", "false", "false"]);
+  expect(empty.hidden).toBe(false);
+  reset.onclick();
+  expect(included()).toEqual(["true", "true", "true"]);
+});
+
+it("prints escaped test IDs and wraps long evidence without a scroll box", () => {
+  const r = sampleReport();
+  const id = "case<1>&" + "long".repeat(80);
+  const html = renderHtml({ ...r, tests: [{ ...r.tests[0]!, id }] });
+  expect(html).toContain('class="print-id">ID · case&lt;1&gt;&amp;' + "long".repeat(80));
+  const print = html.split("@media print")[1]!.split("</style>")[0]!;
+  expect(print).toContain("article[hidden]:not([data-matches=false])");
+  expect(print).toMatch(
+    /pre\s*\{[^}]*max-height:none[^}]*overflow:visible[^}]*overflow-wrap:anywhere/,
+  );
 });
