@@ -12,7 +12,11 @@ function show(index){
 function refresh(){
   const term=search.value.trim().toLowerCase();
   filters.forEach(b=>b.setAttribute('aria-pressed',String(status===b.dataset.filter)));
-  rows.forEach(b=>b.hidden=!!(status && b.dataset.status!==status)||!b.textContent.toLowerCase().includes(term));
+  rows.forEach((b,i)=>{
+    b.hidden=!!(status && b.dataset.status!==status)||!b.textContent.toLowerCase().includes(term);
+    // A panel can be hidden on screen just because another matching row is selected.
+    panels[i].dataset.matches=String(!b.hidden);
+  });
   const visible=rows.filter(b=>!b.hidden);
   document.querySelector('#matches').textContent=visible.length+' of '+rows.length+' targets';
   show(rows[current]&&!rows[current].hidden?current:rows.indexOf(visible[0]));
@@ -86,5 +90,23 @@ pre{overflow:auto;white-space:pre-wrap;max-height:265px;background:#142e2d;color
 footer{font-size:13px;color:var(--muted);padding:12px 0 34px}
 @media(max-width:950px){.filters{grid-template-columns:1fr 1fr}.workspace{grid-template-columns: minmax(0,2fr) minmax(0,3fr)}}
 @media(max-width:760px){.bar{height:auto;flex-wrap:wrap;gap:5px;padding:10px 0}.bar span{order:3;width:100%}.workspace{display:block}.detail{margin-top:14px;padding:18px}.rows{max-height:235px}.context{margin-top:18px}.context code{width:100%}.filters{gap:6px;margin-top:14px}.filters button{padding:9px;gap:6px;font-size:13px}.filters b{font-size:17px}.heading{gap:5px;margin-bottom:9px}.run{padding:12px}.pair{gap:8px}.run .meta{display:block}.run .meta span{display:block}.run .verdict{font-size:15px}article{scroll-margin:15px}}
-@media print{aside,.bar button,#empty{display:none!important}.workspace,article[hidden]{display:block!important}article{break-inside:avoid;margin:16px 0}.detail{overflow:visible}body{background:white}}
+.print-id{display:none}
+@media print{
+  body,header,.bar,.brand,.badge,.run,.run .verdict,.notice{color:#111;background:white}
+  .bar button,.filters,.tools,.rows{display:none}
+  .wrap{width:100%;max-width:none;overflow-wrap:anywhere}
+  .bar{height:auto;padding:6px 0;border-bottom:1px solid #555}
+  .workspace,article[hidden]:not([data-matches=false]){display:block!important}
+  aside,.detail,.suite{overflow:visible;border:none;padding:0}
+  aside .meta{padding:0;color:#111}
+  #matches::before{content:"Included in print · "}
+  article{break-inside:avoid;margin:16px 0;padding-top:12px;border-top:1px solid #555}
+  article:has(details[open]){break-inside:auto}
+  h2,summary{break-after:avoid}
+  .pair{break-inside:avoid}
+  .badge,.run{border:1px solid #777}
+  .print-id{display:block;margin-top:4px}
+  details:not([open])>summary::after{content:" (collapsed)"}
+  pre{max-height:none;overflow:visible;overflow-wrap:anywhere;color:#111;background:white;border:1px solid #777}
+}
 `;

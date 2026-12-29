@@ -63,7 +63,7 @@ ${notices(r.diagnostics)}
 <div class="filters" aria-label="Filter by result">${statuses.map((s) => `<button class="${s}" data-filter="${s}" aria-pressed="false"><i></i>${label(s)} <b>${count(s)}</b></button>`).join("")}</div>
 <details class="suite"><summary>Full suite <b>${label(r.suite.status)}</b></summary>${notices(r.suite.diagnostics)}${pair(r.suite.base, r.suite.head)}</details>
 <div class="workspace"><aside><div class="tools"><input type="search" aria-label="Search tests" placeholder="Search tests or files"><button id="reset">Reset</button></div>
-<div class="meta"><span id="matches" aria-live="polite"></span></div>
+<div class="meta"><span id="matches" aria-live="polite">${r.tests.length} of ${r.tests.length} targets</span></div>
 <div class="rows">${r.tests.map((t, i) => `<button class="row ${escape(t.status)}" data-status="${escape(t.status)}" aria-pressed="${i === 0}"><span><i></i>${label(t.status)}</span><strong>${escape(t.displayName)}</strong><code>${escape(t.file)}</code></button>`).join("")}</div></aside>
 <div class="detail" aria-live="polite"><div id="empty" hidden><h2>${r.tests.length ? "No matching tests" : "No eligible changes"}</h2><p>${r.tests.length ? "Reset the filters to show all tests." : "Check the selected revisions and test patterns."}</p></div>
 ${r.tests
@@ -73,6 +73,7 @@ ${r.tests
       i,
     ) => `<article ${i ? "hidden" : ""}><span class="badge ${escape(t.status)}">${label(t.status)}</span><h2>${escape(t.displayName)}</h2>
 <code>${escape(t.file)}${t.selection.sourceRange ? ":" + t.selection.sourceRange.startLine + "–" + t.selection.sourceRange.endLine : ""} · ${label(t.granularity)} level</code>
+<code class="print-id">ID · ${escape(t.id)}</code>
 <p class="advice">${t.status === "not_proven" && t.base?.outcome === "pass" && t.head?.outcome === "pass" ? "This test already passed on base. Add an assertion that exercises the fix." : guidance[t.status]}</p>
 ${notices(t.diagnostics)}${pair(t.base, t.head)}
 <details><summary>Why this target?</summary><p>${escape(t.selection.reason)} ${escape(t.selection.fallbackReason ?? "")}</p><code>Changed lines · ${t.selection.changedRanges.map((range) => range.startLine + "–" + range.endLine).join(", ") || "None"}</code></details></article>`,
