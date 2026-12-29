@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.1.7] - 2026-12-29
+
+- Print the tests that match the current HTML report filters and search. Include the matching count and full test IDs, and let long expanded evidence flow across pages.
+- Pin the installer and GitHub Action examples to the rebuilt 0.1.7 Action.
+- Clarify how contributors can use AI assistance and what they must personally verify.
+
 ## [0.1.6] - 2026-12-27
 
 - Add exact fixed-message checks and full-suite replay controls for the historical jsonschema failure.
