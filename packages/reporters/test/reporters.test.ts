@@ -103,3 +103,123 @@ it("prints escaped test IDs and wraps long evidence without a scroll box", () =>
     /pre\s*\{[^}]*max-height:none[^}]*overflow:visible[^}]*overflow-wrap:anywhere/,
   );
 });
+
+it("searches offline HTML report entries by canonical test ID while preserving text search", () => {
+  const decodeHtml = (s: string) =>
+    s
+      .replaceAll("&quot;", '"')
+      .replaceAll("&#39;", "'")
+      .replaceAll("&gt;", ">")
+      .replaceAll("&lt;", "<")
+      .replaceAll("&amp;", "&");
+  const r = sampleReport();
+  const base = r.tests[0]!;
+  const targets = [
+    {
+      ...base,
+      status: "proven" as const,
+      id: 'tests/auth/test_tokens.py::TestJwt::test_expired[utc+00:00, "strict"]',
+      displayName: "rejects expired token",
+      file: "tests/auth/test_tokens.py",
+    },
+    {
+      ...base,
+      status: "not_proven" as const,
+      id: 'tests/auth/test_session.py::TestCookie::test_expired[utc+00:00, "strict"]',
+      displayName: "rejects expired token",
+      file: "tests/auth/test_session.py",
+    },
+    {
+      ...base,
+      status: "proven" as const,
+      id: 'packages/core/test/parser.test.ts::Parser > edge-cases (a/b): handles <tag> & "quotes"',
+      displayName: "handles special chars",
+      file: "packages/core/test/parser.test.ts",
+    },
+  ];
+  const html = renderHtml({ ...r, tests: targets });
+  expect(html).toContain(
+    'data-id="packages/core/test/parser.test.ts::Parser &gt; edge-cases (a/b): handles &lt;tag&gt; &amp; &quot;quotes&quot;"',
+  );
+  expect(html).not.toContain("<tag>");
+
+  const buttonMatches = [
+    ...html.matchAll(
+      /<button class="row [^"]*" data-status="([^"]*)" data-id="([^"]*)" aria-pressed="([^"]*)">([\s\S]*?)<\/button>/g,
+    ),
+  ];
+  expect(buttonMatches).toHaveLength(3);
+  const rows = buttonMatches.map((m) => {
+    const attrs: Record<string, string> = { "aria-pressed": m[3]! };
+    return {
+      hidden: false,
+      textContent: decodeHtml(m[4]!.replace(/<[^>]+>/g, "")),
+      dataset: { status: decodeHtml(m[1]!), id: decodeHtml(m[2]!) },
+      setAttribute(name: string, value: string) {
+        attrs[name] = value;
+      },
+      getAttribute(name: string) {
+        return attrs[name];
+      },
+    };
+  });
+  expect(rows[1]!.textContent).not.toContain("::TestCookie::");
+
+  const panels = rows.map(() => ({ hidden: false, dataset: { matches: "" } }));
+  const filter = { dataset: { filter: "proven" }, setAttribute() {}, onclick() {} };
+  const input = { value: "", oninput() {} };
+  const reset = { onclick() {} };
+  const matches = { textContent: "" };
+  const empty = { hidden: true };
+  const lists = { ".row": rows, article: panels, "[data-filter]": [filter] };
+  const elements = { input, "#reset": reset, "#matches": matches, "#empty": empty, "#print": {} };
+  runInNewContext(controls, {
+    document: {
+      querySelectorAll: (key: keyof typeof lists) => lists[key],
+      querySelector: (key: keyof typeof elements) => elements[key],
+    },
+  });
+
+  // Exact canonical ID search (with surrounding whitespace and mixed case) disambiguates duplicate names.
+  input.value = `  ${targets[1]!.id.toUpperCase()}  `;
+  input.oninput();
+  expect(rows.map((row) => row.hidden)).toEqual([true, false, true]);
+  expect(rows.map((row) => row.getAttribute("aria-pressed"))).toEqual(["false", "true", "false"]);
+  expect(panels.map((p) => p.hidden)).toEqual([true, false, true]);
+  expect(panels.map((p) => p.dataset.matches)).toEqual(["false", "true", "false"]);
+  expect(matches.textContent).toBe("1 of 3 targets");
+  expect(empty.hidden).toBe(true);
+
+  // Status filter intersects with canonical ID search.
+  filter.onclick();
+  expect(panels.map((p) => p.hidden)).toEqual([true, true, true]);
+  expect(panels.map((p) => p.dataset.matches)).toEqual(["false", "false", "false"]);
+  expect(matches.textContent).toBe("0 of 3 targets");
+  expect(empty.hidden).toBe(false);
+
+  // Reset restores all rows and selects the first target.
+  reset.onclick();
+  expect(matches.textContent).toBe("3 of 3 targets");
+  expect(rows[0]!.getAttribute("aria-pressed")).toBe("true");
+  expect(panels.map((p) => p.dataset.matches)).toEqual(["true", "true", "true"]);
+  expect(empty.hidden).toBe(true);
+
+  // Shared display name search still finds both matching targets.
+  input.value = "rejects expired token";
+  input.oninput();
+  expect(rows.map((row) => row.hidden)).toEqual([false, false, true]);
+  expect(matches.textContent).toBe("2 of 3 targets");
+
+  // File path search still works.
+  input.value = "packages/core/test/parser.test.ts";
+  input.oninput();
+  expect(rows.map((row) => row.hidden)).toEqual([true, true, false]);
+  expect(matches.textContent).toBe("1 of 3 targets");
+
+  // Exact ID containing punctuation and HTML-escaped characters matches only its row.
+  input.value = targets[2]!.id;
+  input.oninput();
+  expect(rows.map((row) => row.hidden)).toEqual([true, true, false]);
+  expect(panels[2]!.hidden).toBe(false);
+  expect(matches.textContent).toBe("1 of 3 targets");
+});

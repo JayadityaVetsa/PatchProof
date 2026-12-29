@@ -13,7 +13,8 @@ function refresh(){
   const term=search.value.trim().toLowerCase();
   filters.forEach(b=>b.setAttribute('aria-pressed',String(status===b.dataset.filter)));
   rows.forEach((b,i)=>{
-    b.hidden=!!(status && b.dataset.status!==status)||!b.textContent.toLowerCase().includes(term);
+    const text=(b.textContent||'').toLowerCase(), id=(b.dataset.id||'').toLowerCase();
+    b.hidden=!!(status && b.dataset.status!==status)||!(text.includes(term)||id.includes(term));
     // A panel can be hidden on screen just because another matching row is selected.
     panels[i].dataset.matches=String(!b.hidden);
   });
