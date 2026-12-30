@@ -48,14 +48,14 @@
   },
   "pnpm": {
     "overrides": {
-      "archiver-utils>glob": "14.0.6",
+      "archiver-utils>glob": "15.0.5",
       "brace-expansion@<1.1.18": "1.1.18",
       "brace-expansion@>=2.0.0 <2.1.7": "2.1.7",
       "brace-expansion@>=3.0.0 <5.0.12": "5.0.12",
       "esbuild": ">=0.28.1",
       "fast-xml-parser@>=5.0.0 <5.12.1": "5.12.1",
       "js-yaml@<4.3.1": "4.3.1",
-      "minimatch@>=7.0.0 <11.0.8": "11.0.13",
+      "minimatch@>=7.0.0 <11.0.8": "11.0.27",
       "postcss@<8.5.23": "8.5.23",
       "semver@>=7.0.0 <7.8.6": "7.8.6",
       "source-map-js@<1.2.2": "1.2.2",
