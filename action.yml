@@ -32,6 +32,8 @@ outputs:
     description: Canonical aggregate status
   report-path:
     description: Generated JSON report path
+  selected-count:
+    description: Number of selected tests
   proven-count:
     description: Number of proven tests
   not-proven-count:
