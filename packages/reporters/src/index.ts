@@ -14,6 +14,43 @@ function markdownText(value: string): string {
     .replace(/([\\[\]*])/g, "\\$1");
 }
 
+const MAX_FALLBACK_REASONS = 5;
+const MAX_FALLBACK_REASON_LENGTH = 160;
+
+function truncateFallbackReason(reason: string): string {
+  const collapsed = reason.replace(/[\r\n]+/g, " ").trim();
+  if (collapsed.length <= MAX_FALLBACK_REASON_LENGTH) return collapsed;
+  return `${collapsed.slice(0, MAX_FALLBACK_REASON_LENGTH - 1)}…`;
+}
+
+function fallbackSummaryLines(report: PatchProofReport): string[] {
+  const caseCount = report.tests.filter((test) => test.granularity === "case").length;
+  const fileTests = report.tests.filter((test) => test.granularity === "file");
+  const fileCount = fileTests.length;
+  if (report.tests.length === 0) {
+    return ["- Targets: 0 selected (0 case-level, 0 file-level)"];
+  }
+  const lines = [
+    `- Targets: ${report.tests.length} selected (${caseCount} case-level, ${fileCount} file-level${fileCount > 0 ? " fallback" : ""})`,
+  ];
+  if (fileCount === 0) return lines;
+  const reasonCounts = new Map<string, number>();
+  for (const test of fileTests) {
+    const key = truncateFallbackReason(test.selection.fallbackReason || "") || "File-level target";
+    reasonCounts.set(key, (reasonCounts.get(key) ?? 0) + 1);
+  }
+  const entries = [...reasonCounts.entries()].sort(
+    (a, b) => b[1] - a[1] || a[0].localeCompare(b[0]),
+  );
+  const shown = entries
+    .slice(0, MAX_FALLBACK_REASONS)
+    .map(([reason, count]) => `${count} × ${markdownText(reason)}`);
+  const overflow = entries.length - MAX_FALLBACK_REASONS;
+  const suffix = overflow > 0 ? `; +${overflow} more` : "";
+  lines.push(`- File-level fallbacks: ${shown.join("; ")}${suffix}`);
+  return lines;
+}
+
 function counts(report: PatchProofReport): Record<TestStatus, number> {
   return {
     proven: report.tests.filter((test) => test.status === "proven").length,
@@ -75,13 +112,17 @@ export function renderMarkdown(report: PatchProofReport): string {
     `- Head: \`${report.repository.headSha}\``,
     `- Adapter: \`${report.execution.adapter}\``,
     `- Suite: **${report.suite.status}**`,
+    ...fallbackSummaryLines(report),
     "",
     "| Status | Test | Selection | Base | Head |",
     "|---|---|---|---|---|",
   ];
   for (const test of report.tests) {
+    const selection = test.selection.fallbackReason
+      ? `${markdownText(test.selection.reason)} (fallback: ${markdownText(test.selection.fallbackReason)})`
+      : markdownText(test.selection.reason);
     lines.push(
-      `| ${test.status} | ${markdownText(test.id)} | ${markdownText(test.selection.reason)} | ${test.base?.outcome ?? "not run"} | ${test.head?.outcome ?? "not run"} |`,
+      `| ${test.status} | ${markdownText(test.id)} | ${selection} | ${test.base?.outcome ?? "not run"} | ${test.head?.outcome ?? "not run"} |`,
     );
   }
   lines.push(

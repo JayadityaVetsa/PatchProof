@@ -103,3 +103,110 @@ it("prints escaped test IDs and wraps long evidence without a scroll box", () =>
     /pre\s*\{[^}]*max-height:none[^}]*overflow:visible[^}]*overflow-wrap:anywhere/,
   );
 });
+
+it("summarizes case vs file fallback counts at the top of markdown reports", () => {
+  const base = sampleReport();
+  const caseTest = base.tests[0]!;
+  const makeFileTest = (id: string, fallbackReason?: string) => ({
+    ...caseTest,
+    id,
+    displayName: id,
+    file: id,
+    granularity: "file" as const,
+    selection: {
+      changedRanges: [{ startLine: 1, endLine: 2 }],
+      reason: "Changed file contains tests.",
+      ...(fallbackReason !== undefined ? { fallbackReason } : {}),
+    },
+  });
+
+  // All-case report
+  const allCaseMd = renderReport(base, "markdown");
+  expect(allCaseMd).toContain("- Targets: 5 selected (5 case-level, 0 file-level)");
+  expect(allCaseMd).not.toContain("- File-level fallbacks:");
+  expect(allCaseMd.indexOf("- Targets:")).toBeLessThan(allCaseMd.indexOf("| Status | Test |"));
+
+  // Mixed report (1 case + 3 file-level across 2 reasons)
+  const mixed = {
+    ...base,
+    tests: [
+      caseTest,
+      makeFileTest("tests/a.test.ts", "Parameterized names are determined at runtime."),
+      makeFileTest("tests/b.test.ts", "Parameterized names are determined at runtime."),
+      makeFileTest(
+        "tests/c.test.ts",
+        "The configured command does not select an individual test ID.",
+      ),
+    ],
+  };
+  const mixedMd = renderReport(mixed, "markdown");
+  expect(mixedMd).toContain("- Targets: 4 selected (1 case-level, 3 file-level fallback)");
+  expect(mixedMd).toContain(
+    "- File-level fallbacks: 2 × Parameterized names are determined at runtime.; 1 × The configured command does not select an individual test ID.",
+  );
+  expect(mixedMd.indexOf("- File-level fallbacks:")).toBeLessThan(
+    mixedMd.indexOf("| Status | Test |"),
+  );
+  // Detailed per-test fallback reason remains in the table row
+  expect(mixedMd).toContain(
+    "Changed file contains tests. (fallback: Parameterized names are determined at runtime.)",
+  );
+
+  // File-only report (including missing fallbackReason -> default label)
+  const fileOnly = {
+    ...base,
+    tests: [
+      makeFileTest("tests/only-a.test.ts"),
+      makeFileTest("tests/only-b.test.ts", "Custom fallback"),
+    ],
+  };
+  const fileOnlyMd = renderReport(fileOnly, "markdown");
+  expect(fileOnlyMd).toContain("- Targets: 2 selected (0 case-level, 2 file-level fallback)");
+  expect(fileOnlyMd).toContain(
+    "- File-level fallbacks: 1 × Custom fallback; 1 × File-level target",
+  );
+
+  // Empty report
+  const emptyMd = renderReport({ ...base, tests: [], aggregate: "no_tests" }, "markdown");
+  expect(emptyMd).toContain("- Targets: 0 selected (0 case-level, 0 file-level)");
+  expect(emptyMd).not.toContain("- File-level fallbacks:");
+});
+
+it("escapes and caps file-level fallback reasons in markdown summaries", () => {
+  const base = sampleReport();
+  const template = base.tests[0]!;
+  const longReason = "r".repeat(200);
+  const makeFile = (idx: number, fallbackReason: string) => ({
+    ...template,
+    id: `tests/f${idx}.test.ts`,
+    displayName: `tests/f${idx}.test.ts`,
+    file: `tests/f${idx}.test.ts`,
+    granularity: "file" as const,
+    selection: {
+      changedRanges: [{ startLine: 1, endLine: 2 }],
+      reason: "Changed file.",
+      fallbackReason,
+    },
+  });
+
+  const report = {
+    ...base,
+    tests: [
+      makeFile(1, "<script>|a\nb"),
+      makeFile(2, longReason),
+      makeFile(3, longReason),
+      makeFile(4, "Reason 3"),
+      makeFile(5, "Reason 4"),
+      makeFile(6, "Reason 5"),
+      makeFile(7, "Reason 6"),
+      makeFile(8, "Reason 7"),
+    ],
+  };
+  const md = renderReport(report, "markdown");
+  const fallbackLine = md.split("\n").find((line) => line.startsWith("- File-level fallbacks:"))!;
+  expect(fallbackLine).toContain("&lt;script&gt;&#124;a b");
+  expect(fallbackLine).not.toContain("<script>");
+  expect(fallbackLine).toContain(`${"r".repeat(159)}…`);
+  expect(fallbackLine).not.toContain("r".repeat(160));
+  expect(fallbackLine).toContain("; +2 more");
+});
