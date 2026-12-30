@@ -129,6 +129,22 @@ for (const file of files) {
   }
 }
 
+const cliPkg = JSON.parse(await readFile(join(root, "packages", "cli", "package.json"), "utf8"));
+const pilotPage = join(docs, "pilot", "index.md");
+const pilotSpec = `${cliPkg.name}@latest`;
+const pilotText = (await readFile(pilotPage, "utf8")).replace(/\r\n/g, "\n");
+for (const subcommand of ["inspect", "check"]) {
+  const expected = `npx ${pilotSpec} ${subcommand} --head HEAD`;
+  const hasExpected = [...pilotText.matchAll(/```(?:sh|bash|shell|console)?\n([\s\S]*?)```/g)].some(
+    (match) => match[1].split("\n").some((line) => line.trim() === expected),
+  );
+  if (!hasExpected) {
+    failures.push(
+      `docs/pilot/index.md: expected pilot \`${subcommand}\` command \`${expected}\` (stale pin or missing command).`,
+    );
+  }
+}
+
 const schema = JSON.parse(await readFile(join(docs, "public", "patchproof.schema.json"), "utf8"));
 if (schema.properties?.version?.const !== 1) {
   failures.push("The public configuration schema does not describe version 1.");
