@@ -51,3 +51,42 @@ export async function withPackage(task, run) {
     return run(join(directory, "jayadityavetsa-patchproof-" + version + ".tgz"), directory);
   });
 }
+
+/** Keep long minified lines and total output bounded while preserving context lines. */
+export function boundOutput(text, { maxLineLength = 240, maxTotalLength = 8192 } = {}) {
+  if (!text) return "";
+  const lines = String(text).split(/\r?\n/);
+  const boundedLines = lines.map((line) => {
+    if (line.length <= maxLineLength) return line;
+    const head = Math.min(120, Math.floor(maxLineLength / 2));
+    const tail = Math.min(40, Math.floor(maxLineLength / 4));
+    const omitted = line.length - head - tail;
+    return `${line.slice(0, head)} ... [truncated ${omitted} chars] ... ${line.slice(-tail)}`;
+  });
+  const joined = boundedLines.join("\n").trim();
+  if (joined.length <= maxTotalLength) return joined;
+  const headSize = Math.floor(maxTotalLength / 4);
+  const tailSize = maxTotalLength - headSize;
+  const omitted = joined.length - headSize - tailSize;
+  return `${joined.slice(0, headSize)}\n... [truncated ${omitted} chars] ...\n${joined.slice(-tailSize)}`;
+}
+
+/** Execute a Node script and throw a bounded error when it fails during startup or execution. */
+export async function runBundledNodeScript(scriptPath, options = {}) {
+  try {
+    return await exec(process.execPath, [scriptPath], {
+      ...options,
+      maxBuffer: options.maxBuffer ?? 10 * 1024 * 1024,
+    });
+  } catch (error) {
+    const stderr = boundOutput(error?.stderr);
+    const stdout = boundOutput(error?.stdout);
+    const details = [stderr, stdout].filter(Boolean).join("\n");
+    const status = error?.code !== undefined ? ` (exit ${error.code})` : "";
+    throw new Error(
+      details
+        ? `Bundled Action script failed${status}:\n${details}`
+        : `Bundled Action script failed${status}: ${boundOutput(error?.message || String(error))}`,
+    );
+  }
+}
