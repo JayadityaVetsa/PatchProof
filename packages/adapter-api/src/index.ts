@@ -30,6 +30,12 @@ export interface CommandSpec {
   readonly env?: Readonly<Record<string, string>>;
 }
 
+/** Call observations in execution order, not stable identities across revisions. */
+export interface PytestCaseSummary {
+  readonly total: number;
+  readonly outcomes: readonly ("pass" | "assertion" | "exception" | "other")[];
+}
+
 export interface ProcessEvidence {
   readonly command: CommandSpec;
   readonly cwdRole: "source" | "base" | "head";
@@ -41,6 +47,7 @@ export interface ProcessEvidence {
   readonly stdout: string;
   readonly stderr: string;
   readonly truncated: boolean;
+  readonly pytestCases?: PytestCaseSummary;
 }
 
 export interface RepositoryDiffEntry {
