@@ -1,4 +1,4 @@
-import { verifiedReplays, pytestNames } from "@patchproof/adapter-python";
+import { verifiedReplays, pytestNames, pytestCaseSummary } from "@patchproof/adapter-python";
 import { performance } from "node:perf_hooks";
 import { mkdir } from "node:fs/promises";
 import { explainRun } from "./diagnose.js";
@@ -260,7 +260,12 @@ async function execute(
   signal?.throwIfAborted();
   const outcome =
     phase === "setup" ? normalizeGeneric(raw) : adapter.normalize(raw, phase, test, context);
-  return evidence(command, context.role, startedAt, started, raw, outcome);
+  const run = evidence(command, context.role, startedAt, started, raw, outcome);
+  const pytestCases =
+    adapter.name === "python" && phase === "test" && test && !context.configuration.targetedTest
+      ? pytestCaseSummary(raw, test)
+      : undefined;
+  return pytestCases ? { ...run, pytestCases } : run;
 }
 
 export async function prepareRun(options: EngineOptions): Promise<PreparedRun> {
