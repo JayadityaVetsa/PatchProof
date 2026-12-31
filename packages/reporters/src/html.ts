@@ -6,6 +6,7 @@ import type {
 } from "@patchproof/adapter-api";
 import { sampleReport } from "./sample.js";
 import { style, controls } from "./viewer.js";
+import { caseLines } from "./cases.js";
 
 const escape = (s: string) =>
   s
@@ -33,6 +34,12 @@ function notices(items: readonly Diagnostic[]) {
     )
     .join("");
 }
+function caseDetails(run?: ProcessEvidence) {
+  const [heading, ...cases] = caseLines(run);
+  return heading
+    ? `<div class="case-outcomes"><small>${escape(heading)}</small><ul>${cases.map((item) => `<li>${escape(item)}</li>`).join("")}</ul></div>`
+    : "";
+}
 function pair(base?: ProcessEvidence, head?: ProcessEvidence) {
   return `<div class="pair">${[base, head]
     .map(
@@ -41,7 +48,7 @@ function pair(base?: ProcessEvidence, head?: ProcessEvidence) {
         i,
       ) => `<section class="run"><div class="meta">${i ? "Head" : "Base"} <span>${run ? duration(run.durationMs) : "—"}</span></div>
  <strong class="verdict ${run?.outcome === "pass" ? "proven" : "still_failing"}">${run ? label(run.outcome) : "Not run"}</strong>
- ${run ? `<code>${escape(run.command.display)}</code><small>Exit ${run.exitCode ?? "—"}${run.truncated ? " · Output truncated" : ""}</small>` : ""}</section>`,
+ ${run ? `<code>${escape(run.command.display)}</code><small>Exit ${run.exitCode ?? "—"}${run.truncated ? " · Output truncated" : ""}</small>` : ""}${caseDetails(run)}</section>`,
     )
     .join("")}</div>
  <details><summary>Runner output</summary>${[base, head].map((run, i) => `<b>${i ? "Head" : "Base"}</b><pre>${escape([run?.stdout, run?.stderr].filter(Boolean).join("\n") || "No output")}</pre>`).join("")}</details>`;
