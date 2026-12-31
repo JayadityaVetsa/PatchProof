@@ -2,6 +2,7 @@ import type {
   DiscoveredTest,
   NormalizedOutcome,
   RawProcessResult,
+  PytestCaseSummary,
   WorktreeContext,
 } from "@patchproof/adapter-api";
 
@@ -184,6 +185,70 @@ export function verifiedReplays(
     )
   );
 }
+// Diagnostic only: never feed this summary back into the verdict classifier.
+export function pytestCaseSummary(
+  result: RawProcessResult,
+  test: DiscoveredTest,
+): PytestCaseSummary | undefined {
+  if (
+    test.granularity !== "case" ||
+    result.interrupted ||
+    result.timedOut ||
+    result.signal ||
+    result.truncated ||
+    ![0, 1].includes(result.exitCode ?? -1)
+  )
+    return undefined;
+  try {
+    const report = record(result.stdout + "\n" + result.stderr);
+    if (
+      !report ||
+      !Array.isArray(report.calls) ||
+      !report.calls.length ||
+      !Array.isArray(report.errors) ||
+      report.errors.length
+    )
+      return undefined;
+    const ids = new Set<string>();
+    const outcomes: PytestCaseSummary["outcomes"][number][] = [];
+    let failed = false;
+    for (const call of report.calls) {
+      if (!Array.isArray(call)) return undefined;
+      const [id, status, type, message] = call;
+      // Only a native parametrized function's call evidence is summarized.
+      if (
+        typeof id !== "string" ||
+        !id.startsWith(test.id + "[") ||
+        !id.endsWith("]") ||
+        ids.has(id)
+      )
+        return undefined;
+      if (status === "exception") {
+        if (
+          call.length !== 4 ||
+          typeof type !== "string" ||
+          !type ||
+          typeof message !== "string" ||
+          !message
+        )
+          return undefined;
+      } else if (
+        call.length !== 2 ||
+        (status !== "pass" && status !== "assertion" && status !== "other")
+      ) {
+        return undefined;
+      }
+      ids.add(id);
+      failed ||= status !== "pass";
+      if (outcomes.length < 20) outcomes.push(status);
+    }
+    if (result.exitCode !== (failed ? 1 : 0)) return undefined;
+    return { total: ids.size, outcomes };
+  } catch {
+    return undefined;
+  }
+}
+
 export function pythonOutcome(
   result: RawProcessResult,
   phase: "test" | "suite",

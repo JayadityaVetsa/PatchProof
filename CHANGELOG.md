@@ -1,5 +1,9 @@
 # Changelog
 
+## [Unreleased]
+
+- Show bounded, revision-local parameter call outcomes for native pytest targets without changing proof verdicts.
+
 ## [0.1.7] - 2026-12-29
 
 - Print the tests that match the current HTML report filters and search. Include the matching count and full test IDs, and let long expanded evidence flow across pages.

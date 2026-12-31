@@ -37,6 +37,16 @@ const evidence = z
     stdout: text,
     stderr: text,
     truncated: z.boolean(),
+    pytestCases: z
+      .object({
+        total: number.positive(),
+        outcomes: z
+          .array(z.enum(["pass", "assertion", "exception", "other"]))
+          .min(1)
+          .max(20),
+      })
+      .refine(({ total, outcomes }) => outcomes.length === Math.min(total, 20))
+      .optional(),
   })
   .optional();
 const status = z.enum(["proven", "not_proven", "still_failing", "inconclusive"]);

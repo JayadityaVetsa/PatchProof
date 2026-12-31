@@ -1,4 +1,5 @@
 import type { InspectionResult, PatchProofReport, TestStatus } from "@patchproof/adapter-api";
+import { caseLines } from "./cases.js";
 
 export { renderDemo, renderHtml } from "./html.js";
 export { parseReport } from "./schema.js";
@@ -46,6 +47,13 @@ export function renderText(report: PatchProofReport, debug = false): string {
       lines.push(`  ${diagnostic.code}: ${diagnostic.summary}`);
       if (diagnostic.remediation) lines.push("  " + diagnostic.remediation);
     }
+    for (const [role, run] of [
+      ["Base", test.base],
+      ["Head", test.head],
+    ] as const) {
+      const cases = caseLines(run);
+      if (cases.length) lines.push(`  ${role}:`, ...cases.map((item) => "    " + item));
+    }
     if (debug) {
       if (test.base) lines.push(`  base: ${test.base.command.display} (${test.base.outcome})`);
       if (test.head) lines.push(`  head: ${test.head.command.display} (${test.head.outcome})`);
@@ -83,6 +91,19 @@ export function renderMarkdown(report: PatchProofReport): string {
     lines.push(
       `| ${test.status} | ${markdownText(test.id)} | ${markdownText(test.selection.reason)} | ${test.base?.outcome ?? "not run"} | ${test.head?.outcome ?? "not run"} |`,
     );
+  }
+  for (const test of report.tests) {
+    const base = caseLines(test.base);
+    const head = caseLines(test.head);
+    if (!base.length && !head.length) continue;
+    lines.push("", `### Parameter outcomes: ${markdownText(test.id)}`);
+    for (const [role, cases] of [
+      ["Base", base],
+      ["Head", head],
+    ] as const) {
+      if (cases.length)
+        lines.push("", `**${role}**`, ...cases.map((item) => "- " + markdownText(item)));
+    }
   }
   lines.push(
     "",

@@ -103,3 +103,52 @@ it("prints escaped test IDs and wraps long evidence without a scroll box", () =>
     /pre\s*\{[^}]*max-height:none[^}]*overflow:visible[^}]*overflow-wrap:anywhere/,
   );
 });
+
+it("renders bounded case observations by revision without changing the verdict", () => {
+  const r = sampleReport();
+  const target = r.tests[0]!;
+  const modified = {
+    ...r,
+    tests: [
+      {
+        ...target,
+        status: "inconclusive" as const,
+        base: {
+          ...target.base!,
+          pytestCases: {
+            total: 21,
+            outcomes: [
+              "assertion" as const,
+              "exception" as const,
+              ...Array<"pass">(18).fill("pass"),
+            ],
+          },
+        },
+        head: { ...target.head!, pytestCases: { total: 2, outcomes: ["pass", "pass"] as const } },
+      },
+    ],
+  };
+  expect(parseReport(renderReport(modified, "json"))).toEqual(modified);
+  expect(parseReport(renderReport(r, "json"))).toEqual(r);
+  for (const output of [
+    renderHtml(modified),
+    renderReport(modified, "text"),
+    renderReport(modified, "markdown"),
+  ]) {
+    expect(output).toContain("Case 1: Assertion failure");
+    expect(output).toContain("Case 2: Runtime exception");
+    expect(output).toContain("Case 1: Pass");
+    expect(output).toContain("1 additional cases omitted");
+    expect(output).toContain("not matched across revisions");
+  }
+  const invalid = {
+    ...modified,
+    tests: [
+      {
+        ...modified.tests[0]!,
+        base: { ...modified.tests[0]!.base, pytestCases: { total: 1, outcomes: ["<script>"] } },
+      },
+    ],
+  };
+  expect(() => parseReport(JSON.stringify(invalid))).toThrow();
+});
