@@ -2,7 +2,7 @@ import { mkdtemp, mkdir, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { PythonAdapter } from "../src/index.js";
+import { PythonAdapter, pytestCaseSummary } from "../src/index.js";
 
 describe("Python adapter", () => {
   it("detects pytest projects and discovers a changed test function", async () => {
@@ -253,4 +253,50 @@ describe("Python adapter", () => {
     );
     expect(targeted.display).toBe("python -m pytest -q tests/test_value.py::test_value");
   });
+});
+
+it("bounds parameter call observations and rejects unreliable evidence", () => {
+  const target = {
+    id: "test_value.py::test_value",
+    file: "test_value.py",
+    displayName: "test_value",
+    granularity: "case" as const,
+    changeKind: "added" as const,
+    selectionReason: "added",
+    changedRanges: [],
+    diagnostics: [],
+  };
+  const record = (calls: unknown, errors: unknown = []) => ({
+    stdout: "PATCHPROOF_PYTEST " + JSON.stringify({ calls, errors }),
+    stderr: "",
+    exitCode: 1,
+    signal: null,
+    timedOut: false,
+    interrupted: false,
+  });
+  const calls = Array.from({ length: 25 }, (_, i) => [
+    target.id + "[private-" + i + "]",
+    "assertion",
+  ]);
+  const summary = pytestCaseSummary(record(calls), target);
+  expect(summary).toEqual({ total: 25, outcomes: Array(20).fill("assertion") });
+  expect(JSON.stringify(summary)).not.toContain("private-");
+  for (const raw of [
+    record([calls[0], calls[0]]),
+    record([["sibling[private]", "assertion"]]),
+    record([null]),
+    record([[target.id + "[x]", "invalid"]]),
+    record([[target.id + "[x]", "exception", "RuntimeError"]]),
+    record(calls, ["fixture"]),
+    record([]),
+    { ...record(calls), exitCode: 0 },
+    { ...record(calls), truncated: true },
+    { ...record(calls), timedOut: true },
+    { ...record(calls), interrupted: true },
+    { ...record(calls), signal: "SIGTERM" },
+    { ...record(calls), stdout: "PATCHPROOF_PYTEST invalid" },
+    { ...record(calls), stderr: record(calls).stdout },
+  ])
+    expect(pytestCaseSummary(raw, target)).toBeUndefined();
+  expect(pytestCaseSummary(record(calls), { ...target, granularity: "file" })).toBeUndefined();
 });
