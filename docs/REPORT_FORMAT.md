@@ -16,6 +16,8 @@
 
 A process records its command, role, start, duration, exit code, signal, normalized outcome, captured output and truncation flag. Review redacted output before sharing. A missing process means evidence was unavailable.
 
+Native targeted pytest runs with complete parameter call evidence may include an optional `pytestCases` field on each base/head process. It contains `total` and up to the first 20 `outcomes` (`pass`, `assertion`, `exception`, `other`) in execution order. Labels such as Case 1 are revision-local ordinals, not identities matched between revisions. The summary contains no raw parameter IDs, exception messages or logs; existing captured runner output can still contain sensitive data. The full suite is reported separately. Missing, malformed, interrupted, truncated or non-call error evidence does not produce a parameter summary. These observations are diagnostic; the verdict rules are unchanged.
+
 ## Consume a report
 
 ```sh
