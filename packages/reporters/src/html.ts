@@ -64,7 +64,7 @@ ${notices(r.diagnostics)}
 <details class="suite"><summary>Full suite <b>${label(r.suite.status)}</b></summary>${notices(r.suite.diagnostics)}${pair(r.suite.base, r.suite.head)}</details>
 <div class="workspace"><aside><div class="tools"><input type="search" aria-label="Search tests" placeholder="Search tests or files"><button id="reset">Reset</button></div>
 <div class="meta"><span id="matches" aria-live="polite">${r.tests.length} of ${r.tests.length} targets</span></div>
-<div class="rows">${r.tests.map((t, i) => `<button class="row ${escape(t.status)}" data-status="${escape(t.status)}" aria-pressed="${i === 0}"><span><i></i>${label(t.status)}</span><strong>${escape(t.displayName)}</strong><code>${escape(t.file)}</code></button>`).join("")}</div></aside>
+<div class="rows">${r.tests.map((t, i) => `<button class="row ${escape(t.status)}" data-status="${escape(t.status)}" data-id="${escape(t.id)}" aria-pressed="${i === 0}"><span><i></i>${label(t.status)}</span><strong>${escape(t.displayName)}</strong><code>${escape(t.file)}</code></button>`).join("")}</div></aside>
 <div class="detail" aria-live="polite"><div id="empty" hidden><h2>${r.tests.length ? "No matching tests" : "No eligible changes"}</h2><p>${r.tests.length ? "Reset the filters to show all tests." : "Check the selected revisions and test patterns."}</p></div>
 ${r.tests
   .map(
