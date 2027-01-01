@@ -19,7 +19,7 @@
     "benchmark:local": "node scripts/benchmark-local.mjs",
     "demo": "tsc -b packages/reporters && node scripts/demo.mjs",
     "test:watch": "vitest",
-    "check:docs": "node scripts/check-docs.mjs && node scripts/check-doc-examples.mjs",
+    "check:docs": "node scripts/check-docs.mjs && node scripts/check-doc-examples.mjs && node --test scripts/pilot-commands.test.mjs",
     "docs:dev": "tsc -b packages/reporters && node scripts/demo.mjs --docs && vitepress dev docs",
     "docs:build": "tsc -b packages/reporters && node scripts/demo.mjs --docs && vitepress build docs",
     "docs:preview": "vitepress preview docs",
