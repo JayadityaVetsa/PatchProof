@@ -65,10 +65,21 @@ export function boundOutput(text, { maxLineLength = 240, maxTotalLength = 8192 }
   });
   const joined = boundedLines.join("\n").trim();
   if (joined.length <= maxTotalLength) return joined;
-  const headSize = Math.floor(maxTotalLength / 4);
-  const tailSize = maxTotalLength - headSize;
-  const omitted = joined.length - headSize - tailSize;
-  return `${joined.slice(0, headSize)}\n... [truncated ${omitted} chars] ...\n${joined.slice(-tailSize)}`;
+  let headSize = Math.floor(maxTotalLength / 4);
+  let tailSize = Math.floor(maxTotalLength / 2);
+  while (true) {
+    const omitted = joined.length - headSize - tailSize;
+    const marker = `\n... [truncated ${omitted} chars] ...\n`;
+    if (marker.length >= maxTotalLength) return marker.slice(0, maxTotalLength);
+    const contentLength = maxTotalLength - marker.length;
+    const nextHeadSize = Math.floor(contentLength / 4);
+    const nextTailSize = contentLength - nextHeadSize;
+    if (nextHeadSize === headSize && nextTailSize === tailSize) {
+      return `${joined.slice(0, headSize)}${marker}${joined.slice(-tailSize)}`;
+    }
+    headSize = nextHeadSize;
+    tailSize = nextTailSize;
+  }
 }
 
 /** Execute a Node script and throw a bounded error when it fails during startup or execution. */

@@ -14,7 +14,7 @@
     "lint": "eslint .",
     "format": "prettier --check .",
     "format:write": "prettier --write .",
-    "test": "vitest run",
+    "test": "vitest run && node --test scripts/package-tools.test.mjs",
     "test:coverage": "vitest run --coverage",
     "benchmark:local": "node scripts/benchmark-local.mjs",
     "demo": "tsc -b packages/reporters && node scripts/demo.mjs",
