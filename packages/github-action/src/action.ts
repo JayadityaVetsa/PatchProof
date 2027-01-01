@@ -103,6 +103,7 @@ export async function runAction(): Promise<void> {
     core.setOutput("status", report.aggregate);
     reported = true;
     core.setOutput("report-path", reportPath);
+    core.setOutput("selected-count", report.tests.length);
     for (const status of testStatuses) {
       core.setOutput(
         `${status.replace("_", "-")}-count`,
