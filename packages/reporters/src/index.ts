@@ -17,34 +17,41 @@ function markdownText(value: string): string {
 const MAX_FALLBACK_REASONS = 5;
 const MAX_FALLBACK_REASON_LENGTH = 160;
 
+function normalizeFallbackReason(reason: string): string {
+  return reason.replace(/[\r\n]+/g, " ").trim();
+}
+
 function truncateFallbackReason(reason: string): string {
-  const collapsed = reason.replace(/[\r\n]+/g, " ").trim();
-  if (collapsed.length <= MAX_FALLBACK_REASON_LENGTH) return collapsed;
-  return `${collapsed.slice(0, MAX_FALLBACK_REASON_LENGTH - 1)}…`;
+  if (reason.length <= MAX_FALLBACK_REASON_LENGTH) return reason;
+  return `${reason.slice(0, MAX_FALLBACK_REASON_LENGTH - 1)}…`;
 }
 
 function fallbackSummaryLines(report: PatchProofReport): string[] {
   const caseCount = report.tests.filter((test) => test.granularity === "case").length;
-  const fileTests = report.tests.filter((test) => test.granularity === "file");
-  const fileCount = fileTests.length;
+  const fileCount = report.tests.filter((test) => test.granularity === "file").length;
   if (report.tests.length === 0) {
     return ["- Targets: 0 selected (0 case-level, 0 file-level)"];
   }
-  const lines = [
-    `- Targets: ${report.tests.length} selected (${caseCount} case-level, ${fileCount} file-level${fileCount > 0 ? " fallback" : ""})`,
-  ];
-  if (fileCount === 0) return lines;
   const reasonCounts = new Map<string, number>();
-  for (const test of fileTests) {
-    const key = truncateFallbackReason(test.selection.fallbackReason || "") || "File-level target";
-    reasonCounts.set(key, (reasonCounts.get(key) ?? 0) + 1);
+  let fallbackCount = 0;
+  for (const test of report.tests) {
+    if (test.granularity !== "file") continue;
+    const normalized = normalizeFallbackReason(test.selection.fallbackReason ?? "");
+    if (!normalized) continue;
+    fallbackCount += 1;
+    reasonCounts.set(normalized, (reasonCounts.get(normalized) ?? 0) + 1);
   }
+  const fallbackNote = fallbackCount > 0 ? `, ${fallbackCount} fallback` : "";
+  const lines = [
+    `- Targets: ${report.tests.length} selected (${caseCount} case-level, ${fileCount} file-level${fallbackNote})`,
+  ];
+  if (fallbackCount === 0) return lines;
   const entries = [...reasonCounts.entries()].sort(
     (a, b) => b[1] - a[1] || a[0].localeCompare(b[0]),
   );
   const shown = entries
     .slice(0, MAX_FALLBACK_REASONS)
-    .map(([reason, count]) => `${count} × ${markdownText(reason)}`);
+    .map(([reason, count]) => `${count} × ${markdownText(truncateFallbackReason(reason))}`);
   const overflow = entries.length - MAX_FALLBACK_REASONS;
   const suffix = overflow > 0 ? `; +${overflow} more` : "";
   lines.push(`- File-level fallbacks: ${shown.join("; ")}${suffix}`);

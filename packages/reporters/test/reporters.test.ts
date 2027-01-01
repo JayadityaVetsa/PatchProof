@@ -107,7 +107,11 @@ it("prints escaped test IDs and wraps long evidence without a scroll box", () =>
 it("summarizes case vs file fallback counts at the top of markdown reports", () => {
   const base = sampleReport();
   const caseTest = base.tests[0]!;
-  const makeFileTest = (id: string, fallbackReason?: string) => ({
+  const makeFileTest = (
+    id: string,
+    fallbackReason?: string,
+    reason = "Changed file contains tests.",
+  ) => ({
     ...caseTest,
     id,
     displayName: id,
@@ -115,7 +119,7 @@ it("summarizes case vs file fallback counts at the top of markdown reports", () 
     granularity: "file" as const,
     selection: {
       changedRanges: [{ startLine: 1, endLine: 2 }],
-      reason: "Changed file contains tests.",
+      reason,
       ...(fallbackReason !== undefined ? { fallbackReason } : {}),
     },
   });
@@ -126,11 +130,33 @@ it("summarizes case vs file fallback counts at the top of markdown reports", () 
   expect(allCaseMd).not.toContain("- File-level fallbacks:");
   expect(allCaseMd.indexOf("- Targets:")).toBeLessThan(allCaseMd.indexOf("| Status | Test |"));
 
-  // Mixed report (1 case + 3 file-level across 2 reasons)
+  // Deleted test file has file granularity and no fallbackReason, so it is not counted as a fallback.
+  const deletedOnly = {
+    ...base,
+    tests: [
+      caseTest,
+      makeFileTest(
+        "tests/deleted.test.ts",
+        undefined,
+        "The test file was deleted and cannot be evaluated.",
+      ),
+    ],
+  };
+  const deletedOnlyMd = renderReport(deletedOnly, "markdown");
+  expect(deletedOnlyMd).toContain("- Targets: 2 selected (1 case-level, 1 file-level)");
+  expect(deletedOnlyMd).not.toContain("fallback)");
+  expect(deletedOnlyMd).not.toContain("- File-level fallbacks:");
+
+  // Mixed report (1 case + 1 deleted file + 3 file-level fallbacks across 2 reasons)
   const mixed = {
     ...base,
     tests: [
       caseTest,
+      makeFileTest(
+        "tests/deleted.test.ts",
+        undefined,
+        "The test file was deleted and cannot be evaluated.",
+      ),
       makeFileTest("tests/a.test.ts", "Parameterized names are determined at runtime."),
       makeFileTest("tests/b.test.ts", "Parameterized names are determined at runtime."),
       makeFileTest(
@@ -140,7 +166,7 @@ it("summarizes case vs file fallback counts at the top of markdown reports", () 
     ],
   };
   const mixedMd = renderReport(mixed, "markdown");
-  expect(mixedMd).toContain("- Targets: 4 selected (1 case-level, 3 file-level fallback)");
+  expect(mixedMd).toContain("- Targets: 5 selected (1 case-level, 4 file-level, 3 fallback)");
   expect(mixedMd).toContain(
     "- File-level fallbacks: 2 × Parameterized names are determined at runtime.; 1 × The configured command does not select an individual test ID.",
   );
@@ -152,30 +178,18 @@ it("summarizes case vs file fallback counts at the top of markdown reports", () 
     "Changed file contains tests. (fallback: Parameterized names are determined at runtime.)",
   );
 
-  // File-only report (including missing fallbackReason -> default label)
-  const fileOnly = {
-    ...base,
-    tests: [
-      makeFileTest("tests/only-a.test.ts"),
-      makeFileTest("tests/only-b.test.ts", "Custom fallback"),
-    ],
-  };
-  const fileOnlyMd = renderReport(fileOnly, "markdown");
-  expect(fileOnlyMd).toContain("- Targets: 2 selected (0 case-level, 2 file-level fallback)");
-  expect(fileOnlyMd).toContain(
-    "- File-level fallbacks: 1 × Custom fallback; 1 × File-level target",
-  );
-
   // Empty report
   const emptyMd = renderReport({ ...base, tests: [], aggregate: "no_tests" }, "markdown");
   expect(emptyMd).toContain("- Targets: 0 selected (0 case-level, 0 file-level)");
   expect(emptyMd).not.toContain("- File-level fallbacks:");
 });
 
-it("escapes and caps file-level fallback reasons in markdown summaries", () => {
+it("escapes, groups by full normalized reason, and caps file-level fallback reasons in markdown summaries", () => {
   const base = sampleReport();
   const template = base.tests[0]!;
-  const longReason = "r".repeat(200);
+  const prefix159 = "r".repeat(159);
+  const longReasonA = `${prefix159} alpha`;
+  const longReasonB = `${prefix159} beta`;
   const makeFile = (idx: number, fallbackReason: string) => ({
     ...template,
     id: `tests/f${idx}.test.ts`,
@@ -193,20 +207,22 @@ it("escapes and caps file-level fallback reasons in markdown summaries", () => {
     ...base,
     tests: [
       makeFile(1, "<script>|a\nb"),
-      makeFile(2, longReason),
-      makeFile(3, longReason),
-      makeFile(4, "Reason 3"),
-      makeFile(5, "Reason 4"),
-      makeFile(6, "Reason 5"),
-      makeFile(7, "Reason 6"),
-      makeFile(8, "Reason 7"),
+      makeFile(2, longReasonA),
+      makeFile(3, longReasonA),
+      makeFile(4, longReasonB),
+      makeFile(5, longReasonB),
+      makeFile(6, "Reason 3"),
+      makeFile(7, "Reason 4"),
+      makeFile(8, "Reason 5"),
+      makeFile(9, "Reason 6"),
     ],
   };
   const md = renderReport(report, "markdown");
   const fallbackLine = md.split("\n").find((line) => line.startsWith("- File-level fallbacks:"))!;
   expect(fallbackLine).toContain("&lt;script&gt;&#124;a b");
   expect(fallbackLine).not.toContain("<script>");
-  expect(fallbackLine).toContain(`${"r".repeat(159)}…`);
-  expect(fallbackLine).not.toContain("r".repeat(160));
+  // Two reasons sharing the first 159 characters stay distinct (two 2 × entries, not merged into 4 ×).
+  expect(fallbackLine.match(new RegExp(`2 × ${prefix159}…`, "g"))).toHaveLength(2);
+  expect(fallbackLine).not.toContain(`${prefix159} alpha`);
   expect(fallbackLine).toContain("; +2 more");
 });

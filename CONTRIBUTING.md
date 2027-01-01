@@ -50,7 +50,9 @@ AI assistance is welcome for code, tests, and documentation. A human contributor
 
 ## Development workflow
 
-Use Git, Node.js 22.18+ or 24.11+, and Corepack. The workspace pins pnpm 10.12.1. From the repository root run the following commands.
+Use Git, Corepack, and a Node.js version that satisfies the [workspace manifest](package.json) (`^22.18.0 || ^24.11.0 || >=26.0.0`). CI tests Node.js 22 and 24. For the packaged CLI, see [Node.js compatibility](docs/compatibility/index.md).
+
+The workspace pins pnpm 10.12.1. From the repository root run the following commands.
 
 ```console
 corepack pnpm install --frozen-lockfile
