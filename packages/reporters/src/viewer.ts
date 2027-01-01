@@ -11,10 +11,12 @@ function show(index){
 }
 function refresh(){
   const term=search.value.trim().toLowerCase();
+  const exact=!!term&&rows.some(b=>(b.dataset.id||'').toLowerCase()===term);
   filters.forEach(b=>b.setAttribute('aria-pressed',String(status===b.dataset.filter)));
   rows.forEach((b,i)=>{
     const text=(b.textContent||'').toLowerCase(), id=(b.dataset.id||'').toLowerCase();
-    b.hidden=!!(status && b.dataset.status!==status)||!(text.includes(term)||id.includes(term));
+    const matched=exact?id===term:text.includes(term)||id.includes(term);
+    b.hidden=!!(status && b.dataset.status!==status)||!matched;
     // A panel can be hidden on screen just because another matching row is selected.
     panels[i].dataset.matches=String(!b.hidden);
   });
