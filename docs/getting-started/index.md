@@ -3,13 +3,13 @@
 ## Requirements
 
 - Git.
-- Node.js 22 or 24.
+- Node.js 22 or 24 for the packaged CLI.
 - A repository using pytest, Jest, or Vitest.
 - Two different Git revisions: a base and a head.
 
 ## Open the interactive demo
 
-Explore sample evidence in the [online demo](/patchproof-demo.html). To generate the same report locally from a source checkout, run `corepack pnpm install --frozen-lockfile` followed by `corepack pnpm demo`. Open `artifacts/patchproof-demo.html`. The [demo guide](../DEMO.md) walks through the sample.
+Explore sample evidence in the [online demo](/patchproof-demo.html). To generate the same report locally, use a Node.js version that meets the [workspace requirements](/compatibility/#node-js). From a source checkout, run `corepack pnpm install --frozen-lockfile` followed by `corepack pnpm demo`. Open `artifacts/patchproof-demo.html`. The [demo guide](../DEMO.md) walks through the sample.
 
 ## Install the CLI
 

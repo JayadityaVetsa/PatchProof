@@ -3,7 +3,6 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import process from "node:process";
 import { stripVTControlCharacters } from "node:util";
-import { DefaultArtifactClient } from "@actions/artifact";
 import * as core from "@actions/core";
 import { context } from "@actions/github";
 import { exitCodeFor, loadConfig, prepareRun, redactText, TOOL_VERSION } from "@patchproof/core";
@@ -113,6 +112,9 @@ export async function runAction(): Promise<void> {
     }
     await core.summary.addRaw(renderMarkdown(report)).write();
     if (inputs.upload) {
+      const { DefaultArtifactClient } = await import(
+        /* webpackMode: "eager" */ "@actions/artifact"
+      );
       await new DefaultArtifactClient().uploadArtifact(
         "patchproof-report",
         [reportPath],

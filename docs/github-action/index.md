@@ -24,9 +24,9 @@ jobs:
           fail-on: regression,still_failing
 ```
 
-The Action reads trusted base/head SHAs from the `pull_request` payload, writes a Markdown summary, emits status/count outputs (including `selected-count` for `report.tests.length`), and optionally uploads redacted JSON.
+The Action reads trusted base/head SHAs from the `pull_request` payload, writes a Markdown summary, emits status/count outputs, and optionally uploads redacted JSON.
 
-Outputs such as `selected-count` are emitted only once a report exists; if the Action fails earlier during input validation or setup, `status` is set to `error` and `selected-count` is omitted so setup failures are not reported as `0`.
+Action revisions built after `0.1.7` that include this change also emit `selected-count` for `report.tests.length`; the `0.1.7` revision pinned in the examples above does not expose `selected-count`. Outputs such as `selected-count` are emitted only once a report exists; if the Action fails earlier during input validation or setup, `status` is set to `error` and `selected-count` is omitted so setup failures are not reported as `0`.
 
 ## Enforce proof on release branches
 
