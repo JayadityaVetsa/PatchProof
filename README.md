@@ -19,7 +19,9 @@ PatchProof runs the changed pytest, Jest or Vitest test against the code before 
 | Add a PR check          | `npx @jayadityavetsa/patchproof init`                                                                                                                                                                 |
 | Help improve PatchProof | [Pick a first issue](https://github.com/JayadityaVetsa/PatchProof/labels/good%20first%20issue) or [suggest a bug fix](https://github.com/JayadityaVetsa/PatchProof/issues/new?template=benchmark.yml) |
 
-Use Git and Node 22.13+ or 24. Python projects also need Python 3.10–3.14 with pip and venv. Start on a **clean branch** with a committed fix and a local main or origin/main. Review the commands printed by inspect, then run:
+To run the packaged CLI, use Git and Node.js 22 or 24. Python projects also need Python 3.10–3.14 with pip and venv. For source builds, see the [workspace requirements](CONTRIBUTING.md#development-workflow).
+
+Start on a **clean branch** with a committed fix and a local main or origin/main. Review the commands printed by inspect, then run:
 
 ```sh
 npx @jayadityavetsa/patchproof check --head HEAD
