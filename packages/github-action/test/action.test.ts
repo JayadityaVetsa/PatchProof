@@ -94,6 +94,7 @@ describe("GitHub Action", () => {
       expect.objectContaining({ base: "common", head: "feature" }),
     );
     expect(fixture.output).toHaveBeenCalledWith("status", "not_proven");
+    expect(fixture.output).toHaveBeenCalledWith("selected-count", 1);
     expect(fixture.output).toHaveBeenCalledWith("not-proven-count", 1);
     expect(fixture.output).toHaveBeenCalledWith("still-failing-count", 0);
     const path = fixture.output.mock.calls.find(([key]) => key === "report-path")?.[1];
@@ -130,8 +131,72 @@ describe("GitHub Action", () => {
     fixture.inputs[name] = value;
     await runAction();
     expect(fixture.output).toHaveBeenCalledWith("status", "error");
+    expect(fixture.output).not.toHaveBeenCalledWith("selected-count", expect.anything());
     expect(fixture.failed).toHaveBeenCalledOnce();
     expect(fixture.prepare).not.toHaveBeenCalled();
+  });
+
+  it("emits selected-count 0 when no tests are selected", async () => {
+    fixture.execute.mockResolvedValueOnce({
+      repository: { baseSha: "common", headSha: "feature", projectRoot: "." },
+      execution: { adapter: "javascript" },
+      tests: [],
+      aggregate: "no_tests",
+      suite: { status: "healthy", diagnostics: [] },
+      diagnostics: [],
+      limitations: [],
+    });
+    await runAction();
+    expect(fixture.output).toHaveBeenCalledWith("status", "no_tests");
+    expect(fixture.output).toHaveBeenCalledWith("selected-count", 0);
+    expect(fixture.output).toHaveBeenCalledWith("proven-count", 0);
+  });
+
+  it("emits selected-count for multiple selected tests", async () => {
+    fixture.execute.mockResolvedValueOnce({
+      repository: { baseSha: "common", headSha: "feature", projectRoot: "." },
+      execution: { adapter: "javascript" },
+      tests: [
+        {
+          id: "a",
+          status: "proven",
+          granularity: "case",
+          selection: { reason: "added", changedRanges: [] },
+          diagnostics: [],
+        },
+        {
+          id: "b",
+          status: "not_proven",
+          granularity: "case",
+          selection: { reason: "added", changedRanges: [] },
+          diagnostics: [],
+        },
+        {
+          id: "c",
+          status: "inconclusive",
+          granularity: "case",
+          selection: { reason: "added", changedRanges: [] },
+          diagnostics: [],
+        },
+      ],
+      aggregate: "inconclusive",
+      suite: { status: "healthy", diagnostics: [] },
+      diagnostics: [],
+      limitations: [],
+    });
+    await runAction();
+    expect(fixture.output).toHaveBeenCalledWith("selected-count", 3);
+    expect(fixture.output).toHaveBeenCalledWith("proven-count", 1);
+    expect(fixture.output).toHaveBeenCalledWith("not-proven-count", 1);
+    expect(fixture.output).toHaveBeenCalledWith("inconclusive-count", 1);
+  });
+
+  it("does not emit selected-count when execution fails before a report exists", async () => {
+    fixture.prepare.mockRejectedValueOnce(new Error("setup failed"));
+    await runAction();
+    expect(fixture.output).toHaveBeenCalledWith("status", "error");
+    expect(fixture.output).not.toHaveBeenCalledWith("selected-count", expect.anything());
+    expect(fixture.failed).toHaveBeenCalledWith("setup failed");
   });
 
   it("does not substitute the synthetic merge commit for a missing PR head", async () => {
