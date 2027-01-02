@@ -1,6 +1,6 @@
 # GitHub Action
 
-From a Git checkout, run `npx @jayadityavetsa/patchproof init`. Review and commit `.github/workflows/patchproof.yml`. Existing files are preserved. The workflow runs on pull requests and fails on regressions, still-failing tests or execution errors. To require proof, set `fail-on: non-proven`. Use ephemeral runners without secrets because setup and tests execute contributor code.
+From a Git checkout, run `npx @jayadityavetsa/patchproof init --dry-run` to preview the proposed workflow YAML on standard output without creating directories or files, or run `npx @jayadityavetsa/patchproof init` to create it directly. Review and commit `.github/workflows/patchproof.yml`. Existing files are preserved. The workflow runs on pull requests and fails on regressions, still-failing tests or execution errors. To require proof, set `fail-on: non-proven`. Use ephemeral runners without secrets because setup and tests execute contributor code.
 
 ## Copy the workflow manually
 
