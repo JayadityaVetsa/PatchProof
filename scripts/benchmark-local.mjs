@@ -70,6 +70,24 @@ const scenarios = [
     aggregate: "proven",
   },
   {
+    id: "unicode-neighbor",
+    baseCode: [
+      'describe("cafe\\u0301 (USD)", () => {',
+      '  test("refund [1] + (tax)?", () => expect(price(-7)).toBe(0));',
+      '  test("refund [1] + (tax)? [extra]", () => expect(price(7)).toBe(7));',
+      "});",
+    ].join("\n"),
+    code: [
+      'describe("cafe\\u0301 (USD)", () => {',
+      '  test("refund [1] + (tax)?", () => expect(price(-7)).toBe(0));',
+      '  test("refund [1] + (tax)? [extra]", () => expect(price(5)).toBe(5));',
+      "});",
+    ].join("\n"),
+    tests: { "cafe\u0301 (USD) > refund [1] + (tax)? [extra]": "not_proven" },
+    suite: "improved",
+    aggregate: "not_proven",
+  },
+  {
     id: "runtime-error",
     code: `test("unusable", () => {
       if (price(-7) < 0) throw new TypeError("negative amount");
@@ -135,6 +153,7 @@ async function benchmark(scenario, scratch, env) {
   await write("vitest.config.mjs", "export default { test: { globals: true, maxWorkers: 1 } };");
   const header = 'import { price } from "./price.js";\n';
   await write("existing.test.js", header + 'test("existing", () => expect(price(3)).toBe(3));');
+  if (scenario.baseCode) await write("changed.test.js", header + scenario.baseCode);
   const base = await commit("base", "cents");
   if (scenario.code) await write("changed.test.js", header + scenario.code);
   const head = await commit("head", scenario.implementation ?? "Math.max(0, cents)");

@@ -1,4 +1,4 @@
-# Nine checks with real Git and Vitest
+# Ten checks with real Git and Vitest
 
 This benchmark asks whether PatchProof correctly distinguishes a regression test from a weak test, a runtime failure or a skipped test. Each scenario creates a two-commit repository. The implementation starts by returning the price unchanged. The default fix clamps negative prices to zero.
 
@@ -31,6 +31,7 @@ node scripts/benchmark-local.mjs --runs 1 --output artifacts/after.json
 | weak             | A positive price already passed on base                       | healthy    | not_proven   |
 | mixed            | `refund` already passed but `refund edge` needed the fix      | healthy    | not_proven   |
 | nested-literal   | A nested test with regex punctuation needs the fix            | healthy    | proven       |
+| unicode-neighbor | Only one near-identical combining-accent test changed         | improved   | not_proven   |
 | runtime-error    | A TypeError prevents the assertion on base                    | healthy    | inconclusive |
 | skipped-on-head  | The test fails on base and skips on head                      | healthy    | inconclusive |
 | still-failing    | Clamping to −1 still fails the new test                       | regression | regression   |
