@@ -154,4 +154,30 @@ describe("CLI contract", () => {
     expect(process.stderr.write).toHaveBeenCalledWith(expect.stringContaining("[REDACTED]"));
     expect(process.stderr.write).not.toHaveBeenCalledWith(expect.stringContaining("private123"));
   });
+  it("previews init YAML without creating directories and preserves overwrite refusal", async () => {
+    expect(await runCli(["init", "--dry-run"])).toBe(0);
+    expect(process.stderr.write).not.toHaveBeenCalled();
+    expect(process.stdout.write).toHaveBeenCalledTimes(1);
+    const previewed = vi.mocked(process.stdout.write).mock.calls[0]?.[0];
+    expect(typeof previewed).toBe("string");
+    await expect(readFile(join(root, ".github"))).rejects.toMatchObject({ code: "ENOENT" });
+
+    vi.mocked(process.stdout.write).mockClear();
+    expect(await runCli(["init"])).toBe(0);
+    const workflowPath = join(root, ".github", "workflows", "patchproof.yml");
+    const created = await readFile(workflowPath, "utf8");
+    expect(previewed).toBe(created);
+
+    await writeFile(workflowPath, "custom: true\n");
+    expect(await runCli(["init"])).toBe(2);
+    expect(process.stderr.write).toHaveBeenCalledWith(
+      expect.stringContaining(".github/workflows/patchproof.yml already exists. No changes made."),
+    );
+    expect(await readFile(workflowPath, "utf8")).toBe("custom: true\n");
+
+    vi.mocked(process.stdout.write).mockClear();
+    expect(await runCli(["init", "--dry-run"])).toBe(0);
+    expect(vi.mocked(process.stdout.write).mock.calls[0]?.[0]).toBe(created);
+    expect(await readFile(workflowPath, "utf8")).toBe("custom: true\n");
+  });
 });

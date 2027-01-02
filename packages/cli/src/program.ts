@@ -204,37 +204,7 @@ async function writeHtml(output: string, html: string): Promise<void> {
   process.stderr.write(`Wrote ${output}. Open this file in a browser.\n`);
 }
 
-export async function runCli(args: readonly string[]): Promise<number> {
-  let exitCode = 0;
-  const program = new Command()
-    .name("patchproof")
-    .exitOverride()
-    .description("Prove that changed regression tests distinguish head from base.")
-    .version(TOOL_VERSION)
-    .addHelpText("after", "\nTry it without a repository: patchproof demo --output demo.html");
-
-  program
-    .command("init")
-    .description("Create a pinned GitHub Actions workflow for pull requests.")
-    .action(async () => {
-      let directory = await findRepositoryRoot(process.cwd());
-      for (const name of [".github", "workflows"]) {
-        directory = join(directory, name);
-        try {
-          await mkdir(directory);
-        } catch (error) {
-          if (
-            (error as NodeJS.ErrnoException).code !== "EEXIST" ||
-            !(await lstat(directory)).isDirectory()
-          )
-            throw error;
-        }
-      }
-      const path = join(directory, "patchproof.yml");
-      try {
-        await writeFile(
-          path,
-          `name: PatchProof
+const INIT_WORKFLOW = `name: PatchProof
 on: pull_request
 permissions:
   contents: read
@@ -251,9 +221,42 @@ jobs:
       - uses: JayadityaVetsa/PatchProof@e024f985f8c184624bd3b2ec9ebcf3ed7536c4fd # 0.1.7
         with:
           fail-on: regression,still_failing
-`,
-          { flag: "wx" },
-        );
+`;
+
+export async function runCli(args: readonly string[]): Promise<number> {
+  let exitCode = 0;
+  const program = new Command()
+    .name("patchproof")
+    .exitOverride()
+    .description("Prove that changed regression tests distinguish head from base.")
+    .version(TOOL_VERSION)
+    .addHelpText("after", "\nTry it without a repository: patchproof demo --output demo.html");
+
+  program
+    .command("init")
+    .description("Create a pinned GitHub Actions workflow for pull requests.")
+    .option("--dry-run", "print the proposed workflow YAML without creating files")
+    .action(async ({ dryRun }: { dryRun?: boolean }) => {
+      let directory = await findRepositoryRoot(process.cwd());
+      if (dryRun) {
+        process.stdout.write(INIT_WORKFLOW);
+        return;
+      }
+      for (const name of [".github", "workflows"]) {
+        directory = join(directory, name);
+        try {
+          await mkdir(directory);
+        } catch (error) {
+          if (
+            (error as NodeJS.ErrnoException).code !== "EEXIST" ||
+            !(await lstat(directory)).isDirectory()
+          )
+            throw error;
+        }
+      }
+      const path = join(directory, "patchproof.yml");
+      try {
+        await writeFile(path, INIT_WORKFLOW, { flag: "wx" });
       } catch (error) {
         if ((error as NodeJS.ErrnoException).code !== "EEXIST") throw error;
         throw new Error(".github/workflows/patchproof.yml already exists. No changes made.");
