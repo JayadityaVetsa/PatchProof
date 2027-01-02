@@ -2,6 +2,7 @@ import { readFile, readdir } from "node:fs/promises";
 import { join, resolve } from "node:path";
 import { parse as parseYaml } from "yaml";
 import { z } from "zod";
+import { validatePilotCommands } from "./pilot-commands.mjs";
 
 const root = resolve(import.meta.dirname, "..");
 const docs = join(root, "docs");
@@ -128,6 +129,11 @@ for (const file of files) {
     }
   }
 }
+
+const cliPkg = JSON.parse(await readFile(join(root, "packages", "cli", "package.json"), "utf8"));
+const pilotPage = join(docs, "pilot", "index.md");
+const pilotText = (await readFile(pilotPage, "utf8")).replace(/\r\n/g, "\n");
+failures.push(...validatePilotCommands(pilotText, cliPkg.name, cliPkg.version));
 
 const schema = JSON.parse(await readFile(join(docs, "public", "patchproof.schema.json"), "utf8"));
 if (schema.properties?.version?.const !== 1) {
