@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { parse } from "yaml";
 import { execFile } from "node:child_process";
 import { mkdir, writeFile, readFile } from "node:fs/promises";
-import { runShim, temporaryDirectory, workspace } from "./package-tools.mjs";
+import { runBundledNodeScript, runShim, temporaryDirectory, workspace } from "./package-tools.mjs";
 import { join, resolve } from "node:path";
 import { promisify } from "node:util";
 
@@ -144,28 +144,24 @@ await temporaryDirectory("patchproof-cli-acceptance-", async (root) => {
     );
     await writeFile(outputs, "");
     await writeFile(summary, "");
-    await exec(
-      process.execPath,
-      [join(workspace, "packages", "github-action", "dist", "index.js")],
-      {
-        cwd: root,
-        env: {
-          ...process.env,
-          GITHUB_EVENT_NAME: "pull_request",
-          GITHUB_EVENT_PATH: event,
-          GITHUB_SHA: "synthetic",
-          GITHUB_OUTPUT: outputs,
-          GITHUB_STEP_SUMMARY: summary,
-          RUNNER_TEMP: directory,
-          INPUT_BASE: "",
-          INPUT_HEAD: "",
-          INPUT_CONFIG: ".patchproof.yml",
-          INPUT_ADAPTER: "javascript",
-          "INPUT_UPLOAD-REPORT": "false",
-          "INPUT_FAIL-ON": "non-proven",
-        },
+    await runBundledNodeScript(join(workspace, "packages", "github-action", "dist", "index.js"), {
+      cwd: root,
+      env: {
+        ...process.env,
+        GITHUB_EVENT_NAME: "pull_request",
+        GITHUB_EVENT_PATH: event,
+        GITHUB_SHA: "synthetic",
+        GITHUB_OUTPUT: outputs,
+        GITHUB_STEP_SUMMARY: summary,
+        RUNNER_TEMP: directory,
+        INPUT_BASE: "",
+        INPUT_HEAD: "",
+        INPUT_CONFIG: ".patchproof.yml",
+        INPUT_ADAPTER: "javascript",
+        "INPUT_UPLOAD-REPORT": "false",
+        "INPUT_FAIL-ON": "non-proven",
       },
-    );
+    });
     const actionOutputs = await readFile(outputs, "utf8");
     const reportPath = /^report-path<<[^\n]+\n([^\r\n]+)/m.exec(actionOutputs)?.[1];
     if (!reportPath || !/^status<<[^\n]+\nproven\r?$/m.test(actionOutputs))
